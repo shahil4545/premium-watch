@@ -315,3 +315,4 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .stock-msg.low{background:rgba(255,170,60,.12);color:#ffc46b}
 .stock-msg.out{background:#3a1d1f;color:#ff8a8d}
 .btn:disabled{opacity:.6;cursor:not-allowed}
+.qty-row[hidden]{display:none}
