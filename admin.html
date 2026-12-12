@@ -248,10 +248,11 @@ function render() {
       <button class="tab ${tab === "orders" ? "on" : ""}" data-tab="orders">📦 Orders${pending ? `<span class="n">${pending}</span>` : ""}</button>
       <button class="tab ${tab === "products" ? "on" : ""}" data-tab="products">⌚ Watches (${allProducts.length})</button>
       <button class="tab ${tab === "companies" ? "on" : ""}" data-tab="companies">🏷️ Companies (${allCompanies.length})</button>
+      <button class="tab ${tab === "reviews" ? "on" : ""}" data-tab="reviews">⭐ Reviews (${Array.isArray(settings.reviews) ? settings.reviews.length : 0})</button>
       <button class="tab ${tab === "settings" ? "on" : ""}" data-tab="settings">⚙️ Settings</button>
     </nav>
     <div id="pane"></div>`;
-  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, settings: renderSettings })[tab]();
+  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, reviews: renderReviews, settings: renderSettings })[tab]();
 }
 app.addEventListener("click", e => {
   const t = e.target.closest("[data-tab]");
@@ -475,13 +476,7 @@ async function renderSettingsMain() {
       <p class="msg err" id="setErr"></p>
       <button class="btn btn-gold set-save" type="submit">💾 Save Settings</button>
     </form>
-    <div class="set" id="revSet">
-      <h3>⭐ Customer Reviews (screenshots & videos)</h3>
-      <p class="hint">Upload real screenshots or short videos that customers sent you (WhatsApp, Instagram…). Videos play on a loop without sound. They show on every watch page under Cash on Delivery / Secure / Days and slide sideways on their own. Saved as soon as you add or remove one. Use MP4 for videos so they play on every phone.</p>
-      <div class="photos" id="revPhs"></div>
-      <p class="msg err" id="revErr"></p>
-    </div>`;
-  bindReviews();
+`;
   document.getElementById("setForm").onsubmit = async e => {
     e.preventDefault();
     const f = e.target, err = document.getElementById("setErr"); err.textContent = "";
@@ -517,6 +512,21 @@ async function renderSettingsMain() {
   };
 }
 
+/* ===== Reviews tab ===== */
+function renderReviews() {
+  const pane = document.getElementById("pane");
+  if (settingsMissing) { pane.innerHTML = `<p class="empty2">Reviews need the settings table. Open ⚙️ Settings for the one-time setup.</p>`; return; }
+  pane.innerHTML = `
+    <div class="bar"><h2>Customer Reviews</h2><button type="button" class="btn btn-gold sm-btn" id="revAdd">+ Add Review</button></div>
+    <div class="set" id="revSet">
+      <p class="hint">Upload real screenshots or short videos that customers sent you (WhatsApp, Instagram…). They show on every watch page under Cash on Delivery / Secure / Days and slide sideways on their own. Saved as soon as you add or remove one. Use MP4 for videos so they play on every phone.</p>
+      <div class="photos" id="revPhs"></div>
+      <p class="msg err" id="revErr"></p>
+    </div>`;
+  bindReviews();
+  document.getElementById("revAdd").onclick = () => document.getElementById("revIn").click();
+}
+
 /* ===== Customer review screenshots (stored in settings.reviews) ===== */
 function bindReviews() {
   const box = document.getElementById("revPhs"), err = document.getElementById("revErr");
@@ -538,6 +548,7 @@ function bindReviews() {
     const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
     if (error) throw error;
     settings.reviews = next;
+    const tb = document.querySelector('[data-tab="reviews"]'); if (tb) tb.textContent = `⭐ Reviews (${next.length})`;
   };
   box.onclick = async e => {
     const b = e.target.closest("[data-rvrm]"); if (!b) return;
