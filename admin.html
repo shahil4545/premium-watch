@@ -535,7 +535,7 @@ function renderReviews() {
 function bindReviews() {
   const box = document.getElementById("revPhs"), err = document.getElementById("revErr");
   const list = () => Array.isArray(settings.reviews) ? settings.reviews : [];
-  const isVid = (u, f) => f ? /^video\//.test(f.type) : /\.(mp4|webm|mov|m4v)(\?|$)/i.test(u);
+  const isVid = (u, f) => f ? /^video\//.test(f.type) : /\.(mp4|webm|mov|m4v|3gp|ogv|mkv)(\?|$)/i.test(u);
   const media = (u, f) => isVid(u, f) ? `<video src="${esc(u)}" muted loop playsinline autoplay></video>` : `<img src="${esc(u)}" alt="">`;
   let pending = []; // [{ file, url }] chosen but not saved yet
   if (!document.getElementById("revBar")) box.insertAdjacentHTML("afterend", `
@@ -554,7 +554,9 @@ function bindReviews() {
     document.getElementById("revIn").onchange = e => {
       const files = [...e.target.files]; if (!files.length) return;
       err.textContent = "";
-      pending.push(...files.map(file => ({ file, url: URL.createObjectURL(file) })));
+      const big = files.filter(f => f.size > 45 * 1024 * 1024);
+      if (big.length) err.textContent = `${big.length} file${big.length === 1 ? " is" : "s are"} too big (over 45 MB) and ${big.length === 1 ? "was" : "were"} skipped. Send a shorter or smaller video.`;
+      pending.push(...files.filter(f => f.size <= 45 * 1024 * 1024).map(file => ({ file, url: URL.createObjectURL(file) })));
       draw();
     };
   };
