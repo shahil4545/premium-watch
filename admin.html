@@ -448,6 +448,8 @@ async function renderSettingsMain() {
           <label class="fld">📲 Prepaid (UPI) delivery charge (₹)<input name="delivery_upi" type="number" min="0" inputmode="numeric" value="${Number(v.delivery_upi) || 0}"></label>
           <label class="fld">💵 COD delivery charge (₹)<input name="delivery_cod" type="number" min="0" inputmode="numeric" value="${Number(v.delivery_cod) || 0}"></label>
         </div>
+        <label class="fld">💵 COD extra charge for each additional watch (₹)<input name="cod_extra" type="number" min="0" inputmode="numeric" value="${Number(v.cod_extra ?? 50) || 0}"></label>
+        <p class="hint">eg. COD charge ₹199 + extra ₹50 → 1 watch ₹199, 2 watches ₹249, 3 watches ₹299.</p>
         <label class="fld">Free delivery for orders above (₹) — 0 = off<input name="free_above" type="number" min="0" inputmode="numeric" value="${Number(v.free_above) || 0}"></label>
         <p class="hint">Enter 0 for free delivery on that payment method.</p>
         <label class="fld">Delivery time<input name="delivery_days" value="${esc(v.delivery_days)}" placeholder="3–5 Days"></label>
@@ -481,6 +483,7 @@ async function renderSettingsMain() {
       upi_id: f.upi_id.value.trim(), upi_name: f.upi_name.value.trim(),
       delivery_upi: Math.max(0, parseInt(f.delivery_upi.value, 10) || 0),
       delivery_cod: Math.max(0, parseInt(f.delivery_cod.value, 10) || 0),
+      cod_extra: Math.max(0, parseInt(f.cod_extra.value, 10) || 0),
       free_above: Math.max(0, parseInt(f.free_above.value, 10) || 0),
       delivery_days: f.delivery_days.value.trim() || "3–5 Days",
       c_phone: f.c_phone.value.replace(/\D/g, ""), c_whatsapp: f.c_whatsapp.value.replace(/\D/g, ""),
