@@ -233,7 +233,6 @@ button.btn:not(.btn-ghost){border:none}
   .sticky-buy small{color:var(--muted);font-size:11px}
   .sticky-buy > div:first-child{flex:1}
   .sticky-buy .btn{padding:11px 18px}
-  .pdp-wrap{padding-bottom:100px}
   .sticky-buy ~ .wa-float{bottom:84px}
   .sticky-buy:empty{display:none}
 }

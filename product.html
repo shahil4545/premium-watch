@@ -10,7 +10,6 @@
 </head>
 <body>
 
-<div class="topbar" data-s="topbar">💵 Cash on Delivery Available · 🚚 All India Delivery Available</div>
 
 <header>
   <div class="wrap nav">
@@ -32,7 +31,6 @@
   </section>
 </main>
 
-<div class="sticky-buy" id="stickyBuy"></div>
 
 <footer>
   <div class="wrap">by Kerala Watch</div>
@@ -104,11 +102,6 @@ loadCatalog().then(() => {
         </div>
       </div>`;
 
-    document.getElementById("stickyBuy").innerHTML = `
-      <div><b class="tv">${inr(p.price)}</b></div>
-      <div class="qty sm"><button data-q="-1" aria-label="Decrease">−</button><span class="qv">1</span><button data-q="1" aria-label="Increase">+</button></div>
-      <button class="btn btn-wa buy-now">Buy Now</button>`;
-    if (isSoldOut(p)) document.getElementById("stickyBuy").innerHTML = `<div><b>Out of stock</b><small>This watch is sold out right now</small></div>`;
 
     const slides = document.getElementById("slides");
     let cur = 0;
