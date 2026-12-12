@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ml">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -152,33 +152,33 @@ function showLogin(msg = "", isErr = false) {
   app.innerHTML = `
     <form class="login" id="loginForm">
       <h1>Admin Login</h1>
-      <p>Email-um password-um kodukkuka.</p>
+      <p>Enter your email and password.</p>
       <label class="fld">Email<input type="email" name="email" autocomplete="username" required placeholder="you@gmail.com"></label>
       <label class="fld" style="margin-top:10px">Password<input type="password" name="password" autocomplete="current-password" placeholder="••••••••"></label>
       <button class="btn btn-gold" type="submit">🔓 Login</button>
-      <button class="btn btn-ghost" type="button" id="linkBtn">📩 Password illa? Login link email-il ayakkuka</button>
+      <button class="btn btn-ghost" type="button" id="linkBtn">📩 No password? Email me a login link</button>
       <p class="msg ${isErr ? "err" : ""}" id="loginMsg">${esc(msg)}</p>
     </form>`;
   const lf = document.getElementById("loginForm");
   lf.onsubmit = async e => {
     e.preventDefault();
     const email = lf.email.value.trim(), password = lf.password.value, m = document.getElementById("loginMsg");
-    if (!email) { m.className = "msg err"; return m.textContent = "Email kodukkuka"; }
-    if (!password) { m.className = "msg err"; return m.textContent = "Password kodukkuka (illenkil thaazhe ulla login link use cheyyuka)"; }
+    if (!email) { m.className = "msg err"; return m.textContent = "Please enter your email"; }
+    if (!password) { m.className = "msg err"; return m.textContent = "Please enter your password (or use the login link below)"; }
     lf.classList.add("busy"); m.className = "msg"; m.textContent = "Login aakunnu…";
     const { error } = await sb.auth.signInWithPassword({ email, password });
     lf.classList.remove("busy");
-    if (error) { m.className = "msg err"; m.textContent = /invalid/i.test(error.message) ? "Email allenkil password thettaanu. Password set cheythittillenkil login link use cheyyuka." : "Error: " + error.message; }
+    if (error) { m.className = "msg err"; m.textContent = /invalid/i.test(error.message) ? "Wrong email or password. If you have not set a password, use the login link." : "Error: " + error.message; }
   };
   document.getElementById("linkBtn").onclick = async () => {
     const e = { target: lf };
     const email = lf.email.value.trim(), m = document.getElementById("loginMsg");
-    if (!email) { m.className = "msg err"; return m.textContent = "Email kodukkuka"; }
-    e.target.classList.add("busy"); m.className = "msg"; m.textContent = "Ayakkunnu…";
+    if (!email) { m.className = "msg err"; return m.textContent = "Please enter your email"; }
+    e.target.classList.add("busy"); m.className = "msg"; m.textContent = "Sending…";
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
     e.target.classList.remove("busy");
     if (error) { m.className = "msg err"; m.textContent = "Error: " + error.message; }
-    else m.textContent = `✓ Login link ${email}-ilekku ayachu. Email (Spam folder-um) nokkuka, link-il click cheyyuka.`;
+    else m.textContent = `✓ Login link sent to ${email}. Check your email (and Spam folder) and click the link.`;
   };
 }
 
@@ -190,7 +190,7 @@ async function start() {
   const { data: ok } = await sb.rpc("is_admin");
   if (!ok) {
     await sb.auth.signOut();
-    return showLogin(`${session.user.email}-nu admin access illa.`, true);
+    return showLogin(`${session.user.email} does not have admin access.`, true);
   }
   started = true;
   document.getElementById("who").textContent = session.user.email;
@@ -198,7 +198,7 @@ async function start() {
   await loadAll();
   render();
 }
-document.getElementById("logout").onclick = async () => { await sb.auth.signOut(); started = false; showLogin("Logout aayi."); };
+document.getElementById("logout").onclick = async () => { await sb.auth.signOut(); started = false; showLogin("Logged out."); };
 sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && !started) setTimeout(start, 0); });
 
 /* ===== Data ===== */
@@ -265,13 +265,13 @@ function renderOrders() {
             </div>
           </div>
         </div>`;
-      }).join("") : `<p class="empty2">Orders onnum illa.</p>`}
+      }).join("") : `<p class="empty2">No orders yet.</p>`}
     </div>`;
   document.getElementById("oFilter").onchange = e => { orderFilter = e.target.value; renderOrders(); };
   document.getElementById("refresh").onclick = async () => { await loadAll(); render(); toast("Refreshed"); };
   document.querySelectorAll("[data-odel]").forEach(b => b.onclick = async () => {
     const o = orders.find(x => x.id == b.dataset.odel);
-    if (!confirm(`Order #${o.id} (${o.name}) delete cheyyano? Ithu thirichu kittilla.`)) return;
+    if (!confirm(`Order #${o.id} (${o.name}) — delete this? This cannot be undone.`)) return;
     const { error } = await sb.from("orders").delete().eq("id", o.id);
     if (error) return toast("Error: " + error.message);
     orders = orders.filter(x => x.id !== o.id); render(); toast("Order deleted");
@@ -306,7 +306,7 @@ function renderProducts() {
             <a class="btn btn-ghost sm-btn" href="product.html?id=${encodeURIComponent(p.id)}" target="_blank">👁 View</a>
             <button class="btn btn-gold sm-btn" data-edit="${esc(p.id)}">✏️ Edit</button>
           </div>
-        </div>`).join("") : `<p class="empty2">Watches illa. "+ Add Watch" amarthuka.</p>`}
+        </div>`).join("") : `<p class="empty2">No watches yet. Tap "+ Add Watch".</p>`}
     </div>`;
   document.getElementById("addP").onclick = () => editProduct(null);
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editProduct(allProducts.find(p => p.id === b.dataset.edit)));
@@ -321,7 +321,7 @@ function renderCompanies() {
           <div class="th" style="border-radius:50%">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : `<span class="ini" style="font-size:16px">${esc(c.name.split(/\s+/).map(w => w[0]).join("").slice(0, 3).toUpperCase())}</span>`}</div>
           <div class="info"><b>${esc(c.name)}</b><small>${allProducts.filter(p => p.company === c.id).length} watches</small></div>
           <div class="acts"><button class="btn btn-gold sm-btn" data-cedit="${esc(c.id)}">✏️ Edit</button></div>
-        </div>`).join("") : `<p class="empty2">Companies illa.</p>`}
+        </div>`).join("") : `<p class="empty2">No companies yet.</p>`}
     </div>`;
   document.getElementById("addC").onclick = () => editCompany(null);
   document.querySelectorAll("[data-cedit]").forEach(b => b.onclick = () => editCompany(allCompanies.find(c => c.id === b.dataset.cedit)));
@@ -330,26 +330,26 @@ function renderCompanies() {
 /* ===== Settings ===== */
 const pwBlock = () => `
   <form class="set" id="pwForm" novalidate>
-    <h3>🔐 Login password (phone-il login cheyyaan)</h3>
-    <p class="hint">Ivide oru password set cheythaal phone-il email + password vechu login cheyyaam.</p>
+    <h3>🔐 Login password (for logging in on your phone)</h3>
+    <p class="hint">Set a password here to log in on your phone with email + password.</p>
     <input type="email" name="username" autocomplete="username" value="${esc(document.getElementById("who").textContent)}" hidden>
-    <label class="fld">Puthiya password (8+ aksharam)<input type="password" name="pw1" autocomplete="new-password" minlength="8"></label>
+    <label class="fld">New password (8+ characters)<input type="password" name="pw1" autocomplete="new-password" minlength="8"></label>
     <label class="fld">Password veendum<input type="password" name="pw2" autocomplete="new-password" minlength="8"></label>
     <p class="msg" id="pwMsg"></p>
-    <button class="btn btn-gold sm-btn" type="submit">🔐 Password set cheyyuka</button>
+    <button class="btn btn-gold sm-btn" type="submit">🔐 Set Password</button>
   </form>`;
 function bindPw() {
   const f = document.getElementById("pwForm"); if (!f) return;
   f.onsubmit = async e => {
     e.preventDefault();
     const m = document.getElementById("pwMsg"); m.className = "msg err";
-    if (f.pw1.value.length < 8) return m.textContent = "Kuranjathu 8 aksharam venam";
-    if (f.pw1.value !== f.pw2.value) return m.textContent = "Randu password-um onnalla";
+    if (f.pw1.value.length < 8) return m.textContent = "At least 8 characters required";
+    if (f.pw1.value !== f.pw2.value) return m.textContent = "The two passwords do not match";
     f.classList.add("busy"); m.className = "msg"; m.textContent = "Save aakunnu…";
     const { error } = await sb.auth.updateUser({ password: f.pw1.value });
     f.classList.remove("busy");
     if (error) { m.className = "msg err"; return m.textContent = "Error: " + error.message; }
-    f.pw1.value = f.pw2.value = ""; m.textContent = "✓ Password set aayi. Ini phone-il email + ee password vechu login cheyyaam.";
+    f.pw1.value = f.pw2.value = ""; m.textContent = "✓ Password set. You can now log in on your phone with email + this password.";
   };
 }
 async function renderSettings() {
@@ -362,17 +362,17 @@ async function renderSettingsMain() {
   if (settingsMissing) {
     pane.innerHTML = `
       <div class="set">
-        <h3>⚠️ Oru thavana setup venam</h3>
-        <p class="hint">Settings save cheyyaan database-il oru table venam. Thaazhe ulla SQL copy cheythu
-        <b>Supabase → SQL Editor</b>-il paste cheythu <b>Run</b> amarthuka. Pinne ee page refresh cheyyuka.</p>
+        <h3>⚠️ One-time setup needed</h3>
+        <p class="hint">Saving settings needs a table in the database. Copy the SQL below,
+        open <b>Supabase → SQL Editor</b>, paste it and tap <b>Run</b>. Then refresh this page.</p>
         <textarea class="sqlbox" id="sqlBox" readonly>Loading…</textarea>
-        <button class="btn btn-gold sm-btn" id="copySql">📋 SQL copy cheyyuka</button>
+        <button class="btn btn-gold sm-btn" id="copySql">📋 Copy SQL</button>
       </div>`;
     try { document.getElementById("sqlBox").value = await (await fetch("supabase/settings.sql")).text(); }
-    catch (e) { document.getElementById("sqlBox").value = "GitHub-ile supabase/settings.sql file thurakkuka."; }
+    catch (e) { document.getElementById("sqlBox").value = "Open the supabase/settings.sql file on GitHub."; }
     document.getElementById("copySql").onclick = async () => {
       try { await navigator.clipboard.writeText(document.getElementById("sqlBox").value); toast("Copied ✓"); }
-      catch (e) { document.getElementById("sqlBox").select(); toast("Select cheythu — copy cheyyuka"); }
+      catch (e) { document.getElementById("sqlBox").select(); toast("Selected — now copy it"); }
     };
     return;
   }
@@ -382,8 +382,8 @@ async function renderSettingsMain() {
       <div class="set">
         <h3>🏪 Shop</h3>
         <label class="fld">Shop name (logo)<input name="shop_name" value="${esc(v.shop_name)}"></label>
-        <label class="fld">WhatsApp number (orders ivide varum)<input name="whatsapp" inputmode="numeric" maxlength="10" value="${esc(wa)}" placeholder="10 digit number"></label>
-        <label class="fld">Top banner text (kaali aakkiyaal kaanikkilla)<input name="topbar" value="${esc(v.topbar)}"></label>
+        <label class="fld">WhatsApp number (orders arrive here)<input name="whatsapp" inputmode="numeric" maxlength="10" value="${esc(wa)}" placeholder="10 digit number"></label>
+        <label class="fld">Top banner text (leave empty to hide)<input name="topbar" value="${esc(v.topbar)}"></label>
       </div>
       <div class="set">
         <h3>💳 Payment</h3>
@@ -393,7 +393,7 @@ async function renderSettingsMain() {
           <label class="fld">UPI ID<input name="upi_id" value="${esc(v.upi_id)}" placeholder="eg. name@okaxis" autocapitalize="off"></label>
           <label class="fld">UPI name (payee)<input name="upi_name" value="${esc(v.upi_name)}" placeholder="eg. Kerala Watch"></label>
         </div>
-        <p class="hint">UPI select cheyyunna customer-nu UPI ID-um "Pay" button-um kaanikkum. Pay cheythathu WhatsApp-il screenshot vazhi confirm cheyyuka.</p>
+        <p class="hint">Customers who choose UPI see your UPI ID and a "Pay" button. Confirm payments via the screenshot on WhatsApp.</p>
       </div>
       <div class="set">
         <h3>🚚 Delivery</h3>
@@ -401,8 +401,8 @@ async function renderSettingsMain() {
           <label class="fld">📲 Prepaid (UPI) delivery charge (₹)<input name="delivery_upi" type="number" min="0" inputmode="numeric" value="${Number(v.delivery_upi) || 0}"></label>
           <label class="fld">💵 COD delivery charge (₹)<input name="delivery_cod" type="number" min="0" inputmode="numeric" value="${Number(v.delivery_cod) || 0}"></label>
         </div>
-        <label class="fld">Ithinu mukalil order aanenkil Free delivery (₹) — 0 = illa<input name="free_above" type="number" min="0" inputmode="numeric" value="${Number(v.free_above) || 0}"></label>
-        <p class="hint">0 kodutthaal aa payment-nu free delivery.</p>
+        <label class="fld">Free delivery for orders above (₹) — 0 = off<input name="free_above" type="number" min="0" inputmode="numeric" value="${Number(v.free_above) || 0}"></label>
+        <p class="hint">Enter 0 for free delivery on that payment method.</p>
         <label class="fld">Delivery time<input name="delivery_days" value="${esc(v.delivery_days)}" placeholder="3–5 Days"></label>
       </div>
       <p class="msg err" id="setErr"></p>
@@ -423,9 +423,9 @@ async function renderSettingsMain() {
       delivery_days: f.delivery_days.value.trim() || "3–5 Days"
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
-    if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Sheriyaya 10 digit WhatsApp number kodukkuka";
-    if (!data.cod && !data.upi) return err.textContent = "Oru payment option enkilum on aakkuka";
-    if (data.upi && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(data.upi_id)) return err.textContent = "Sheriyaya UPI ID kodukkuka (eg. name@okaxis)";
+    if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
+    if (!data.cod && !data.upi) return err.textContent = "Turn on at least one payment option";
+    if (data.upi && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(data.upi_id)) return err.textContent = "Please enter a valid UPI ID (eg. name@okaxis)";
     f.classList.add("busy");
     const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
     f.classList.remove("busy");
@@ -472,7 +472,7 @@ function editProduct(p) {
   let specs = (p.specs || []).map(s => [...s]);
   const photoHtml = () => photos.map((u, i) => `
       <div class="ph"><img src="${esc(u)}" alt="">${i === 0 ? `<span class="main">MAIN</span>` : ""}<button type="button" data-rm="${i}" aria-label="Remove">✕</button></div>`).join("")
-    + `<label class="ph add" title="Photo add cheyyuka">+<input type="file" accept="image/*" multiple hidden id="phIn"></label>`;
+    + `<label class="ph add" title="Add photo">+<input type="file" accept="image/*" multiple hidden id="phIn"></label>`;
   const specHtml = () => specs.map((s, i) => `
       <div class="specrow"><input data-sk="${i}" value="${esc(s[0])}" placeholder="eg. Dial size"><input data-sv="${i}" value="${esc(s[1])}" placeholder="eg. 42 mm"><button type="button" data-srm="${i}">✕</button></div>`).join("");
   openEditor(isNew ? "Add Watch" : "Edit Watch", `
@@ -483,11 +483,11 @@ function editProduct(p) {
       <label class="fld">Old price / MRP (₹) *<input name="mrp" type="number" inputmode="numeric" min="0" value="${p.mrp}"></label>
     </div>
     <label class="fld">Badge (optional)<input name="badge" value="${esc(p.badge)}" placeholder="Best Seller / New / Hot / Limited"></label>
-    <div class="fld">Photos (aadyathe photo main photo aakum)<div class="photos" id="phs">${photoHtml()}</div></div>
+    <div class="fld">Photos (the first photo is the main photo)<div class="photos" id="phs">${photoHtml()}</div></div>
     <label class="fld">Description<textarea name="description" rows="3">${esc(p.description)}</textarea></label>
-    <div class="fld">Specs (optional)<div id="specs">${specHtml()}</div><button type="button" class="link-btn" id="addSpec">+ Spec add cheyyuka</button></div>
-    <label class="chk"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Site-il kaanikkuka</label>
-    ${isNew ? "" : `<button type="button" class="link-btn" id="delP" style="color:#ff8a8d;text-align:left">🗑 Ee watch delete cheyyuka</button>`}`,
+    <div class="fld">Specs (optional)<div id="specs">${specHtml()}</div><button type="button" class="link-btn" id="addSpec">+ Add spec</button></div>
+    <label class="chk"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Show on site</label>
+    ${isNew ? "" : `<button type="button" class="link-btn" id="delP" style="color:#ff8a8d;text-align:left">🗑 Delete this watch</button>`}`,
   async () => {
     const f = edForm;
     syncSpecs();
@@ -498,8 +498,8 @@ function editProduct(p) {
       photos, specs: specs.filter(s => s[0].trim() && s[1].trim()).map(s => [s[0].trim(), s[1].trim()]),
       active: f.active.checked
     };
-    if (!row.name) throw new Error("Watch name kodukkuka");
-    if (!(row.price >= 0) || !(row.mrp >= 0)) throw new Error("Price-um MRP-um kodukkuka");
+    if (!row.name) throw new Error("Please enter the watch name");
+    if (!(row.price >= 0) || !(row.mrp >= 0)) throw new Error("Please enter the price and MRP");
     if (isNew) {
       let id = slug(row.name), n = 2;
       while (allProducts.some(x => x.id === id)) id = `${slug(row.name)}-${n++}`;
@@ -533,7 +533,7 @@ function editProduct(p) {
     if (srm) { syncSpecs(); specs.splice(+srm.dataset.srm, 1); document.getElementById("specs").innerHTML = specHtml(); }
     if (e.target.id === "addSpec") { syncSpecs(); specs.push(["", ""]); document.getElementById("specs").innerHTML = specHtml(); }
     if (e.target.id === "delP") {
-      if (!confirm(`"${p.name}" delete cheyyano? Ithu thirichu kittilla.`)) return;
+      if (!confirm(`"${p.name}" — delete this? This cannot be undone.`)) return;
       const { error } = await sb.from("products").delete().eq("id", p.id);
       if (error) return toast("Error: " + error.message);
       await loadAll(); closeEditor(); render(); toast("Deleted");
@@ -551,11 +551,11 @@ function editCompany(c) {
   openEditor(isNew ? "Add Company" : "Edit Company", `
     <label class="fld">Company name *<input name="cname" value="${esc(c.name)}" required></label>
     <div class="fld">Logo (optional)<div class="photos" id="lg">${logoHtml()}</div></div>
-    <p style="color:var(--muted);font-size:13px">Genuine aayi vilkkunna company-kalude peru maathram upayogikkuka.</p>
-    ${isNew ? "" : `<button type="button" class="link-btn" id="delC" style="color:#ff8a8d;text-align:left">🗑 Ee company delete cheyyuka (watches delete aakilla)</button>`}`,
+    <p style="color:var(--muted);font-size:13px">Only use names of brands you genuinely sell.</p>
+    ${isNew ? "" : `<button type="button" class="link-btn" id="delC" style="color:#ff8a8d;text-align:left">🗑 Delete this company (its watches are kept)</button>`}`,
   async () => {
     const name = edForm.cname.value.trim();
-    if (!name) throw new Error("Company name kodukkuka");
+    if (!name) throw new Error("Please enter the company name");
     if (isNew) {
       let id = slug(name), n = 2;
       while (allCompanies.some(x => x.id === id)) id = `${slug(name)}-${n++}`;
@@ -580,7 +580,7 @@ function editCompany(c) {
   document.getElementById("edBody").onclick = async e => {
     if (e.target.id === "rmLogo") { logo = ""; document.getElementById("lg").innerHTML = logoHtml(); bind(); }
     if (e.target.id === "delC") {
-      if (!confirm(`"${c.name}" delete cheyyano? Athile watches "None" company aakum.`)) return;
+      if (!confirm(`"${c.name}" — delete this? Its watches will move to "None".`)) return;
       const { error } = await sb.from("companies").delete().eq("id", c.id);
       if (error) return toast("Error: " + error.message);
       await loadAll(); closeEditor(); render(); toast("Deleted");

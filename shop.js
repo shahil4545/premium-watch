@@ -1,14 +1,14 @@
-/* ====== IVIDE NINGALUDE WHATSAPP NUMBER MAATTUKA (91 + 10 digit, space illaathe) ====== */
+/* ====== PUT YOUR WHATSAPP NUMBER HERE (91 + 10 digits, no spaces) ====== */
 const WHATSAPP_NUMBER = "919999999999";
 
-/* ====== DATABASE (Supabase) — watches, companies, orders ellaam admin panel-il ninnu maattam ====== */
+/* ====== DATABASE (Supabase) — watches, companies and orders are all managed from the admin panel ====== */
 const SB_URL = "https://duqhkbfgcjtgehsfgthm.supabase.co";
-const SB_KEY = "sb_publishable_bkM7lqcagvs31WlbuVvbiQ_mADjd4Up"; // public key — share cheyyaam
+const SB_KEY = "sb_publishable_bkM7lqcagvs31WlbuVvbiQ_mADjd4Up"; // public key — safe to share
 
-/* Database kittiyillenkil (offline) thaazheyulla list kaanikkum.
+/* If the database is unreachable (offline), the list below is shown.
    ====== COMPANIES (circle section) ======
-   name : company peru (genuine aayi vilkkunna company-kal maathram)
-   logo : logo image path, eg. "img/logo-abc.png". Kaali aanenkil peru-nte first letters kaanikkum.
+   name : brand name (only brands you genuinely sell)
+   logo : logo image path, eg. "img/logo-abc.png". If empty, the first letters of the name are shown.
 */
 let companies = [
   { id:"company-1", name:"Company 1", logo:"" },
@@ -17,12 +17,12 @@ let companies = [
 ];
 
 /* ====== PRODUCTS ======
-   company : mukalile companies list-ile id
-   id     : URL-il varunna peru (product.html?id=...)
-   photos : real photo-kal undenkil ivide image path kodukkuka, eg. ["img/silver-1.jpg","img/silver-2.jpg"]
-            Kaali aanenkil watch drawing kaanikkum.
-   specs  : sheriyaya details maathram kodukkuka, eg. [["Dial size","42 mm"],["Strap","Stainless steel"]]
-            Kaali aanenkil specs section kaanikkilla.
+   company : id from the companies list above
+   id     : name used in the URL (product.html?id=...)
+   photos : image paths of real photos, if you have them, eg. ["img/silver-1.jpg","img/silver-2.jpg"]
+            If empty, a watch drawing is shown.
+   specs  : only accurate details, eg. [["Dial size","42 mm"],["Strap","Stainless steel"]]
+            If empty, the specs section is hidden.
 */
 let products = [
   { id:"silver-chrono-steel",   company:"company-1", name:"Silver Chrono Steel",   price:999,  mrp:2499, badge:"Best Seller", dial:"#1b2a44", band:"#c9ccd1", photos:[], specs:[] },
@@ -37,7 +37,7 @@ let products = [
 
 const MAX_QTY = 10;
 
-/* ====== SHOP SETTINGS — admin panel-ile ⚙️ Settings-il ninnu maattam ====== */
+/* ====== SHOP SETTINGS — change these from ⚙️ Settings in the admin panel ====== */
 let S = {
   shop_name: "Premium Watch",
   whatsapp: WHATSAPP_NUMBER,
@@ -89,12 +89,12 @@ async function sbGet(path) {
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
-/* Database-il ninnu watches + companies load cheyyum */
+/* Loads watches + companies from the database */
 async function loadCatalog() {
   try {
     const st = await sbGet("settings?select=data&id=eq.1");
     if (st && st[0]) S = { ...S, ...st[0].data, _db: true };
-  } catch (e) { /* settings table illa — default use cheyyum */ }
+  } catch (e) { /* no settings table — use defaults */ }
   try {
     const [cs, ps] = await Promise.all([
       sbGet("companies?select=id,name,logo&order=sort.asc,created_at.asc"),
@@ -104,7 +104,7 @@ async function loadCatalog() {
     products = ps.map(p => ({ ...p, desc: p.description, photos: p.photos || [], specs: p.specs || [] }));
   } catch (e) { console.warn("Catalog load failed, using built-in list", e); }
 }
-/* Order database-il save cheyyum (admin panel-il kaanaam) */
+/* Saves the order to the database (visible in the admin panel) */
 function saveOrder(v, items, total) {
   try {
     fetch(`${SB_URL}/rest/v1/orders`, {
@@ -149,7 +149,7 @@ function productViews(p) {
   return ["front", "dial", "side"].map(v => watchSvg(p, v));
 }
 
-/* ====== CART (browser-il save aakum) ====== */
+/* ====== CART (saved in the browser) ====== */
 const CART_KEY = "pw_cart";
 let memCart = [];
 function getCart() {
@@ -199,9 +199,9 @@ function mountOrderForm() {
         <div class="done" id="orderDone">
           <div class="tick">✓</div>
           <h3>Order Confirmed!</h3>
-          <p>WhatsApp open aakunnu — avide <b>Send</b> button amarthiyaal order njangalkku kittum.</p>
+          <p>WhatsApp is opening — tap <b>Send</b> there and we will receive your order.</p>
           <div class="upi-pay" id="doneUpi"></div>
-          <a class="btn btn-wa" id="doneWa" target="_blank" rel="noopener">💬 WhatsApp Open Cheyyuka</a>
+          <a class="btn btn-wa" id="doneWa" target="_blank" rel="noopener">💬 Open WhatsApp</a>
           <button type="button" class="btn btn-ghost" id="doneClose">Close</button>
         </div>
       </form>
@@ -257,10 +257,10 @@ function submitOrder(e) {
   Object.keys(v).forEach(k => v[k] = v[k].trim());
   f.querySelectorAll(".bad").forEach(el => el.classList.remove("bad"));
   const fail = (name, msg) => { f[name].classList.add("bad"); f[name].focus(); err.textContent = msg; };
-  if (!v.name) return fail("name", "Name kodukkuka");
-  if (!v.address) return fail("address", "Address kodukkuka");
-  if (!/^[1-9]\d{5}$/.test(v.pincode)) return fail("pincode", "Sheriyaya 6 digit pincode kodukkuka");
-  if (!/^[6-9]\d{9}$/.test(v.phone)) return fail("phone", "Sheriyaya 10 digit contact number kodukkuka");
+  if (!v.name) return fail("name", "Please enter your name");
+  if (!v.address) return fail("address", "Please enter your address");
+  if (!/^[1-9]\d{5}$/.test(v.pincode)) return fail("pincode", "Please enter a valid 6-digit pincode");
+  if (!/^[6-9]\d{9}$/.test(v.phone)) return fail("phone", "Please enter a valid 10-digit contact number");
 
   try { localStorage.setItem(ADDR_KEY, JSON.stringify(v)); } catch (e) {}
   const items = pendingOrder;
@@ -284,7 +284,7 @@ Delivery: ${v.delivery ? inr(v.delivery) : "Free"}
   saveOrder(v, items, total);
   const upiLink = `upi://pay?pa=${encodeURIComponent(S.upi_id)}&pn=${encodeURIComponent(S.upi_name || S.shop_name)}&am=${total}&cu=INR&tn=${encodeURIComponent("Watch order")}`;
   const du = document.getElementById("doneUpi");
-  du.innerHTML = isUpi ? `<p><b>${inr(total)}</b> UPI vazhi pay cheyyuka:</p><p class="upi-id"></p><a class="btn btn-gold" href="${upiLink}">📲 UPI App-il Pay Cheyyuka</a><small>Pay cheythu kazhinju screenshot WhatsApp-il ayakkuka.</small>` : "";
+  du.innerHTML = isUpi ? `<p><b>${inr(total)}</b> Pay via UPI:</p><p class="upi-id"></p><a class="btn btn-gold" href="${upiLink}">📲 Pay in UPI App</a><small>After paying, send the screenshot on WhatsApp.</small>` : "";
   if (isUpi) du.querySelector(".upi-id").textContent = "UPI ID: " + S.upi_id;
   document.getElementById("doneWa").href = waUrl(msg);
   document.getElementById("orderModal").classList.add("is-done");
@@ -293,7 +293,7 @@ Delivery: ${v.delivery ? inr(v.delivery) : "Free"}
 }
 let cartOrder = null;
 
-/* Cart drawer + header cart button — ellaa page-ilum automatic aayi varum */
+/* Cart drawer + header cart button — added automatically on every page */
 function mountCart() {
   const nav = document.querySelector(".nav");
   const btn = document.createElement("button");
@@ -305,7 +305,7 @@ function mountCart() {
   document.body.insertAdjacentHTML("beforeend", `
     <div class="drawer-bg" id="drawerBg"></div>
     <aside class="drawer" id="drawer" aria-label="Cart">
-      <div class="drawer-head"><h3>Ningalude Cart</h3><button class="x" id="drawerClose" aria-label="Close">✕</button></div>
+      <div class="drawer-head"><h3>Your Cart</h3><button class="x" id="drawerClose" aria-label="Close">✕</button></div>
       <div class="drawer-items" id="drawerItems"></div>
       <div class="drawer-foot" id="drawerFoot">
         <div class="drawer-total"><span>Total</span><b id="drawerTotal"></b></div>
@@ -334,7 +334,7 @@ function renderCart() {
   if (!list) return;
   document.getElementById("drawerFoot").hidden = items.length === 0;
   list.innerHTML = items.length === 0
-    ? `<p class="empty">Cart kaali aanu.<br><a href="index.html#collection">Collection kaanuka →</a></p>`
+    ? `<p class="empty">Your cart is empty.<br><a href="index.html#collection">View Collection →</a></p>`
     : items.map(({ p, qty }) => `
       <div class="ci">
         <a class="ci-img" href="product.html?id=${p.id}">${productViews(p)[0]}</a>
@@ -342,9 +342,9 @@ function renderCart() {
           <a href="product.html?id=${p.id}"><b>${p.name}</b></a>
           <span class="ci-price">${inr(p.price)}</span>
           <div class="qty sm">
-            <button data-act="dec" data-id="${p.id}" aria-label="Kurakkuka">−</button>
+            <button data-act="dec" data-id="${p.id}" aria-label="Decrease">−</button>
             <span>${qty}</span>
-            <button data-act="inc" data-id="${p.id}" aria-label="Koottuka" ${qty >= MAX_QTY ? "disabled" : ""}>+</button>
+            <button data-act="inc" data-id="${p.id}" aria-label="Increase" ${qty >= MAX_QTY ? "disabled" : ""}>+</button>
           </div>
         </div>
         <button class="ci-rm" data-act="rm" data-id="${p.id}" aria-label="Remove">🗑</button>
