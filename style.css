@@ -268,3 +268,4 @@ button.btn:not(.btn-ghost){border:none}
   .ring{width:72px;height:72px}
   .cname{font-size:11px}
 }
+#collection{scroll-margin-top:30px}
