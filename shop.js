@@ -106,8 +106,7 @@ async function loadCatalog() {
 }
 /* Saves the order to the database (visible in the admin panel) */
 function saveOrder(v, items, total) {
-  try {
-    fetch(`${SB_URL}/rest/v1/orders`, {
+  return fetch(`${SB_URL}/rest/v1/orders`, {
       method: "POST", keepalive: true,
       headers: { ...sbHeaders, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({
@@ -115,8 +114,7 @@ function saveOrder(v, items, total) {
         ...(S._db ? { payment: v.payment, delivery: v.delivery } : {}),
         items: items.map(i => ({ id: i.p.id, name: i.p.name, price: i.p.price, qty: i.qty }))
       })
-    }).catch(e => console.warn("Order save failed", e));
-  } catch (e) {}
+    }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); });
 }
 const waUrl = msg => `https://wa.me/${String(S.whatsapp || WHATSAPP_NUMBER).replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
 const inr = n => "₹" + n.toLocaleString("en-IN");
@@ -198,10 +196,9 @@ function mountOrderForm() {
         </div>
         <div class="done" id="orderDone">
           <div class="tick">✓</div>
-          <h3>Order Confirmed!</h3>
-          <p>WhatsApp is opening — tap <b>Send</b> there and we will receive your order.</p>
+          <h3>Order Placed!</h3>
+          <p>Thank you! Your order has been placed. We will call you on your contact number to confirm it.</p>
           <div class="upi-pay" id="doneUpi"></div>
-          <a class="btn btn-wa" id="doneWa" target="_blank" rel="noopener">💬 Open WhatsApp</a>
           <button type="button" class="btn btn-ghost" id="doneClose">Close</button>
         </div>
       </form>
@@ -250,7 +247,7 @@ function closeOrderForm() {
   document.getElementById("orderModal").setAttribute("aria-hidden", "true");
 }
 
-function submitOrder(e) {
+async function submitOrder(e) {
   e.preventDefault();
   const f = e.target, err = document.getElementById("formErr");
   const v = Object.fromEntries(new FormData(f));
@@ -281,14 +278,16 @@ Delivery: ${v.delivery ? inr(v.delivery) : "Free"}
 *Address:* ${v.address}
 *Pincode:* ${v.pincode}
 *Contact No:* ${v.phone}`;
-  saveOrder(v, items, total);
+  const btn = f.querySelector("[type=submit]");
+  btn.disabled = true;
+  try { await saveOrder(v, items, total); }
+  catch (e) { console.warn("Order save failed", e); err.textContent = "Sorry, the order could not be placed. Please check your internet and try again."; return; }
+  finally { btn.disabled = false; }
   const upiLink = `upi://pay?pa=${encodeURIComponent(S.upi_id)}&pn=${encodeURIComponent(S.upi_name || S.shop_name)}&am=${total}&cu=INR&tn=${encodeURIComponent("Watch order")}`;
   const du = document.getElementById("doneUpi");
-  du.innerHTML = isUpi ? `<p><b>${inr(total)}</b> Pay via UPI:</p><p class="upi-id"></p><a class="btn btn-gold" href="${upiLink}">📲 Pay in UPI App</a><small>After paying, send the screenshot on WhatsApp.</small>` : "";
+  du.innerHTML = isUpi ? `<p><b>${inr(total)}</b> Pay via UPI:</p><p class="upi-id"></p><a class="btn btn-gold" href="${upiLink}">📲 Pay in UPI App</a><small>After paying, we will confirm your payment.</small>` : "";
   if (isUpi) du.querySelector(".upi-id").textContent = "UPI ID: " + S.upi_id;
-  document.getElementById("doneWa").href = waUrl(msg);
   document.getElementById("orderModal").classList.add("is-done");
-  window.open(waUrl(msg), "_blank", "noopener");
   if (items === cartOrder) saveCart([]);
 }
 let cartOrder = null;
@@ -310,7 +309,7 @@ function mountCart() {
       <div class="drawer-foot" id="drawerFoot">
         <div class="drawer-total"><span>Total</span><b id="drawerTotal"></b></div>
         <small>💵 <span data-s="pay">Cash on Delivery</span> · 🚚 <span data-s="ship">Free Delivery</span></small>
-        <button class="btn btn-wa" id="checkoutBtn">💬 Checkout</button>
+        <button class="btn btn-wa" id="checkoutBtn">🛍️ Checkout</button>
       </div>
     </aside>
     <div class="toast" id="toast"></div>`);
