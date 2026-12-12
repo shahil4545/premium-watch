@@ -300,7 +300,7 @@ function openOrderForm(items) {
     const pay = (pb.querySelector("input:checked") || {}).value || "COD", del = deliveryFor(sub, pay, cnt);
     document.getElementById("orderSum").innerHTML = items.map(i =>
       `<div class="sum-item"><span class="sum-th">${variantViews(i.p, i.v)[0] || ""}</span><span class="sum-nm">${itemName(i)} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
-      + `<div class="sum-tot"><span>Total</span><span class="sum-tv"><b>${inr(sub + del)}</b>${del ? `<small>incl. ${inr(del)} delivery</small>` : ""}</span></div>`;
+      + `<div class="sum-tot"><span>Total</span><span class="sum-tv"><b>${inr(sub + del)}</b></span></div>`;
   };
   pb.onchange = sumHtml; sumHtml();
   document.getElementById("formErr").textContent = "";
