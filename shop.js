@@ -290,15 +290,17 @@ function openOrderForm(items) {
   const opts = [S.upi && S.upi_id && ["UPI", "📲 Prepaid – UPI (GPay / PhonePe / Paytm)"], S.cod && ["COD", "💵 Cash on Delivery"]].filter(Boolean);
   if (!opts.length) opts.push(["COD", "💵 Cash on Delivery"]);
   const cnt = countOf(items);
-  const delTxt = v => { const d = deliveryFor(sub, v, cnt); return d ? `+ ${inr(d)} delivery` : "Free delivery"; };
-  pb.innerHTML = `<span class="pay-lbl">Payment</span>` + opts.map(([v, l], i) =>
-    `<label class="pay-opt"><input type="radio" name="payment" value="${v}" ${i ? "" : "checked"}> <span>${l}<small>${delTxt(v)}</small></span></label>`).join("");
+  /* only one way to pay → no choice to show, just send it with the order */
+  pb.hidden = opts.length < 2;
+  pb.innerHTML = opts.length < 2 ? `<input type="radio" name="payment" value="${opts[0][0]}" checked hidden>`
+    : `<span class="pay-lbl">Payment</span>` + opts.map(([v, l], i) =>
+    `<label class="pay-opt"><input type="radio" name="payment" value="${v}" ${i ? "" : "checked"}> <span>${l}</span></label>`).join("");
   const sumHtml = () => {
     const pay = (pb.querySelector("input:checked") || {}).value || "COD", del = deliveryFor(sub, pay, cnt);
     document.getElementById("orderSum").innerHTML = items.map(i =>
       `<div><span>${itemName(i)} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
-      + `<div><span>Delivery (${pay === "UPI" ? "Prepaid" : "COD"})</span><b>${del ? inr(del) : "Free"}</b></div>`
-      + `<div class="sum-tot"><span>Total</span><b>${inr(sub + del)}</b></div>`;
+      + `<div class="sum-tot"><span>Total</span><b>${inr(sub + del)}</b></div>`
+      + (del ? `<div class="sum-note">incl. ${inr(del)} delivery</div>` : "");
   };
   pb.onchange = sumHtml; sumHtml();
   document.getElementById("formErr").textContent = "";

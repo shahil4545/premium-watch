@@ -371,3 +371,6 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
   .pdp .pdp-price{font-size:28px}
 }
 @media (max-width:360px){ .pdp .buy-btns .btn{font-size:13px} }
+.pdp .trust-row{margin:0 0 6px}
+#payBox[hidden]{display:none}
+#orderSum .sum-note{display:block;text-align:right;color:var(--muted);font-size:12px;margin-top:-4px;border:none;padding-top:0}
