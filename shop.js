@@ -338,9 +338,12 @@ function submitOrder(e) {
   v.delivery = deliveryFor(sub, v.payment, countOf(items));
   const total = sub + v.delivery;
   const isUpi = v.payment === "UPI";
+  /* one watch photo (first item, chosen colour) — WhatsApp shows the first link as a picture preview */
+  const first = items[0], fv = first && variantOf(first.p, first.v);
+  const photo = (fv && fv.photos && fv.photos[0]) || (first && first.p.photos && first.p.photos[0]) || "";
   const msg =
 `🛍️ *New Order (${isUpi ? "UPI" : "COD"})*
-
+${photo ? `\n📸 ${photo}\n` : ""}
 ${items.map(i => `• ${itemName(i)} × ${i.qty} = ${inr(i.p.price * i.qty)}`).join("\n")}
 Delivery: ${v.delivery ? inr(v.delivery) : "Free"}
 *Total: ${inr(total)}*
