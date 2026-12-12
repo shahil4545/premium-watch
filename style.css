@@ -242,3 +242,11 @@ button.btn:not(.btn-ghost){border:none}
   .modal-bg{align-items:flex-end;padding:0}
   .modal{border-radius:20px 20px 0 0;max-height:94vh;border-bottom:none}
 }
+.done{display:none;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:34px 24px 26px}
+.is-done .modal-body,.is-done .modal-foot,.is-done .modal-head h3{display:none}
+.is-done .done{display:flex}
+.done .tick{width:72px;height:72px;border-radius:50%;background:var(--wa);color:#06280f;font-size:40px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.done h3{font-size:24px}
+.done p{color:var(--muted)}
+.done .btn{width:100%;justify-content:center}
+.is-done .modal-head{border-bottom:none;justify-content:flex-end}

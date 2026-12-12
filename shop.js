@@ -97,10 +97,18 @@ function mountOrderForm() {
         </div>
         <div class="modal-foot">
           <div class="cod-note">💵 Cash on Delivery · Total <b id="orderTotal"></b></div>
-          <button class="btn btn-wa" type="submit">💬 Confirm Order on WhatsApp</button>
+          <button class="btn btn-wa" type="submit">✅ Order Confirmed</button>
+        </div>
+        <div class="done" id="orderDone">
+          <div class="tick">✓</div>
+          <h3>Order Confirmed!</h3>
+          <p>WhatsApp open aakunnu — avide <b>Send</b> button amarthiyaal order njangalkku kittum.</p>
+          <a class="btn btn-wa" id="doneWa" target="_blank" rel="noopener">💬 WhatsApp Open Cheyyuka</a>
+          <button type="button" class="btn btn-ghost" id="doneClose">Close</button>
         </div>
       </form>
     </div>`);
+  document.getElementById("doneClose").onclick = closeOrderForm;
   const modal = document.getElementById("orderModal");
   document.getElementById("orderClose").onclick = closeOrderForm;
   modal.onclick = e => { if (e.target === modal) closeOrderForm(); };
@@ -118,6 +126,7 @@ function openOrderForm(items) {
     `<div><span>${i.p.name} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("");
   document.getElementById("orderTotal").textContent = inr(total);
   document.getElementById("formErr").textContent = "";
+  document.getElementById("orderModal").classList.remove("is-done");
   const form = document.getElementById("orderForm");
   try {
     const saved = JSON.parse(localStorage.getItem(ADDR_KEY) || "{}");
@@ -157,10 +166,10 @@ ${items.map(i => `• ${i.p.name} × ${i.qty} = ${inr(i.p.price * i.qty)}`).join
 *Mobile:* ${v.phone}
 *Address:* ${v.address}${v.landmark ? `\n*Landmark:* ${v.landmark}` : ""}
 *Pincode:* ${v.pincode}`;
+  document.getElementById("doneWa").href = waUrl(msg);
+  document.getElementById("orderModal").classList.add("is-done");
   window.open(waUrl(msg), "_blank", "noopener");
   if (items === cartOrder) saveCart([]);
-  closeOrderForm();
-  toast("Order WhatsApp-il ayakkunnu ✓");
 }
 let cartOrder = null;
 
