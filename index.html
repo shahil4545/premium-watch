@@ -116,7 +116,7 @@
 
 <script src="shop.js"></script>
 <script>
-  document.getElementById("products").innerHTML = products.map(p => `
+  const renderGrid = list => document.getElementById("products").innerHTML = list.length ? list.map(p => `
     <a class="card" href="product.html?id=${p.id}">
       <div class="img">${p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0]}</div>
       <div class="info">
@@ -124,13 +124,38 @@
         <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
         <span class="btn btn-wa">🛍️ Order Now</span>
       </div>
-    </a>`).join("");
-  document.getElementById("circles").innerHTML = products.map(p => `
-    <a class="circ" href="product.html?id=${p.id}">
-      <span class="ring"><span class="dot">${productViews(p)[0]}</span></span>
-      <span class="cname">${p.name}</span>
-      <span class="cprice">${inr(p.price)}</span>
-    </a>`).join("");
+    </a>`).join("") : `<p class="none">Ee company-yude watch ippol illa.</p>`;
+  const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 3).toUpperCase();
+  const circle = (id, name, inner, count) => `
+    <button class="circ" data-c="${id}" aria-pressed="false">
+      <span class="ring"><span class="dot">${inner}</span></span>
+      <span class="cname">${name}</span>
+      <span class="cprice">${count} watch${count === 1 ? "" : "es"}</span>
+    </button>`;
+  document.getElementById("circles").innerHTML =
+    circle("all", "All", `<span class="ini">ALL</span>`, products.length) +
+    companies.map(c => circle(c.id, c.name,
+      c.logo ? `<img src="${c.logo}" alt="${c.name}">` : `<span class="ini">${initials(c.name)}</span>`,
+      products.filter(p => p.company === c.id).length)).join("");
+
+  function showCompany(id) {
+    const c = companies.find(x => x.id === id);
+    const list = c ? products.filter(p => p.company === c.id) : products;
+    renderGrid(list);
+    document.querySelector("#collection .head h2").textContent = c ? `${c.name} Watches` : "Our Collection";
+    document.querySelectorAll(".circ").forEach(b => {
+      const on = b.dataset.c === (c ? c.id : "all");
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+    });
+    const url = new URL(location); c ? url.searchParams.set("company", c.id) : url.searchParams.delete("company");
+    history.replaceState(null, "", url);
+  }
+  document.getElementById("circles").onclick = e => {
+    const b = e.target.closest(".circ"); if (!b) return;
+    showCompany(b.dataset.c);
+    document.querySelector("#collection .head").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  showCompany(new URLSearchParams(location.search).get("company"));
   initCommon();
 </script>
 </body>

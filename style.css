@@ -269,3 +269,12 @@ button.btn:not(.btn-ghost){border:none}
   .cname{font-size:11px}
 }
 #collection{scroll-margin-top:30px}
+button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
+.ini{font-size:20px;font-weight:900;letter-spacing:.5px;color:var(--gold2)}
+.circ .ring{background:var(--line)}
+.circ.on .ring,.circ:hover .ring{background:conic-gradient(from 210deg,var(--gold2),var(--gold),#8a6a25,var(--gold2))}
+.circ.on .cname{color:var(--gold2);font-weight:700}
+.circ .cprice{color:var(--muted);font-weight:500}
+#collection .head{scroll-margin-top:90px}
+.none{grid-column:1/-1;text-align:center;color:var(--muted);padding:30px 0}
+@media (max-width:900px){ .ini{font-size:17px} }

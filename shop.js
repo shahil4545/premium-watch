@@ -1,7 +1,18 @@
 /* ====== IVIDE NINGALUDE WHATSAPP NUMBER MAATTUKA (91 + 10 digit, space illaathe) ====== */
 const WHATSAPP_NUMBER = "919999999999";
 
+/* ====== COMPANIES (circle section) ======
+   name : company peru (genuine aayi vilkkunna company-kal maathram)
+   logo : logo image path, eg. "img/logo-abc.png". Kaali aanenkil peru-nte first letters kaanikkum.
+*/
+const companies = [
+  { id:"company-1", name:"Company 1", logo:"" },
+  { id:"company-2", name:"Company 2", logo:"" },
+  { id:"company-3", name:"Company 3", logo:"" }
+];
+
 /* ====== PRODUCTS ======
+   company : mukalile companies list-ile id
    id     : URL-il varunna peru (product.html?id=...)
    photos : real photo-kal undenkil ivide image path kodukkuka, eg. ["img/silver-1.jpg","img/silver-2.jpg"]
             Kaali aanenkil watch drawing kaanikkum.
@@ -9,14 +20,14 @@ const WHATSAPP_NUMBER = "919999999999";
             Kaali aanenkil specs section kaanikkilla.
 */
 const products = [
-  { id:"silver-chrono-steel",   name:"Silver Chrono Steel",   price:999,  mrp:2499, badge:"Best Seller", dial:"#1b2a44", band:"#c9ccd1", photos:[], specs:[] },
-  { id:"classic-brown-leather", name:"Classic Brown Leather", price:799,  mrp:1999, badge:"New",         dial:"#3a2a1c", band:"#7a4a26", photos:[], specs:[] },
-  { id:"black-sport-edition",   name:"Black Sport Edition",   price:1299, mrp:2999, badge:"Hot",         dial:"#111114", band:"#222226", photos:[], specs:[] },
-  { id:"royal-blue-dial",       name:"Royal Blue Dial",       price:1499, mrp:3499, badge:"Premium",     dial:"#123a7a", band:"#c9ccd1", photos:[], specs:[] },
-  { id:"maroon-gold-luxe",      name:"Maroon Gold Luxe",      price:1199, mrp:2799, badge:"",            dial:"#5a1622", band:"#b8903c", photos:[], specs:[] },
-  { id:"army-green-strap",      name:"Army Green Strap",      price:899,  mrp:1999, badge:"",            dial:"#1f2a1c", band:"#4b5a35", photos:[], specs:[] },
-  { id:"full-black-matte",      name:"Full Black Matte",      price:1099, mrp:2499, badge:"",            dial:"#0c0c0e", band:"#151518", photos:[], specs:[] },
-  { id:"two-tone-silver-gold",  name:"Two-Tone Silver Gold",  price:1399, mrp:3199, badge:"Limited",     dial:"#e9e4d6", band:"#cfb06a", photos:[], specs:[] }
+  { id:"silver-chrono-steel",   company:"company-1", name:"Silver Chrono Steel",   price:999,  mrp:2499, badge:"Best Seller", dial:"#1b2a44", band:"#c9ccd1", photos:[], specs:[] },
+  { id:"classic-brown-leather", company:"company-2", name:"Classic Brown Leather", price:799,  mrp:1999, badge:"New",         dial:"#3a2a1c", band:"#7a4a26", photos:[], specs:[] },
+  { id:"black-sport-edition",   company:"company-3", name:"Black Sport Edition",   price:1299, mrp:2999, badge:"Hot",         dial:"#111114", band:"#222226", photos:[], specs:[] },
+  { id:"royal-blue-dial",       company:"company-1", name:"Royal Blue Dial",       price:1499, mrp:3499, badge:"Premium",     dial:"#123a7a", band:"#c9ccd1", photos:[], specs:[] },
+  { id:"maroon-gold-luxe",      company:"company-2", name:"Maroon Gold Luxe",      price:1199, mrp:2799, badge:"",            dial:"#5a1622", band:"#b8903c", photos:[], specs:[] },
+  { id:"army-green-strap",      company:"company-3", name:"Army Green Strap",      price:899,  mrp:1999, badge:"",            dial:"#1f2a1c", band:"#4b5a35", photos:[], specs:[] },
+  { id:"full-black-matte",      company:"company-1", name:"Full Black Matte",      price:1099, mrp:2499, badge:"",            dial:"#0c0c0e", band:"#151518", photos:[], specs:[] },
+  { id:"two-tone-silver-gold",  company:"company-2", name:"Two-Tone Silver Gold",  price:1399, mrp:3199, badge:"Limited",     dial:"#e9e4d6", band:"#cfb06a", photos:[], specs:[] }
 ];
 
 const MAX_QTY = 10;
