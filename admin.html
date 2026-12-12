@@ -87,6 +87,10 @@
   .ph button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.75);color:#fff;font-size:12px}
   .ph .main{position:absolute;left:3px;bottom:3px;background:var(--gold);color:#111;font-size:9px;font-weight:800;border-radius:4px;padding:1px 4px}
   .ph.rv{width:72px;height:156px}
+  .ph.rv.new{outline:2px solid var(--gold)}
+  .rv-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(212,165,60,.12);border:1px solid var(--gold)}
+  .rv-bar span{flex:1;min-width:160px;font-weight:700;color:var(--gold2)}
+  .rv-bar[hidden]{display:none}
   .ph video{width:100%;height:100%;object-fit:cover;pointer-events:none}
   .ph.add{display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:26px;cursor:pointer;border-style:dashed}
   .specrow{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;margin-bottom:8px}
@@ -531,16 +535,27 @@ function renderReviews() {
 function bindReviews() {
   const box = document.getElementById("revPhs"), err = document.getElementById("revErr");
   const list = () => Array.isArray(settings.reviews) ? settings.reviews : [];
+  const isVid = (u, f) => f ? /^video\//.test(f.type) : /\.(mp4|webm|mov|m4v)(\?|$)/i.test(u);
+  const media = (u, f) => isVid(u, f) ? `<video src="${esc(u)}" muted loop playsinline autoplay></video>` : `<img src="${esc(u)}" alt="">`;
+  let pending = []; // [{ file, url }] chosen but not saved yet
+  if (!document.getElementById("revBar")) box.insertAdjacentHTML("afterend", `
+    <div class="rv-bar" id="revBar" hidden>
+      <span id="revBarTxt"></span>
+      <button type="button" class="btn btn-ghost sm-btn" id="revCancel">Cancel</button>
+      <button type="button" class="btn btn-gold sm-btn" id="revSave">✅ Save Reviews</button>
+    </div>`);
   const draw = () => {
-    box.innerHTML = list().map((u, i) => `<div class="ph rv">${/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u) ? `<video src="${esc(u)}" muted loop playsinline autoplay></video>` : `<img src="${esc(u)}" alt="">`}<button type="button" data-rvrm="${i}" aria-label="Remove">✕</button></div>`).join("")
+    box.innerHTML = list().map((u, i) => `<div class="ph rv">${media(u)}<button type="button" data-rvrm="${i}" aria-label="Remove">✕</button></div>`).join("")
+      + pending.map((p, i) => `<div class="ph rv new">${media(p.url, p.file)}<span class="main">NEW</span><button type="button" data-rvpend="${i}" aria-label="Remove">✕</button></div>`).join("")
       + `<label class="ph rv add" title="Add screenshot">+<input type="file" accept="image/*,video/*" multiple hidden id="revIn"></label>`;
-    document.getElementById("revIn").onchange = async e => {
+    const bar = document.getElementById("revBar");
+    bar.hidden = !pending.length;
+    document.getElementById("revBarTxt").textContent = `${pending.length} new review${pending.length === 1 ? "" : "s"} not saved yet`;
+    document.getElementById("revIn").onchange = e => {
       const files = [...e.target.files]; if (!files.length) return;
-      box.classList.add("busy"); err.textContent = "";
-      const next = [...list()];
-      try { for (const file of files) next.push(await uploadPhoto(file, "reviews")); await save(next); toast("Review added ✓"); }
-      catch (x) { err.textContent = "Upload error: " + x.message; }
-      box.classList.remove("busy"); draw();
+      err.textContent = "";
+      pending.push(...files.map(file => ({ file, url: URL.createObjectURL(file) })));
+      draw();
     };
   };
   const save = async next => {
@@ -550,9 +565,26 @@ function bindReviews() {
     settings.reviews = next;
     const tb = document.querySelector('[data-tab="reviews"]'); if (tb) tb.textContent = `⭐ Reviews (${next.length})`;
   };
+  const clearPending = () => { pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; };
+  document.getElementById("revCancel").onclick = () => { clearPending(); err.textContent = ""; draw(); };
+  document.getElementById("revSave").onclick = async () => {
+    if (!pending.length) return;
+    const bar = document.getElementById("revBar"), txt = document.getElementById("revBarTxt");
+    bar.classList.add("busy"); box.classList.add("busy"); err.textContent = "";
+    const next = [...list()];
+    try {
+      for (let i = 0; i < pending.length; i++) { txt.textContent = `Uploading ${i + 1} of ${pending.length}…`; next.push(await uploadPhoto(pending[i].file, "reviews")); }
+      await save(next);
+      const n = pending.length; clearPending();
+      toast(`${n} review${n === 1 ? "" : "s"} saved ✓`);
+    } catch (x) { err.textContent = "Upload error: " + x.message + " — nothing was saved, try Save again."; }
+    bar.classList.remove("busy"); box.classList.remove("busy"); draw();
+  };
   box.onclick = async e => {
+    const pb = e.target.closest("[data-rvpend]");
+    if (pb) { const [p] = pending.splice(+pb.dataset.rvpend, 1); URL.revokeObjectURL(p.url); draw(); return; }
     const b = e.target.closest("[data-rvrm]"); if (!b) return;
-    if (!confirm("Remove this review screenshot?")) return;
+    if (!confirm("Remove this review from the website?")) return;
     const next = list().filter((_, i) => i !== +b.dataset.rvrm);
     box.classList.add("busy");
     try { await save(next); toast("Removed"); } catch (x) { err.textContent = "Error: " + x.message; }
