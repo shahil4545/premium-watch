@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin – Kerala Watch</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body{min-height:100vh}
+  .a-head{position:sticky;top:0;z-index:10;background:rgba(14,14,16,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .a-head .wrap{display:flex;align-items:center;gap:12px;height:60px}
+  .a-head .logo{margin-right:auto}
+  .a-head small{color:var(--muted);font-size:13px}
+  .tabs{display:flex;gap:6px;padding:14px 0;overflow-x:auto}
+  .tab{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:9px 16px;font-weight:700;white-space:nowrap}
+  .tab.on{background:var(--gold);color:#111;border-color:var(--gold)}
+  .tab .n{background:#e5484d;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:6px}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 16px}
+  .bar h2{font-size:22px;margin-right:auto}
+  .sm-btn{padding:9px 14px;font-size:14px}
+  .list{display:flex;flex-direction:column;gap:12px;padding-bottom:60px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:14px;align-items:center}
+  .item .th{width:64px;height:64px;flex:none;border-radius:10px;background:#1f1f24;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .item .th svg{width:70%}.item .th img{width:100%;height:100%;object-fit:cover}
+  .item .info{flex:1;min-width:0}
+  .item .info b{display:block}
+  .item .info small{color:var(--muted)}
+  .item .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+  .pill.off{background:#3a1d1f;color:#ff8a8d}.pill.badge2{background:var(--gold);color:#111}
+  .order{display:block}
+  .order .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+  .order .who b{font-size:17px}
+  .order .who small{display:block;color:var(--muted)}
+  .order .addr{color:var(--text);white-space:pre-wrap;margin:6px 0}
+  .order .its{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin:8px 0;font-size:14px}
+  .order .its div{display:flex;justify-content:space-between}
+  .order .tot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .order .tot b{color:var(--gold2);font-size:18px}
+  .order .links{display:flex;gap:8px}
+  .st{font:inherit;font-weight:700;background:#1f1f24;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .st[data-s=Pending]{border-color:#e5a34b;color:#f1c27a}.st[data-s=Confirmed]{border-color:#4b8ae5;color:#8ab6ff}
+  .st[data-s=Shipped]{border-color:#a14be5;color:#c99aff}.st[data-s=Delivered]{border-color:var(--wa);color:var(--wa)}
+  .st[data-s=Cancelled]{border-color:#e5484d;color:#ff8a8d}
+  .filter{font:inherit;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+  .empty2{text-align:center;color:var(--muted);padding:50px 0}
+  /* login */
+  .login{max-width:400px;margin:60px auto;background:var(--card);border:1px solid var(--gold);border-radius:20px;padding:28px}
+  .login h1{font-size:26px;margin-bottom:6px}.login p{color:var(--muted);margin-bottom:18px}
+  .fld{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+  .fld input,.fld textarea,.fld select{font:inherit;font-size:16px;color:var(--text);background:#1f1f24;border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;outline:none}
+  .fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--gold)}
+  .login .btn{width:100%;justify-content:center;margin-top:14px}
+  .msg{margin-top:12px;font-size:14px;color:var(--gold2)}.msg.err{color:#ff8a8d}
+  /* editor modal */
+  .ed .modal-body{gap:12px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .photos{display:flex;gap:8px;flex-wrap:wrap}
+  .ph{position:relative;width:78px;height:78px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#1f1f24}
+  .ph img{width:100%;height:100%;object-fit:cover}
+  .ph button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.75);color:#fff;font-size:12px}
+  .ph .main{position:absolute;left:3px;bottom:3px;background:var(--gold);color:#111;font-size:9px;font-weight:800;border-radius:4px;padding:1px 4px}
+  .ph.add{display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:26px;cursor:pointer;border-style:dashed}
+  .specrow{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;margin-bottom:8px}
+  .specrow input{font:inherit;font-size:15px;color:var(--text);background:#1f1f24;border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+  .specrow button,.link-btn{background:none;border:none;color:var(--gold2);font-weight:700}
+  .chk{display:flex;align-items:center;gap:10px;font-weight:600}
+  .chk input{width:20px;height:20px;accent-color:var(--gold)}
+  .busy{opacity:.6;pointer-events:none}
+  @media (max-width:600px){
+    .item{flex-wrap:wrap}.item .acts{width:100%;justify-content:stretch}.item .acts .btn{flex:1;justify-content:center}
+    .row2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="a-head">
+  <div class="wrap">
+    <a class="logo" href="index.html">Kerala<span>Watch</span> <small>Admin</small></a>
+    <span id="who" style="color:var(--muted);font-size:13px"></span>
+    <button class="btn btn-ghost sm-btn" id="logout" hidden>Logout</button>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <p class="empty2">Loading…</p>
+</main>
+
+<div class="modal-bg ed" id="edModal" aria-hidden="true">
+  <form class="modal" id="edForm" novalidate>
+    <div class="modal-head"><h3 id="edTitle"></h3><button type="button" class="x" id="edClose" aria-label="Close">✕</button></div>
+    <div class="modal-body" id="edBody"></div>
+    <div class="modal-foot">
+      <p class="msg err" id="edErr"></p>
+      <button class="btn btn-gold" type="submit" id="edSave">Save</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="shop.js"></script>
+<script>
+const sb = supabase.createClient(SB_URL, SB_KEY);
+const app = document.getElementById("app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const STATUSES = ["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"];
+const slug = s => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+let tab = "orders", orders = [], allProducts = [], allCompanies = [], orderFilter = "all";
+
+/* ===== Login ===== */
+function showLogin(msg = "", isErr = false) {
+  document.getElementById("logout").hidden = true;
+  document.getElementById("who").textContent = "";
+  app.innerHTML = `
+    <form class="login" id="loginForm">
+      <h1>Admin Login</h1>
+      <p>Ningalude email kodukkuka. Login link email-il varum — athil click cheythaal login aakum.</p>
+      <label class="fld">Email<input type="email" name="email" autocomplete="email" required placeholder="you@gmail.com"></label>
+      <button class="btn btn-gold" type="submit">📩 Login link ayakkuka</button>
+      <p class="msg ${isErr ? "err" : ""}" id="loginMsg">${esc(msg)}</p>
+    </form>`;
+  document.getElementById("loginForm").onsubmit = async e => {
+    e.preventDefault();
+    const email = e.target.email.value.trim(), m = document.getElementById("loginMsg");
+    if (!email) return;
+    e.target.classList.add("busy"); m.className = "msg"; m.textContent = "Ayakkunnu…";
+    const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
+    e.target.classList.remove("busy");
+    if (error) { m.className = "msg err"; m.textContent = "Error: " + error.message; }
+    else m.textContent = `✓ Login link ${email}-ilekku ayachu. Email (Spam folder-um) nokkuka, link-il click cheyyuka.`;
+  };
+}
+
+let started = false;
+async function start() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && started) return;
+  if (!session) return showLogin();
+  const { data: ok } = await sb.rpc("is_admin");
+  if (!ok) {
+    await sb.auth.signOut();
+    return showLogin(`${session.user.email}-nu admin access illa.`, true);
+  }
+  started = true;
+  document.getElementById("who").textContent = session.user.email;
+  document.getElementById("logout").hidden = false;
+  await loadAll();
+  render();
+}
+document.getElementById("logout").onclick = async () => { await sb.auth.signOut(); started = false; showLogin("Logout aayi."); };
+sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && !started) setTimeout(start, 0); });
+
+/* ===== Data ===== */
+async function loadAll() {
+  const [o, p, c] = await Promise.all([
+    sb.from("orders").select("*").order("created_at", { ascending: false }).limit(500),
+    sb.from("products").select("*").order("sort").order("created_at", { ascending: false }),
+    sb.from("companies").select("*").order("sort").order("created_at")
+  ]);
+  if (o.error || p.error || c.error) toast("Load error: " + (o.error || p.error || c.error).message);
+  orders = o.data || []; allProducts = p.data || []; allCompanies = c.data || [];
+}
+
+/* ===== Render ===== */
+function render() {
+  const pending = orders.filter(o => o.status === "Pending").length;
+  app.innerHTML = `
+    <nav class="tabs">
+      <button class="tab ${tab === "orders" ? "on" : ""}" data-tab="orders">📦 Orders${pending ? `<span class="n">${pending}</span>` : ""}</button>
+      <button class="tab ${tab === "products" ? "on" : ""}" data-tab="products">⌚ Watches (${allProducts.length})</button>
+      <button class="tab ${tab === "companies" ? "on" : ""}" data-tab="companies">🏷️ Companies (${allCompanies.length})</button>
+    </nav>
+    <div id="pane"></div>`;
+  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies })[tab]();
+}
+app.addEventListener("click", e => {
+  const t = e.target.closest("[data-tab]");
+  if (t) { tab = t.dataset.tab; render(); }
+});
+
+function renderOrders() {
+  const list = orderFilter === "all" ? orders : orders.filter(o => o.status === orderFilter);
+  document.getElementById("pane").innerHTML = `
+    <div class="bar">
+      <h2>Orders</h2>
+      <select class="filter" id="oFilter">
+        <option value="all">All (${orders.length})</option>
+        ${STATUSES.map(s => `<option ${orderFilter === s ? "selected" : ""}>${s}</option>`).join("")}
+      </select>
+      <button class="btn btn-ghost sm-btn" id="refresh">↻ Refresh</button>
+    </div>
+    <div class="list">
+      ${list.length ? list.map(o => {
+        const d = new Date(o.created_at);
+        const items = Array.isArray(o.items) ? o.items : [];
+        return `
+        <div class="item order">
+          <div class="top">
+            <div class="who"><b>${esc(o.name)}</b><small>#${o.id} · ${d.toLocaleDateString("en-IN")} ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</small></div>
+            <select class="st" data-id="${o.id}" data-s="${esc(o.status)}">${STATUSES.map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+          </div>
+          <div class="addr">${esc(o.address)}\nPincode: <b>${esc(o.pincode)}</b></div>
+          <div class="its">${items.map(i => `<div><span>${esc(i.name)} × ${Number(i.qty) || 0}</span><span>${inr((Number(i.price) || 0) * (Number(i.qty) || 0))}</span></div>`).join("")}</div>
+          <div class="tot">
+            <span>Total <b>${inr(Number(o.total) || 0)}</b></span>
+            <div class="links">
+              <a class="btn btn-ghost sm-btn" href="tel:+91${esc(o.phone)}">📞 ${esc(o.phone)}</a>
+              <a class="btn btn-wa sm-btn" target="_blank" rel="noopener" href="https://wa.me/91${esc(o.phone)}">💬</a>
+            </div>
+          </div>
+        </div>`;
+      }).join("") : `<p class="empty2">Orders onnum illa.</p>`}
+    </div>`;
+  document.getElementById("oFilter").onchange = e => { orderFilter = e.target.value; renderOrders(); };
+  document.getElementById("refresh").onclick = async () => { await loadAll(); render(); toast("Refreshed"); };
+  document.querySelectorAll(".st").forEach(s => s.onchange = async () => {
+    const { error } = await sb.from("orders").update({ status: s.value }).eq("id", s.dataset.id);
+    if (error) return toast("Error: " + error.message);
+    orders.find(o => o.id == s.dataset.id).status = s.value; s.dataset.s = s.value;
+    toast("Status: " + s.value);
+    const pending = orders.filter(o => o.status === "Pending").length;
+    const n = document.querySelector('[data-tab="orders"]');
+    n.innerHTML = `📦 Orders${pending ? `<span class="n">${pending}</span>` : ""}`;
+  });
+}
+
+const compName = id => (allCompanies.find(c => c.id === id) || {}).name || "—";
+function productThumb(p) {
+  return p.photos && p.photos.length ? `<img src="${esc(p.photos[0])}" alt="">` : watchSvg(p);
+}
+function renderProducts() {
+  document.getElementById("pane").innerHTML = `
+    <div class="bar"><h2>Watches</h2><button class="btn btn-gold sm-btn" id="addP">+ Add Watch</button></div>
+    <div class="list">
+      ${allProducts.length ? allProducts.map(p => `
+        <div class="item">
+          <div class="th">${productThumb(p)}</div>
+          <div class="info">
+            <b>${esc(p.name)}${p.badge ? `<span class="pill badge2">${esc(p.badge)}</span>` : ""}${p.active ? "" : `<span class="pill off">Hidden</span>`}</b>
+            <small>${esc(compName(p.company))} · ${inr(p.price)} <s>${inr(p.mrp)}</s></small>
+          </div>
+          <div class="acts">
+            <a class="btn btn-ghost sm-btn" href="product.html?id=${encodeURIComponent(p.id)}" target="_blank">👁 View</a>
+            <button class="btn btn-gold sm-btn" data-edit="${esc(p.id)}">✏️ Edit</button>
+          </div>
+        </div>`).join("") : `<p class="empty2">Watches illa. "+ Add Watch" amarthuka.</p>`}
+    </div>`;
+  document.getElementById("addP").onclick = () => editProduct(null);
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editProduct(allProducts.find(p => p.id === b.dataset.edit)));
+}
+
+function renderCompanies() {
+  document.getElementById("pane").innerHTML = `
+    <div class="bar"><h2>Companies</h2><button class="btn btn-gold sm-btn" id="addC">+ Add Company</button></div>
+    <div class="list">
+      ${allCompanies.length ? allCompanies.map(c => `
+        <div class="item">
+          <div class="th" style="border-radius:50%">${c.logo ? `<img src="${esc(c.logo)}" alt="">` : `<span class="ini" style="font-size:16px">${esc(c.name.split(/\s+/).map(w => w[0]).join("").slice(0, 3).toUpperCase())}</span>`}</div>
+          <div class="info"><b>${esc(c.name)}</b><small>${allProducts.filter(p => p.company === c.id).length} watches</small></div>
+          <div class="acts"><button class="btn btn-gold sm-btn" data-cedit="${esc(c.id)}">✏️ Edit</button></div>
+        </div>`).join("") : `<p class="empty2">Companies illa.</p>`}
+    </div>`;
+  document.getElementById("addC").onclick = () => editCompany(null);
+  document.querySelectorAll("[data-cedit]").forEach(b => b.onclick = () => editCompany(allCompanies.find(c => c.id === b.dataset.cedit)));
+}
+
+/* ===== Editor modal ===== */
+const edModal = document.getElementById("edModal"), edForm = document.getElementById("edForm");
+let onSave = null;
+function openEditor(title, html, saveFn, extraFoot = "") {
+  document.getElementById("edTitle").textContent = title;
+  document.getElementById("edBody").innerHTML = html + extraFoot;
+  document.getElementById("edErr").textContent = "";
+  onSave = saveFn;
+  document.body.classList.add("modal-open"); edModal.classList.add("show");
+  edModal.style.opacity = 1; edModal.style.pointerEvents = "auto";
+}
+function closeEditor() { document.body.classList.remove("modal-open"); edModal.style.opacity = ""; edModal.style.pointerEvents = ""; }
+document.getElementById("edClose").onclick = closeEditor;
+edModal.onclick = e => { if (e.target === edModal) closeEditor(); };
+edForm.onsubmit = async e => {
+  e.preventDefault();
+  const err = document.getElementById("edErr");
+  err.textContent = ""; edForm.classList.add("busy");
+  try { await onSave(); closeEditor(); render(); }
+  catch (x) { err.textContent = x.message || String(x); }
+  finally { edForm.classList.remove("busy"); }
+};
+
+async function uploadPhoto(file, folder) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await sb.storage.from("photos").upload(path, file, { cacheControl: "31536000", contentType: file.type });
+  if (error) throw error;
+  return sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
+}
+
+function editProduct(p) {
+  const isNew = !p;
+  p = p || { name: "", company: allCompanies[0] ? allCompanies[0].id : null, price: "", mrp: "", badge: "", description: "", photos: [], specs: [], active: true, dial: "#1b2a44", band: "#c9ccd1" };
+  let photos = [...(p.photos || [])];
+  let specs = (p.specs || []).map(s => [...s]);
+  const photoHtml = () => photos.map((u, i) => `
+      <div class="ph"><img src="${esc(u)}" alt="">${i === 0 ? `<span class="main">MAIN</span>` : ""}<button type="button" data-rm="${i}" aria-label="Remove">✕</button></div>`).join("")
+    + `<label class="ph add" title="Photo add cheyyuka">+<input type="file" accept="image/*" multiple hidden id="phIn"></label>`;
+  const specHtml = () => specs.map((s, i) => `
+      <div class="specrow"><input data-sk="${i}" value="${esc(s[0])}" placeholder="eg. Dial size"><input data-sv="${i}" value="${esc(s[1])}" placeholder="eg. 42 mm"><button type="button" data-srm="${i}">✕</button></div>`).join("");
+  openEditor(isNew ? "Add Watch" : "Edit Watch", `
+    <label class="fld">Watch name *<input name="name" value="${esc(p.name)}" required></label>
+    <label class="fld">Company<select name="company"><option value="">— None —</option>${allCompanies.map(c => `<option value="${esc(c.id)}" ${p.company === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
+    <div class="row2">
+      <label class="fld">Price (₹) *<input name="price" type="number" inputmode="numeric" min="0" value="${p.price}"></label>
+      <label class="fld">Old price / MRP (₹) *<input name="mrp" type="number" inputmode="numeric" min="0" value="${p.mrp}"></label>
+    </div>
+    <label class="fld">Badge (optional)<input name="badge" value="${esc(p.badge)}" placeholder="Best Seller / New / Hot / Limited"></label>
+    <div class="fld">Photos (aadyathe photo main photo aakum)<div class="photos" id="phs">${photoHtml()}</div></div>
+    <label class="fld">Description<textarea name="description" rows="3">${esc(p.description)}</textarea></label>
+    <div class="fld">Specs (optional)<div id="specs">${specHtml()}</div><button type="button" class="link-btn" id="addSpec">+ Spec add cheyyuka</button></div>
+    <label class="chk"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Site-il kaanikkuka</label>
+    ${isNew ? "" : `<button type="button" class="link-btn" id="delP" style="color:#ff8a8d;text-align:left">🗑 Ee watch delete cheyyuka</button>`}`,
+  async () => {
+    const f = edForm;
+    syncSpecs();
+    const row = {
+      name: f.name.value.trim(), company: f.company.value || null,
+      price: parseInt(f.price.value, 10), mrp: parseInt(f.mrp.value, 10),
+      badge: f.badge.value.trim(), description: f.description.value.trim(),
+      photos, specs: specs.filter(s => s[0].trim() && s[1].trim()).map(s => [s[0].trim(), s[1].trim()]),
+      active: f.active.checked
+    };
+    if (!row.name) throw new Error("Watch name kodukkuka");
+    if (!(row.price >= 0) || !(row.mrp >= 0)) throw new Error("Price-um MRP-um kodukkuka");
+    if (isNew) {
+      let id = slug(row.name), n = 2;
+      while (allProducts.some(x => x.id === id)) id = `${slug(row.name)}-${n++}`;
+      const { error } = await sb.from("products").insert({ ...row, id, dial: p.dial, band: p.band, sort: 0 });
+      if (error) throw error;
+    } else {
+      const { error } = await sb.from("products").update(row).eq("id", p.id);
+      if (error) throw error;
+    }
+    await loadAll(); toast("Saved ✓");
+  });
+  const syncSpecs = () => {
+    document.querySelectorAll("[data-sk]").forEach(i => specs[i.dataset.sk][0] = i.value);
+    document.querySelectorAll("[data-sv]").forEach(i => specs[i.dataset.sv][1] = i.value);
+  };
+  const body = document.getElementById("edBody");
+  const bindPhotos = () => {
+    document.getElementById("phIn").onchange = async e => {
+      const files = [...e.target.files]; if (!files.length) return;
+      const box = document.getElementById("phs"); box.classList.add("busy");
+      try { for (const file of files) photos.push(await uploadPhoto(file, "products")); }
+      catch (x) { document.getElementById("edErr").textContent = "Upload error: " + x.message; }
+      box.classList.remove("busy"); box.innerHTML = photoHtml(); bindPhotos();
+    };
+  };
+  bindPhotos();
+  body.onclick = async e => {
+    const rm = e.target.closest("[data-rm]");
+    if (rm) { photos.splice(+rm.dataset.rm, 1); document.getElementById("phs").innerHTML = photoHtml(); bindPhotos(); }
+    const srm = e.target.closest("[data-srm]");
+    if (srm) { syncSpecs(); specs.splice(+srm.dataset.srm, 1); document.getElementById("specs").innerHTML = specHtml(); }
+    if (e.target.id === "addSpec") { syncSpecs(); specs.push(["", ""]); document.getElementById("specs").innerHTML = specHtml(); }
+    if (e.target.id === "delP") {
+      if (!confirm(`"${p.name}" delete cheyyano? Ithu thirichu kittilla.`)) return;
+      const { error } = await sb.from("products").delete().eq("id", p.id);
+      if (error) return toast("Error: " + error.message);
+      await loadAll(); closeEditor(); render(); toast("Deleted");
+    }
+  };
+}
+
+function editCompany(c) {
+  const isNew = !c;
+  c = c || { name: "", logo: "" };
+  let logo = c.logo || "";
+  const logoHtml = () => logo
+    ? `<div class="ph" style="border-radius:50%"><img src="${esc(logo)}" alt=""><button type="button" id="rmLogo">✕</button></div>`
+    : `<label class="ph add" style="border-radius:50%">+<input type="file" accept="image/*" hidden id="lgIn"></label>`;
+  openEditor(isNew ? "Add Company" : "Edit Company", `
+    <label class="fld">Company name *<input name="cname" value="${esc(c.name)}" required></label>
+    <div class="fld">Logo (optional)<div class="photos" id="lg">${logoHtml()}</div></div>
+    <p style="color:var(--muted);font-size:13px">Genuine aayi vilkkunna company-kalude peru maathram upayogikkuka.</p>
+    ${isNew ? "" : `<button type="button" class="link-btn" id="delC" style="color:#ff8a8d;text-align:left">🗑 Ee company delete cheyyuka (watches delete aakilla)</button>`}`,
+  async () => {
+    const name = edForm.cname.value.trim();
+    if (!name) throw new Error("Company name kodukkuka");
+    if (isNew) {
+      let id = slug(name), n = 2;
+      while (allCompanies.some(x => x.id === id)) id = `${slug(name)}-${n++}`;
+      const { error } = await sb.from("companies").insert({ id, name, logo, sort: allCompanies.length + 1 });
+      if (error) throw error;
+    } else {
+      const { error } = await sb.from("companies").update({ name, logo }).eq("id", c.id);
+      if (error) throw error;
+    }
+    await loadAll(); toast("Saved ✓");
+  });
+  const bind = () => {
+    const inp = document.getElementById("lgIn");
+    if (inp) inp.onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      const box = document.getElementById("lg"); box.classList.add("busy");
+      try { logo = await uploadPhoto(f, "logos"); } catch (x) { document.getElementById("edErr").textContent = "Upload error: " + x.message; }
+      box.classList.remove("busy"); box.innerHTML = logoHtml(); bind();
+    };
+  };
+  bind();
+  document.getElementById("edBody").onclick = async e => {
+    if (e.target.id === "rmLogo") { logo = ""; document.getElementById("lg").innerHTML = logoHtml(); bind(); }
+    if (e.target.id === "delC") {
+      if (!confirm(`"${c.name}" delete cheyyano? Athile watches "None" company aakum.`)) return;
+      const { error } = await sb.from("companies").delete().eq("id", c.id);
+      if (error) return toast("Error: " + error.message);
+      await loadAll(); closeEditor(); render(); toast("Deleted");
+    }
+  };
+}
+
+start();
+</script>
+</body>
+</html>

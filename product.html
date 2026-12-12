@@ -44,6 +44,7 @@
 
 <script src="shop.js"></script>
 <script>
+loadCatalog().then(() => {
   const id = new URLSearchParams(location.search).get("id");
   const p = findProduct(id);
   const root = document.getElementById("pdp");
@@ -122,6 +123,7 @@
       </a>`).join("");
   }
   initCommon();
+});
 </script>
 </body>
 </html>

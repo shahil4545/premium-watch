@@ -1,11 +1,16 @@
 /* ====== IVIDE NINGALUDE WHATSAPP NUMBER MAATTUKA (91 + 10 digit, space illaathe) ====== */
 const WHATSAPP_NUMBER = "919999999999";
 
-/* ====== COMPANIES (circle section) ======
+/* ====== DATABASE (Supabase) — watches, companies, orders ellaam admin panel-il ninnu maattam ====== */
+const SB_URL = "https://duqhkbfgcjtgehsfgthm.supabase.co";
+const SB_KEY = "sb_publishable_bkM7lqcagvs31WlbuVvbiQ_mADjd4Up"; // public key — share cheyyaam
+
+/* Database kittiyillenkil (offline) thaazheyulla list kaanikkum.
+   ====== COMPANIES (circle section) ======
    name : company peru (genuine aayi vilkkunna company-kal maathram)
    logo : logo image path, eg. "img/logo-abc.png". Kaali aanenkil peru-nte first letters kaanikkum.
 */
-const companies = [
+let companies = [
   { id:"company-1", name:"Company 1", logo:"" },
   { id:"company-2", name:"Company 2", logo:"" },
   { id:"company-3", name:"Company 3", logo:"" }
@@ -19,7 +24,7 @@ const companies = [
    specs  : sheriyaya details maathram kodukkuka, eg. [["Dial size","42 mm"],["Strap","Stainless steel"]]
             Kaali aanenkil specs section kaanikkilla.
 */
-const products = [
+let products = [
   { id:"silver-chrono-steel",   company:"company-1", name:"Silver Chrono Steel",   price:999,  mrp:2499, badge:"Best Seller", dial:"#1b2a44", band:"#c9ccd1", photos:[], specs:[] },
   { id:"classic-brown-leather", company:"company-2", name:"Classic Brown Leather", price:799,  mrp:1999, badge:"New",         dial:"#3a2a1c", band:"#7a4a26", photos:[], specs:[] },
   { id:"black-sport-edition",   company:"company-3", name:"Black Sport Edition",   price:1299, mrp:2999, badge:"Hot",         dial:"#111114", band:"#222226", photos:[], specs:[] },
@@ -31,6 +36,37 @@ const products = [
 ];
 
 const MAX_QTY = 10;
+
+const sbHeaders = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };
+async function sbGet(path) {
+  const r = await fetch(`${SB_URL}/rest/v1/${path}`, { headers: sbHeaders });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+/* Database-il ninnu watches + companies load cheyyum */
+async function loadCatalog() {
+  try {
+    const [cs, ps] = await Promise.all([
+      sbGet("companies?select=id,name,logo&order=sort.asc,created_at.asc"),
+      sbGet("products?select=*&active=eq.true&order=sort.asc,created_at.desc")
+    ]);
+    companies = cs;
+    products = ps.map(p => ({ ...p, desc: p.description, photos: p.photos || [], specs: p.specs || [] }));
+  } catch (e) { console.warn("Catalog load failed, using built-in list", e); }
+}
+/* Order database-il save cheyyum (admin panel-il kaanaam) */
+function saveOrder(v, items, total) {
+  try {
+    fetch(`${SB_URL}/rest/v1/orders`, {
+      method: "POST", keepalive: true,
+      headers: { ...sbHeaders, "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({
+        name: v.name, address: v.address, pincode: v.pincode, phone: v.phone, total,
+        items: items.map(i => ({ id: i.p.id, name: i.p.name, price: i.p.price, qty: i.qty }))
+      })
+    }).catch(e => console.warn("Order save failed", e));
+  } catch (e) {}
+}
 const waUrl = msg => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
 const inr = n => "₹" + n.toLocaleString("en-IN");
 const findProduct = id => products.find(p => p.id === id);
@@ -174,6 +210,7 @@ ${items.map(i => `• ${i.p.name} × ${i.qty} = ${inr(i.p.price * i.qty)}`).join
 *Address:* ${v.address}
 *Pincode:* ${v.pincode}
 *Contact No:* ${v.phone}`;
+  saveOrder(v, items, total);
   document.getElementById("doneWa").href = waUrl(msg);
   document.getElementById("orderModal").classList.add("is-done");
   window.open(waUrl(msg), "_blank", "noopener");
