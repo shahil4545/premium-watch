@@ -77,10 +77,101 @@ function setQty(id, qty) {
 const cartItems = () => getCart().map(i => ({ ...i, p: findProduct(i.id) })).filter(i => i.p);
 const cartTotal = () => cartItems().reduce((s, i) => s + i.p.price * i.qty, 0);
 
-function checkoutMsg() {
-  const lines = cartItems().map(i => `• ${i.p.name} × ${i.qty} = ${inr(i.p.price * i.qty)}`);
-  return `Hi, enikku ee watches order cheyyanam (COD):\n${lines.join("\n")}\nTotal: ${inr(cartTotal())}\n\nName: \nAddress: \nPincode: `;
+/* ====== ADDRESS FORM POPUP ====== */
+const DISTRICTS = ["Thiruvananthapuram","Kollam","Pathanamthitta","Alappuzha","Kottayam","Idukki","Ernakulam",
+  "Thrissur","Palakkad","Malappuram","Kozhikode","Wayanad","Kannur","Kasaragod"];
+const ADDR_KEY = "pw_address";
+let pendingOrder = null;   // [{p, qty}]
+
+function mountOrderForm() {
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="modal-bg" id="orderModal" aria-hidden="true">
+      <form class="modal" id="orderForm" novalidate>
+        <div class="modal-head"><h3>Delivery Address</h3><button type="button" class="x" id="orderClose" aria-label="Close">✕</button></div>
+        <div class="modal-body">
+          <div class="order-sum" id="orderSum"></div>
+          <label>Full Name *<input name="name" autocomplete="name" required></label>
+          <label>Mobile Number *<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 digit number" required></label>
+          <label>House name / Street *<textarea name="address" rows="2" autocomplete="street-address" required></textarea></label>
+          <div class="two">
+            <label>Place / City *<input name="city" autocomplete="address-level2" required></label>
+            <label>Pincode *<input name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" required></label>
+          </div>
+          <label>District *<select name="district" required><option value="">Select cheyyuka</option>${DISTRICTS.map(d => `<option>${d}</option>`).join("")}</select></label>
+          <label><span>Landmark <span class="opt">(optional)</span></span><input name="landmark"></label>
+          <p class="form-err" id="formErr" role="alert"></p>
+        </div>
+        <div class="modal-foot">
+          <div class="cod-note">💵 Cash on Delivery · Total <b id="orderTotal"></b></div>
+          <button class="btn btn-wa" type="submit">💬 Confirm Order on WhatsApp</button>
+        </div>
+      </form>
+    </div>`);
+  const modal = document.getElementById("orderModal");
+  document.getElementById("orderClose").onclick = closeOrderForm;
+  modal.onclick = e => { if (e.target === modal) closeOrderForm(); };
+  const form = document.getElementById("orderForm");
+  form.phone.oninput = e => e.target.value = e.target.value.replace(/\D/g, "");
+  form.pincode.oninput = e => e.target.value = e.target.value.replace(/\D/g, "");
+  form.onsubmit = submitOrder;
 }
+
+function openOrderForm(items) {
+  pendingOrder = items;
+  closeCart();
+  const total = items.reduce((s, i) => s + i.p.price * i.qty, 0);
+  document.getElementById("orderSum").innerHTML = items.map(i =>
+    `<div><span>${i.p.name} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("");
+  document.getElementById("orderTotal").textContent = inr(total);
+  document.getElementById("formErr").textContent = "";
+  const form = document.getElementById("orderForm");
+  try {
+    const saved = JSON.parse(localStorage.getItem(ADDR_KEY) || "{}");
+    for (const k in saved) if (form[k] && !form[k].value) form[k].value = saved[k];
+  } catch (e) {}
+  document.body.classList.add("modal-open");
+  document.getElementById("orderModal").setAttribute("aria-hidden", "false");
+  setTimeout(() => { const f = [...form.elements].find(el => el.required && !el.value); (f || form.name).focus(); }, 50);
+}
+function closeOrderForm() {
+  document.body.classList.remove("modal-open");
+  document.getElementById("orderModal").setAttribute("aria-hidden", "true");
+}
+
+function submitOrder(e) {
+  e.preventDefault();
+  const f = e.target, err = document.getElementById("formErr");
+  const v = Object.fromEntries(new FormData(f));
+  Object.keys(v).forEach(k => v[k] = v[k].trim());
+  f.querySelectorAll(".bad").forEach(el => el.classList.remove("bad"));
+  const fail = (name, msg) => { f[name].classList.add("bad"); f[name].focus(); err.textContent = msg; };
+  if (!v.name) return fail("name", "Name kodukkuka");
+  if (!/^[6-9]\d{9}$/.test(v.phone)) return fail("phone", "Sheriyaya 10 digit mobile number kodukkuka");
+  if (!v.address) return fail("address", "House name / street kodukkuka");
+  if (!v.city) return fail("city", "Place / city kodukkuka");
+  if (!/^6[7-9]\d{4}$/.test(v.pincode)) return fail("pincode", "Sheriyaya Kerala pincode kodukkuka (6 digit)");
+  if (!v.district) return fail("district", "District select cheyyuka");
+
+  try { localStorage.setItem(ADDR_KEY, JSON.stringify(v)); } catch (e) {}
+  const items = pendingOrder;
+  const total = items.reduce((s, i) => s + i.p.price * i.qty, 0);
+  const msg =
+`🛍️ *New Order (COD)*
+
+${items.map(i => `• ${i.p.name} × ${i.qty} = ${inr(i.p.price * i.qty)}`).join("\n")}
+*Total: ${inr(total)}*
+
+*Name:* ${v.name}
+*Mobile:* ${v.phone}
+*Address:* ${v.address}, ${v.city}${v.landmark ? `\n*Landmark:* ${v.landmark}` : ""}
+*District:* ${v.district}
+*Pincode:* ${v.pincode}`;
+  window.open(waUrl(msg), "_blank", "noopener");
+  if (items === cartOrder) saveCart([]);
+  closeOrderForm();
+  toast("Order WhatsApp-il ayakkunnu ✓");
+}
+let cartOrder = null;
 
 /* Cart drawer + header cart button — ellaa page-ilum automatic aayi varum */
 function mountCart() {
@@ -99,13 +190,13 @@ function mountCart() {
       <div class="drawer-foot" id="drawerFoot">
         <div class="drawer-total"><span>Total</span><b id="drawerTotal"></b></div>
         <small>💵 Cash on Delivery · 🚚 Free Kerala Delivery</small>
-        <a class="btn btn-wa" id="checkoutBtn" target="_blank" rel="noopener">💬 Checkout on WhatsApp</a>
+        <button class="btn btn-wa" id="checkoutBtn">💬 Checkout</button>
       </div>
     </aside>
     <div class="toast" id="toast"></div>`);
   document.getElementById("drawerBg").onclick = closeCart;
   document.getElementById("drawerClose").onclick = closeCart;
-  document.getElementById("checkoutBtn").onclick = e => { e.currentTarget.href = waUrl(checkoutMsg()); };
+  document.getElementById("checkoutBtn").onclick = () => { cartOrder = cartItems().map(({ p, qty }) => ({ p, qty })); openOrderForm(cartOrder); };
   document.getElementById("drawerItems").onclick = e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const item = getCart().find(i => i.id === b.dataset.id); if (!item) return;
@@ -155,5 +246,6 @@ function initCommon() {
   });
   const yr = document.getElementById("yr"); if (yr) yr.textContent = new Date().getFullYear();
   mountCart();
-  document.addEventListener("keydown", e => { if (e.key === "Escape") closeCart(); });
+  mountOrderForm();
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); closeOrderForm(); } });
 }

@@ -83,7 +83,7 @@
           </div>
           <div class="buy-btns">
             <button class="btn btn-ghost add-cart">🛒 Add to Cart</button>
-            <a class="btn btn-wa buy-now" target="_blank" rel="noopener">⚡ Buy Now</a>
+            <button class="btn btn-wa buy-now">⚡ Buy Now</button>
           </div>
         </div>
       </div>`;
@@ -91,15 +91,13 @@
     document.getElementById("stickyBuy").innerHTML = `
       <div><b class="tv">${inr(p.price)}</b><small>Free delivery · COD</small></div>
       <div class="qty sm"><button data-q="-1" aria-label="Kurakkuka">−</button><span class="qv">1</span><button data-q="1" aria-label="Koottuka">+</button></div>
-      <a class="btn btn-wa buy-now" target="_blank" rel="noopener">Buy Now</a>`;
+      <button class="btn btn-wa buy-now">Buy Now</button>`;
 
     const update = () => {
       document.querySelectorAll(".qv").forEach(e => e.textContent = qty);
       document.querySelectorAll(".tv").forEach(e => e.textContent = inr(p.price * qty));
       document.querySelectorAll("[data-q='-1']").forEach(b => b.disabled = qty <= 1);
       document.querySelectorAll("[data-q='1']").forEach(b => b.disabled = qty >= MAX_QTY);
-      const msg = `Hi, enikku ee watch order cheyyanam (COD):\n• ${p.name} × ${qty} = ${inr(p.price * qty)}\n\nName: \nAddress: \nPincode: `;
-      document.querySelectorAll(".buy-now").forEach(a => a.href = waUrl(msg));
     };
     document.addEventListener("click", e => {
       const q = e.target.closest("[data-q]");
@@ -109,6 +107,7 @@
         document.querySelector("#mainImg .zoom").innerHTML = views[t.dataset.i];
         document.querySelectorAll(".thumb").forEach(x => x.classList.toggle("on", x === t));
       }
+      if (e.target.closest(".buy-now")) openOrderForm([{ p, qty }]);
       if (e.target.closest(".add-cart")) { addToCart(p.id, qty); toast("Cart-il add cheythu ✓"); }
     });
     update();
