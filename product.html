@@ -74,7 +74,7 @@ loadCatalog().then(() => {
         <div class="details">
           <h1>${p.name}</h1>
           <div class="pdp-price">${inr(p.price)} <s>${inr(p.mrp)}</s> <span class="off">${off}% OFF</span></div>
-          <p class="desc">${p.desc || "Imported premium watch. Order now and pay only when it reaches you — 100% Cash on Delivery."}</p>
+          ${p.desc ? `<p class="desc">${p.desc}</p>` : ""}
           ${vars.length ? `<div class="colors">
             <div class="lbl">Colour: <b id="selName">${h(sel)}</b></div>
             <div class="swatches">${vars.map(v => `<button type="button" class="sw${v.name === sel ? " on" : ""}" data-v="${h(v.name)}" title="${h(v.name)}" aria-label="${h(v.name)}"><span style="background:${swatch(v)}"></span></button>`).join("")}</div>
