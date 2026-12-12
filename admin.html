@@ -398,9 +398,11 @@ async function renderSettingsMain() {
       <div class="set">
         <h3>🚚 Delivery</h3>
         <div class="row2">
-          <label class="fld">Delivery charge (₹) — 0 = Free<input name="delivery_charge" type="number" min="0" inputmode="numeric" value="${Number(v.delivery_charge) || 0}"></label>
-          <label class="fld">Ithinu mukalil Free (₹) — 0 = illa<input name="free_above" type="number" min="0" inputmode="numeric" value="${Number(v.free_above) || 0}"></label>
+          <label class="fld">📲 Prepaid (UPI) delivery charge (₹)<input name="delivery_upi" type="number" min="0" inputmode="numeric" value="${Number(v.delivery_upi) || 0}"></label>
+          <label class="fld">💵 COD delivery charge (₹)<input name="delivery_cod" type="number" min="0" inputmode="numeric" value="${Number(v.delivery_cod) || 0}"></label>
         </div>
+        <label class="fld">Ithinu mukalil order aanenkil Free delivery (₹) — 0 = illa<input name="free_above" type="number" min="0" inputmode="numeric" value="${Number(v.free_above) || 0}"></label>
+        <p class="hint">0 kodutthaal aa payment-nu free delivery.</p>
         <label class="fld">Delivery time<input name="delivery_days" value="${esc(v.delivery_days)}" placeholder="3–5 Days"></label>
       </div>
       <p class="msg err" id="setErr"></p>
@@ -415,11 +417,13 @@ async function renderSettingsMain() {
       whatsapp: "91" + num, topbar: f.topbar.value.trim(),
       cod: f.cod.checked, upi: f.upi.checked,
       upi_id: f.upi_id.value.trim(), upi_name: f.upi_name.value.trim(),
-      delivery_charge: Math.max(0, parseInt(f.delivery_charge.value, 10) || 0),
+      delivery_upi: Math.max(0, parseInt(f.delivery_upi.value, 10) || 0),
+      delivery_cod: Math.max(0, parseInt(f.delivery_cod.value, 10) || 0),
       free_above: Math.max(0, parseInt(f.free_above.value, 10) || 0),
       delivery_days: f.delivery_days.value.trim() || "3–5 Days"
     };
-    if (!/^[6-9]\d{9}$/.test(num)) return err.textContent = "Sheriyaya 10 digit WhatsApp number kodukkuka";
+    const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+    if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Sheriyaya 10 digit WhatsApp number kodukkuka";
     if (!data.cod && !data.upi) return err.textContent = "Oru payment option enkilum on aakkuka";
     if (data.upi && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(data.upi_id)) return err.textContent = "Sheriyaya UPI ID kodukkuka (eg. name@okaxis)";
     f.classList.add("busy");

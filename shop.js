@@ -44,23 +44,31 @@ let S = {
   topbar: "💵 Cash on Delivery Available · 🚚 All India Delivery Available",
   cod: true,
   upi: false, upi_id: "", upi_name: "",
-  delivery_charge: 0, free_above: 0,
+  delivery_cod: 0, delivery_upi: 0, free_above: 0,
   delivery_days: "3–5 Days",
   _db: false
 };
-const deliveryFor = sub => {
-  const c = Number(S.delivery_charge) || 0, f = Number(S.free_above) || 0;
+/* payment: "COD" | "UPI" */
+const chargeFor = payment => Number(payment === "UPI" ? S.delivery_upi : S.delivery_cod) || 0;
+const deliveryFor = (sub, payment) => {
+  const c = chargeFor(payment), f = Number(S.free_above) || 0;
   return c > 0 && !(f > 0 && sub >= f) ? c : 0;
 };
 function settingTexts() {
-  const c = Number(S.delivery_charge) || 0, f = Number(S.free_above) || 0;
-  const both = S.cod && S.upi, upiOnly = S.upi && !S.cod;
+  const both = S.cod && S.upi, upiOnly = S.upi && !S.cod, f = Number(S.free_above) || 0;
+  const cc = chargeFor("COD"), cu = chargeFor("UPI");
+  const shown = both ? [cu, cc] : [upiOnly ? cu : cc];
+  const c = Math.min(...shown);
+  let ship = c === 0 && Math.max(...shown) === 0 ? "Free Delivery"
+    : both && cu !== cc ? `Delivery ${inr(cu)} Prepaid · ${inr(cc)} COD`
+    : `Delivery ${inr(shown[0])}`;
+  if (f > 0 && ship !== "Free Delivery") ship += ` · Free above ${inr(f)}`;
   return {
     pay: both ? "Cash on Delivery / UPI" : upiOnly ? "UPI Payment" : "Cash on Delivery",
     payShort: both ? "💵 COD / UPI" : upiOnly ? "📲 UPI" : "💵 COD",
     payPlain: both ? "COD / UPI" : upiOnly ? "UPI" : "COD",
-    ship: c === 0 ? "Free Delivery" : f > 0 ? `Free Delivery above ${inr(f)}` : `Delivery ${inr(c)}`,
-    shipShort: c === 0 ? "🚚 Free" : f > 0 ? `🚚 Free ${inr(f)}+` : `🚚 ${inr(c)}`,
+    ship,
+    shipShort: ship === "Free Delivery" ? "🚚 Free" : `🚚 ${inr(c)}${both && cu !== cc ? "+" : ""}`,
     days: "⏱️ " + S.delivery_days, daysPlain: S.delivery_days,
     topbar: S.topbar
   };
@@ -211,16 +219,21 @@ function mountOrderForm() {
 function openOrderForm(items) {
   pendingOrder = items;
   closeCart();
-  const sub = items.reduce((s, i) => s + i.p.price * i.qty, 0), del = deliveryFor(sub);
-  document.getElementById("orderSum").innerHTML = items.map(i =>
-    `<div><span>${i.p.name} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
-    + `<div><span>Delivery</span><b>${del ? inr(del) : "Free"}</b></div>`
-    + `<div class="sum-tot"><span>Total</span><b>${inr(sub + del)}</b></div>`;
+  const sub = items.reduce((s, i) => s + i.p.price * i.qty, 0);
   const pb = document.getElementById("payBox");
-  const opts = [S.cod && ["COD", "💵 Cash on Delivery"], S.upi && S.upi_id && ["UPI", "📲 UPI (GPay / PhonePe / Paytm)"]].filter(Boolean);
+  const opts = [S.upi && S.upi_id && ["UPI", "📲 Prepaid – UPI (GPay / PhonePe / Paytm)"], S.cod && ["COD", "💵 Cash on Delivery"]].filter(Boolean);
   if (!opts.length) opts.push(["COD", "💵 Cash on Delivery"]);
+  const delTxt = v => { const d = deliveryFor(sub, v); return d ? `+ ${inr(d)} delivery` : "Free delivery"; };
   pb.innerHTML = `<span class="pay-lbl">Payment</span>` + opts.map(([v, l], i) =>
-    `<label class="pay-opt"><input type="radio" name="payment" value="${v}" ${i ? "" : "checked"}> ${l}</label>`).join("");
+    `<label class="pay-opt"><input type="radio" name="payment" value="${v}" ${i ? "" : "checked"}> <span>${l}<small>${delTxt(v)}</small></span></label>`).join("");
+  const sumHtml = () => {
+    const pay = (pb.querySelector("input:checked") || {}).value || "COD", del = deliveryFor(sub, pay);
+    document.getElementById("orderSum").innerHTML = items.map(i =>
+      `<div><span>${i.p.name} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
+      + `<div><span>Delivery (${pay === "UPI" ? "Prepaid" : "COD"})</span><b>${del ? inr(del) : "Free"}</b></div>`
+      + `<div class="sum-tot"><span>Total</span><b>${inr(sub + del)}</b></div>`;
+  };
+  pb.onchange = sumHtml; sumHtml();
   document.getElementById("formErr").textContent = "";
   document.getElementById("orderModal").classList.remove("is-done");
   const form = document.getElementById("orderForm");
@@ -252,9 +265,9 @@ function submitOrder(e) {
   try { localStorage.setItem(ADDR_KEY, JSON.stringify(v)); } catch (e) {}
   const items = pendingOrder;
   const sub = items.reduce((s, i) => s + i.p.price * i.qty, 0);
-  v.delivery = deliveryFor(sub);
-  const total = sub + v.delivery;
   v.payment = v.payment || (S.cod ? "COD" : "UPI");
+  v.delivery = deliveryFor(sub, v.payment);
+  const total = sub + v.delivery;
   const isUpi = v.payment === "UPI";
   const msg =
 `🛍️ *New Order (${isUpi ? "UPI" : "COD"})*
