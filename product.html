@@ -25,10 +25,6 @@
 
 <main class="wrap pdp-wrap">
   <div id="pdp"></div>
-  <section class="related" id="relatedSec">
-    <div class="head"><h2>You may also like</h2></div>
-    <div class="grid" id="related"></div>
-  </section>
 </main>
 
 
@@ -47,7 +43,6 @@ loadCatalog().then(() => {
 
   if (!p) {
     root.innerHTML = `<div class="notfound"><h1>Watch not found 😕</h1><p>This model is not available right now.</p><a class="btn btn-gold" href="index.html#collection">View Collection</a></div>`;
-    document.getElementById("relatedSec").hidden = true;
   } else {
     document.title = `${p.name} – Premium Watch Kerala`;
     const off = Math.round((1 - p.price / p.mrp) * 100);
@@ -165,14 +160,6 @@ loadCatalog().then(() => {
     });
     update();
 
-    const others = products.filter(x => x.id !== p.id);
-    const start = products.indexOf(p);
-    const pick = [1, 2, 3, 4].map(k => products[(start + k) % products.length]).filter(x => x.id !== p.id);
-    document.getElementById("related").innerHTML = pick.map(x => `
-      <a class="card" href="product.html?id=${x.id}">
-        <div class="img">${x.badge ? `<span class="badge">${x.badge}</span>` : ""}${productViews(x)[0]}</div>
-        <div class="info"><h3>${x.name}</h3><div class="price">${inr(x.price)}<s>${inr(x.mrp)}</s></div></div>
-      </a>`).join("");
   }
   initCommon();
 });
