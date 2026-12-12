@@ -345,7 +345,6 @@ function mountCart() {
       <div class="drawer-items" id="drawerItems"></div>
       <div class="drawer-foot" id="drawerFoot">
         <div class="drawer-total"><span>Total</span><b id="drawerTotal"></b></div>
-        <small>💵 <span data-s="pay">Cash on Delivery</span> · 🚚 <span data-s="ship">Free Delivery</span></small>
         <button class="btn btn-wa" id="checkoutBtn">🛍️ Checkout</button>
       </div>
     </aside>
