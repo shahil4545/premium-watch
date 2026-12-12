@@ -46,6 +46,7 @@ let S = {
   upi: false, upi_id: "", upi_name: "",
   delivery_cod: 0, delivery_upi: 0, free_above: 0,
   delivery_days: "3–5 Days",
+  c_phone: "", c_whatsapp: "", c_email: "", c_instagram: "", c_facebook: "", c_address: "", c_hours: "",
   _db: false
 };
 /* payment: "COD" | "UPI" */
@@ -81,6 +82,35 @@ function applySettings() {
   document.querySelectorAll("a.logo").forEach(a => {
     a.textContent = words[0] || ""; if (words.length > 1) { const sp = document.createElement("span"); sp.textContent = words.slice(1).join(" "); a.append(sp); }
   });
+  renderContact();
+}
+
+/* Contact Us cards — only the details filled in Admin → Settings are shown */
+function renderContact() {
+  const grid = document.getElementById("contactGrid"); if (!grid) return;
+  const s = k => String(S[k] || "").trim();
+  const digits = k => s(k).replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  const ig = s("c_instagram").replace(/^@/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, "");
+  const fb = s("c_facebook");
+  const items = [
+    digits("c_phone") && ["📞", "Call Us", "+91 " + digits("c_phone"), "tel:+91" + digits("c_phone")],
+    digits("c_whatsapp") && ["💬", "WhatsApp", "+91 " + digits("c_whatsapp"), "https://wa.me/91" + digits("c_whatsapp")],
+    s("c_email") && ["✉️", "Email", s("c_email"), "mailto:" + s("c_email")],
+    ig && ["📸", "Instagram", "@" + ig, "https://instagram.com/" + encodeURIComponent(ig)],
+    /^https?:\/\//i.test(fb) && ["👍", "Facebook", fb.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, ""), fb],
+    s("c_address") && ["📍", "Address", s("c_address"), "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(s("c_address"))],
+    s("c_hours") && ["🕘", "Working Hours", s("c_hours"), ""]
+  ].filter(Boolean);
+  grid.replaceChildren(...items.map(([icon, label, value, href]) => {
+    const el = document.createElement(href ? "a" : "div");
+    el.className = "contact-card";
+    if (href) { el.href = href; if (/^https?:/.test(href)) { el.target = "_blank"; el.rel = "noopener"; } }
+    const i = document.createElement("span"); i.className = "ci"; i.textContent = icon;
+    const b = document.createElement("b"); b.textContent = label;
+    const v = document.createElement("small"); v.textContent = value;
+    el.append(i, b, v); return el;
+  }));
+  document.getElementById("contactBox").hidden = items.length === 0;
 }
 
 const sbHeaders = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };

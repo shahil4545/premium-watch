@@ -405,6 +405,21 @@ async function renderSettingsMain() {
         <p class="hint">Enter 0 for free delivery on that payment method.</p>
         <label class="fld">Delivery time<input name="delivery_days" value="${esc(v.delivery_days)}" placeholder="3–5 Days"></label>
       </div>
+      <div class="set">
+        <h3>📞 Contact Us (shown on website)</h3>
+        <p class="hint">Fill in the ones you want customers to see. Empty fields are hidden.</p>
+        <div class="row2">
+          <label class="fld">Phone number<input name="c_phone" inputmode="numeric" maxlength="10" value="${esc(v.c_phone)}" placeholder="10 digit number"></label>
+          <label class="fld">WhatsApp chat number<input name="c_whatsapp" inputmode="numeric" maxlength="10" value="${esc(v.c_whatsapp)}" placeholder="10 digit number"></label>
+        </div>
+        <div class="row2">
+          <label class="fld">Email<input name="c_email" type="email" value="${esc(v.c_email)}" placeholder="eg. hello@watchkerala.in" autocapitalize="off"></label>
+          <label class="fld">Instagram username<input name="c_instagram" value="${esc(v.c_instagram)}" placeholder="eg. watchkerala" autocapitalize="off"></label>
+        </div>
+        <label class="fld">Facebook page link<input name="c_facebook" value="${esc(v.c_facebook)}" placeholder="https://facebook.com/..." autocapitalize="off"></label>
+        <label class="fld">Shop address<textarea name="c_address" rows="2">${esc(v.c_address)}</textarea></label>
+        <label class="fld">Working hours<input name="c_hours" value="${esc(v.c_hours)}" placeholder="eg. Mon–Sat, 10 AM – 7 PM"></label>
+      </div>
       <p class="msg err" id="setErr"></p>
       <button class="btn btn-gold set-save" type="submit">💾 Save Settings</button>
     </form>`;
@@ -420,10 +435,17 @@ async function renderSettingsMain() {
       delivery_upi: Math.max(0, parseInt(f.delivery_upi.value, 10) || 0),
       delivery_cod: Math.max(0, parseInt(f.delivery_cod.value, 10) || 0),
       free_above: Math.max(0, parseInt(f.free_above.value, 10) || 0),
-      delivery_days: f.delivery_days.value.trim() || "3–5 Days"
+      delivery_days: f.delivery_days.value.trim() || "3–5 Days",
+      c_phone: f.c_phone.value.replace(/\D/g, ""), c_whatsapp: f.c_whatsapp.value.replace(/\D/g, ""),
+      c_email: f.c_email.value.trim(), c_instagram: f.c_instagram.value.trim(),
+      c_facebook: f.c_facebook.value.trim(), c_address: f.c_address.value.trim(), c_hours: f.c_hours.value.trim()
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
+    if (data.c_phone && !/^[6-9]\d{9}$/.test(data.c_phone)) return err.textContent = "Please enter a valid 10-digit phone number";
+    if (data.c_whatsapp && !/^[6-9]\d{9}$/.test(data.c_whatsapp)) return err.textContent = "Please enter a valid 10-digit WhatsApp chat number";
+    if (data.c_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.c_email)) return err.textContent = "Please enter a valid email";
+    if (data.c_facebook && !/^https?:\/\//i.test(data.c_facebook)) return err.textContent = "Facebook link should start with https://";
     if (!data.cod && !data.upi) return err.textContent = "Turn on at least one payment option";
     if (data.upi && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(data.upi_id)) return err.textContent = "Please enter a valid UPI ID (eg. name@okaxis)";
     f.classList.add("busy");
