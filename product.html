@@ -94,20 +94,54 @@ loadCatalog().then(() => {
         </div>
       </div>`;
     document.body.classList.add("has-buybar");
+    /* Customer reviews: phone-screen-size cards (screenshots or looping videos), slide sideways on their own */
     const revs = (Array.isArray(S.reviews) ? S.reviews : []).filter(u => /^https:\/\//.test(u));
-    if (revs.length) root.insertAdjacentHTML("beforeend", `
+    const isVid = u => /\.(mp4|webm|mov|m4v)(\?|$)/i.test(u);
+    const tr = root.querySelector(".details .trust-row");
+    if (revs.length && tr) tr.insertAdjacentHTML("afterend", `
       <section class="reviews">
         <div class="rv-head"><h2>Customer Reviews</h2><small>Real messages from our customers</small></div>
-        <div class="rv-track">${revs.map((u, i) => `<button type="button" class="rv-card" data-rv="${i}" aria-label="Open review ${i + 1}"><img src="${h(u)}" alt="Customer review ${i + 1}" loading="lazy" decoding="async"></button>`).join("")}</div>
+        <div class="rv-track" id="rvTrack">${revs.map((u, i) => `<button type="button" class="rv-card" data-rv="${i}" aria-label="Open review ${i + 1}">${isVid(u)
+          ? `<video src="${h(u)}" muted loop playsinline autoplay preload="metadata"></video><span class="rv-play" aria-hidden="true">▶</span>`
+          : `<img src="${h(u)}" alt="Customer review ${i + 1}" loading="lazy" decoding="async">`}</button>`).join("")}</div>
+        <div class="rv-dots" id="rvDots">${revs.length > 1 ? revs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : ""}</div>
       </section>`);
+    const track = document.getElementById("rvTrack");
+    if (track) {
+      const cards = [...track.children];
+      let at = 0, paused = false, resume;
+      const dots = [...document.querySelectorAll("#rvDots i")];
+      const mark = () => {
+        at = Math.round(track.scrollLeft / (cards[0].offsetWidth + 12));
+        dots.forEach((d, k) => d.classList.toggle("on", k === Math.min(at, dots.length - 1)));
+      };
+      track.addEventListener("scroll", () => { clearTimeout(track.t); track.t = setTimeout(mark, 80); }, { passive: true });
+      const hold = () => { paused = true; clearTimeout(resume); resume = setTimeout(() => paused = false, 6000); };
+      ["touchstart", "pointerdown", "wheel"].forEach(ev => track.addEventListener(ev, hold, { passive: true }));
+      setInterval(() => {
+        if (paused || document.hidden || cards.length < 2) return;
+        const r = track.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+        const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+        track.scrollTo({ left: end ? 0 : cards[Math.min(at + 1, cards.length - 1)].offsetLeft - track.offsetLeft, behavior: "smooth" });
+      }, 3000);
+      /* play videos only while they are on screen (saves data and battery) */
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .3 });
+        track.querySelectorAll("video").forEach(v => io.observe(v));
+      }
+    }
     const lb = document.createElement("div");
     lb.className = "rv-lb"; lb.hidden = true;
-    lb.innerHTML = `<button type="button" class="rv-x" aria-label="Close">✕</button><img alt="Customer review">`;
+    lb.innerHTML = `<button type="button" class="rv-x" aria-label="Close">✕</button><div class="rv-full"></div>`;
     document.body.append(lb);
-    lb.onclick = e => { if (e.target.tagName !== "IMG") lb.hidden = true; };
+    const closeLb = () => { lb.hidden = true; lb.querySelector(".rv-full").innerHTML = ""; };
+    lb.onclick = e => { if (!e.target.closest("img,video")) closeLb(); };
     document.addEventListener("click", e => {
-      const c = e.target.closest("[data-rv]");
-      if (c) { lb.querySelector("img").src = revs[+c.dataset.rv]; lb.hidden = false; }
+      const c = e.target.closest("[data-rv]"); if (!c) return;
+      const u = revs[+c.dataset.rv];
+      lb.querySelector(".rv-full").innerHTML = isVid(u)
+        ? `<video src="${h(u)}" controls autoplay loop playsinline></video>` : `<img src="${h(u)}" alt="Customer review">`;
+      lb.hidden = false;
     });
     applySettings();
 
