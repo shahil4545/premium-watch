@@ -88,11 +88,10 @@ function mountOrderForm() {
         <div class="modal-head"><h3>Delivery Address</h3><button type="button" class="x" id="orderClose" aria-label="Close">✕</button></div>
         <div class="modal-body">
           <div class="order-sum" id="orderSum"></div>
-          <label>Full Name *<input name="name" autocomplete="name" required></label>
-          <label>Mobile Number *<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 digit number" required></label>
-          <label>House name / Street *<textarea name="address" rows="2" autocomplete="street-address" required></textarea></label>
+          <label>Name *<input name="name" autocomplete="name" required></label>
+          <label>Address *<textarea name="address" rows="3" autocomplete="street-address" required></textarea></label>
           <label>Pincode *<input name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 digit pincode" required></label>
-          <label><span>Landmark <span class="opt">(optional)</span></span><input name="landmark"></label>
+          <label>Contact No *<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 digit number" required></label>
           <p class="form-err" id="formErr" role="alert"></p>
         </div>
         <div class="modal-foot">
@@ -147,9 +146,9 @@ function submitOrder(e) {
   f.querySelectorAll(".bad").forEach(el => el.classList.remove("bad"));
   const fail = (name, msg) => { f[name].classList.add("bad"); f[name].focus(); err.textContent = msg; };
   if (!v.name) return fail("name", "Name kodukkuka");
-  if (!/^[6-9]\d{9}$/.test(v.phone)) return fail("phone", "Sheriyaya 10 digit mobile number kodukkuka");
-  if (!v.address) return fail("address", "House name / street kodukkuka");
+  if (!v.address) return fail("address", "Address kodukkuka");
   if (!/^6[7-9]\d{4}$/.test(v.pincode)) return fail("pincode", "Sheriyaya Kerala pincode kodukkuka (6 digit)");
+  if (!/^[6-9]\d{9}$/.test(v.phone)) return fail("phone", "Sheriyaya 10 digit contact number kodukkuka");
 
   try { localStorage.setItem(ADDR_KEY, JSON.stringify(v)); } catch (e) {}
   const items = pendingOrder;
@@ -161,9 +160,9 @@ ${items.map(i => `• ${i.p.name} × ${i.qty} = ${inr(i.p.price * i.qty)}`).join
 *Total: ${inr(total)}*
 
 *Name:* ${v.name}
-*Mobile:* ${v.phone}
-*Address:* ${v.address}${v.landmark ? `\n*Landmark:* ${v.landmark}` : ""}
-*Pincode:* ${v.pincode}`;
+*Address:* ${v.address}
+*Pincode:* ${v.pincode}
+*Contact No:* ${v.phone}`;
   document.getElementById("doneWa").href = waUrl(msg);
   document.getElementById("orderModal").classList.add("is-done");
   window.open(waUrl(msg), "_blank", "noopener");
