@@ -60,10 +60,13 @@ loadCatalog().then(() => {
     const thumbsHtml = () => views.map((v, i) => `<button class="thumb${i ? "" : " on"}" data-i="${i}" aria-label="Photo ${i + 1}">${v}</button>`).join("");
     const slidesHtml = () => views.map(v => `<div class="slide"><div class="zoom">${v}</div></div>`).join("");
     const dotsHtml = () => views.length > 1 ? views.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : "";
+    const company = (companies.find(c => c.id === p.company) || {}).name || "";
+    const sold = isSoldOut(p);
     root.innerHTML = `
       <div class="pdp">
         <div class="gallery">
-          <div class="main-img" id="mainImg">${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+          ${p.badge ? `<span class="g-badge">${p.badge}</span>` : ""}
+          <div class="main-img" id="mainImg">
             <div class="slides" id="slides">${slidesHtml()}</div>
             <button type="button" class="g-nav prev" data-nav="-1" aria-label="Previous photo">‹</button>
             <button type="button" class="g-nav next" data-nav="1" aria-label="Next photo">›</button>
@@ -73,34 +76,22 @@ loadCatalog().then(() => {
         </div>
         <div class="details">
           <h1>${p.name}</h1>
+          ${p.desc || company ? `<p class="sub">${p.desc ? p.desc : h(company)}</p>` : ""}
+          <div class="stock-row">${sold ? `<span class="pill out">Out of Stock</span>` : p.stock != null && p.stock <= 3 ? `<span class="pill low">Only ${p.stock} left</span>` : `<span class="pill in">In Stock</span>`}</div>
           <div class="pdp-price">${inr(p.price)} <s>${inr(p.mrp)}</s> <span class="off">${off}% OFF</span></div>
-          ${p.desc ? `<p class="desc">${p.desc}</p>` : ""}
           ${vars.length ? `<div class="colors">
             <div class="lbl">Colour: <b id="selName">${h(sel)}</b></div>
             <div class="swatches">${vars.map(v => `<button type="button" class="sw${v.name === sel ? " on" : ""}" data-v="${h(v.name)}" title="${h(v.name)}" aria-label="${h(v.name)}"><span style="background:${swatch(v)}"></span></button>`).join("")}</div>
           </div>` : ""}
+          <div class="buy-btns">${sold ? `<button class="btn b-out" disabled>Out of Stock</button>` : `
+            <button class="btn b-cart add-cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>Add to Cart</button>
+            <button class="btn b-buy buy-now">Buy Now</button>`}
+          </div>
+          <p class="assure"><span data-s="ship"></span> · <span data-s="pay"></span> Available · <span data-s="daysPlain"></span> Delivery</p>
           ${p.specs && p.specs.length ? `<ul class="specs">${p.specs.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join("")}</ul>` : ""}
-          <div class="trust-row">
-            <div>💵<small data-s="pay">Cash on Delivery</small></div>
-            <div>🔒<small>Secure Transaction</small></div>
-            <div>⏱️<small data-s="daysPlain">3–5 Days</small></div>
-          </div>
-          ${isSoldOut(p) ? `<div class="stock-msg out">❌ Out of stock — this watch is sold out right now.</div>` : p.stock != null && p.stock <= 3 ? `<div class="stock-msg low">🔥 Only ${p.stock} left in stock</div>` : ""}
-          <div class="qty-row"${isSoldOut(p) ? " hidden" : ""}>
-            <span class="lbl">Quantity</span>
-            <div class="qty">
-              <button data-q="-1" aria-label="Decrease">−</button>
-              <span class="qv">1</span>
-              <button data-q="1" aria-label="Increase">+</button>
-            </div>
-            <span class="total">Total: <b class="tv">${inr(p.price)}</b></span>
-          </div>
-          <div class="buy-btns">${isSoldOut(p) ? `<button class="btn btn-ghost" disabled>Out of stock</button>` : `
-            <button class="btn btn-ghost add-cart">🛒 Add to Cart</button>
-            <button class="btn btn-wa buy-now">⚡ Buy Now</button>`}
-          </div>
         </div>
       </div>`;
+    applySettings();
 
 
     const slides = document.getElementById("slides");
