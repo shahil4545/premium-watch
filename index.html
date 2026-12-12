@@ -71,6 +71,7 @@
 <!-- COLLECTION -->
 <section id="collection">
   <div class="wrap">
+    <div class="circles" id="circles" aria-label="Quick view"></div>
     <div class="head">
       <h2>Our Collection</h2>
       <p>Ishtamulla watch select cheythu order cheyyu</p>
@@ -123,6 +124,12 @@
         <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
         <span class="btn btn-wa">🛍️ Order Now</span>
       </div>
+    </a>`).join("");
+  document.getElementById("circles").innerHTML = products.map(p => `
+    <a class="circ" href="product.html?id=${p.id}">
+      <span class="ring"><span class="dot">${productViews(p)[0]}</span></span>
+      <span class="cname">${p.name}</span>
+      <span class="cprice">${inr(p.price)}</span>
     </a>`).join("");
   initCommon();
 </script>

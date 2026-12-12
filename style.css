@@ -250,3 +250,21 @@ button.btn:not(.btn-ghost){border:none}
 .done p{color:var(--muted)}
 .done .btn{width:100%;justify-content:center}
 .is-done .modal-head{border-bottom:none;justify-content:flex-end}
+
+/* ===== Circle products (above Our Collection) ===== */
+.circles{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;margin:-24px 0 36px;scrollbar-width:none;justify-content:safe center}
+.circles::-webkit-scrollbar{display:none}
+.circ{flex:none;width:92px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;scroll-snap-align:start}
+.ring{width:88px;height:88px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,var(--gold2),var(--gold),#8a6a25,var(--gold2));transition:transform .2s}
+.circ:hover .ring{transform:scale(1.06)}
+.dot{width:100%;height:100%;border-radius:50%;background:#1f1f24;border:3px solid var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.dot svg{width:62%;height:auto}
+.dot img{width:100%;height:100%;object-fit:cover}
+.cname{font-size:12px;line-height:1.25;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cprice{font-size:12px;font-weight:800;color:var(--gold2);margin-top:-4px}
+@media (max-width:900px){
+  .circles{gap:14px;margin:-30px -20px 28px;padding-left:20px;padding-right:20px;scroll-padding-left:20px;justify-content:flex-start}
+  .circ{width:76px}
+  .ring{width:72px;height:72px}
+  .cname{font-size:11px}
+}
