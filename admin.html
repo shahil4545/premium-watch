@@ -69,6 +69,12 @@
   .chk{display:flex;align-items:center;gap:10px;font-weight:600}
   .chk input{width:20px;height:20px;accent-color:var(--gold)}
   .busy{opacity:.6;pointer-events:none}
+  .set{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+  .set h3{font-size:17px}.set .hint{color:var(--muted);font-size:13px}
+  .set-save{position:sticky;bottom:12px;width:100%;justify-content:center;margin-bottom:60px}
+  .sqlbox{width:100%;min-height:160px;font:12px/1.4 monospace;color:var(--text);background:#1f1f24;border:1px solid var(--line);border-radius:10px;padding:10px}
+  .pill.pay{background:#1d2a3a;color:#8ab6ff}.pill.pay.upi{background:#2a1d3a;color:#c99aff}
+  .del-o{background:none;border:1px solid #5a2a2c;color:#ff8a8d}
   @media (max-width:600px){
     .item{flex-wrap:wrap}.item .acts{width:100%;justify-content:stretch}.item .acts .btn{flex:1;justify-content:center}
     .row2{grid-template-columns:1fr}
@@ -116,6 +122,7 @@ function toast(msg) {
 }
 
 let tab = "orders", orders = [], allProducts = [], allCompanies = [], orderFilter = "all";
+let settings = {}, settingsMissing = false;
 
 /* ===== Login ===== */
 function showLogin(msg = "", isErr = false) {
@@ -162,11 +169,14 @@ sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && !started) setTimeout
 
 /* ===== Data ===== */
 async function loadAll() {
-  const [o, p, c] = await Promise.all([
+  const [o, p, c, st] = await Promise.all([
     sb.from("orders").select("*").order("created_at", { ascending: false }).limit(500),
     sb.from("products").select("*").order("sort").order("created_at", { ascending: false }),
-    sb.from("companies").select("*").order("sort").order("created_at")
+    sb.from("companies").select("*").order("sort").order("created_at"),
+    sb.from("settings").select("data").eq("id", 1).maybeSingle()
   ]);
+  settingsMissing = !!st.error;
+  settings = { ...S, ...((st.data && st.data.data) || {}) }; delete settings._db;
   if (o.error || p.error || c.error) toast("Load error: " + (o.error || p.error || c.error).message);
   orders = o.data || []; allProducts = p.data || []; allCompanies = c.data || [];
 }
@@ -179,9 +189,10 @@ function render() {
       <button class="tab ${tab === "orders" ? "on" : ""}" data-tab="orders">📦 Orders${pending ? `<span class="n">${pending}</span>` : ""}</button>
       <button class="tab ${tab === "products" ? "on" : ""}" data-tab="products">⌚ Watches (${allProducts.length})</button>
       <button class="tab ${tab === "companies" ? "on" : ""}" data-tab="companies">🏷️ Companies (${allCompanies.length})</button>
+      <button class="tab ${tab === "settings" ? "on" : ""}" data-tab="settings">⚙️ Settings</button>
     </nav>
     <div id="pane"></div>`;
-  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies })[tab]();
+  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, settings: renderSettings })[tab]();
 }
 app.addEventListener("click", e => {
   const t = e.target.closest("[data-tab]");
@@ -206,16 +217,17 @@ function renderOrders() {
         return `
         <div class="item order">
           <div class="top">
-            <div class="who"><b>${esc(o.name)}</b><small>#${o.id} · ${d.toLocaleDateString("en-IN")} ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</small></div>
+            <div class="who"><b>${esc(o.name)}</b>${o.payment ? `<span class="pill pay ${o.payment === "UPI" ? "upi" : ""}">${esc(o.payment)}</span>` : ""}<small>#${o.id} · ${d.toLocaleDateString("en-IN")} ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</small></div>
             <select class="st" data-id="${o.id}" data-s="${esc(o.status)}">${STATUSES.map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
           </div>
           <div class="addr">${esc(o.address)}\nPincode: <b>${esc(o.pincode)}</b></div>
-          <div class="its">${items.map(i => `<div><span>${esc(i.name)} × ${Number(i.qty) || 0}</span><span>${inr((Number(i.price) || 0) * (Number(i.qty) || 0))}</span></div>`).join("")}</div>
+          <div class="its">${items.map(i => `<div><span>${esc(i.name)} × ${Number(i.qty) || 0}</span><span>${inr((Number(i.price) || 0) * (Number(i.qty) || 0))}</span></div>`).join("")}${Number(o.delivery) ? `<div><span>Delivery</span><span>${inr(Number(o.delivery))}</span></div>` : ""}</div>
           <div class="tot">
             <span>Total <b>${inr(Number(o.total) || 0)}</b></span>
             <div class="links">
               <a class="btn btn-ghost sm-btn" href="tel:+91${esc(o.phone)}">📞 ${esc(o.phone)}</a>
               <a class="btn btn-wa sm-btn" target="_blank" rel="noopener" href="https://wa.me/91${esc(o.phone)}">💬</a>
+              <button class="btn sm-btn del-o" data-odel="${o.id}" aria-label="Delete order">🗑</button>
             </div>
           </div>
         </div>`;
@@ -223,6 +235,13 @@ function renderOrders() {
     </div>`;
   document.getElementById("oFilter").onchange = e => { orderFilter = e.target.value; renderOrders(); };
   document.getElementById("refresh").onclick = async () => { await loadAll(); render(); toast("Refreshed"); };
+  document.querySelectorAll("[data-odel]").forEach(b => b.onclick = async () => {
+    const o = orders.find(x => x.id == b.dataset.odel);
+    if (!confirm(`Order #${o.id} (${o.name}) delete cheyyano? Ithu thirichu kittilla.`)) return;
+    const { error } = await sb.from("orders").delete().eq("id", o.id);
+    if (error) return toast("Error: " + error.message);
+    orders = orders.filter(x => x.id !== o.id); render(); toast("Order deleted");
+  });
   document.querySelectorAll(".st").forEach(s => s.onchange = async () => {
     const { error } = await sb.from("orders").update({ status: s.value }).eq("id", s.dataset.id);
     if (error) return toast("Error: " + error.message);
@@ -272,6 +291,80 @@ function renderCompanies() {
     </div>`;
   document.getElementById("addC").onclick = () => editCompany(null);
   document.querySelectorAll("[data-cedit]").forEach(b => b.onclick = () => editCompany(allCompanies.find(c => c.id === b.dataset.cedit)));
+}
+
+/* ===== Settings ===== */
+async function renderSettings() {
+  const pane = document.getElementById("pane");
+  if (settingsMissing) {
+    pane.innerHTML = `
+      <div class="set">
+        <h3>⚠️ Oru thavana setup venam</h3>
+        <p class="hint">Settings save cheyyaan database-il oru table venam. Thaazhe ulla SQL copy cheythu
+        <b>Supabase → SQL Editor</b>-il paste cheythu <b>Run</b> amarthuka. Pinne ee page refresh cheyyuka.</p>
+        <textarea class="sqlbox" id="sqlBox" readonly>Loading…</textarea>
+        <button class="btn btn-gold sm-btn" id="copySql">📋 SQL copy cheyyuka</button>
+      </div>`;
+    try { document.getElementById("sqlBox").value = await (await fetch("supabase/settings.sql")).text(); }
+    catch (e) { document.getElementById("sqlBox").value = "GitHub-ile supabase/settings.sql file thurakkuka."; }
+    document.getElementById("copySql").onclick = async () => {
+      try { await navigator.clipboard.writeText(document.getElementById("sqlBox").value); toast("Copied ✓"); }
+      catch (e) { document.getElementById("sqlBox").select(); toast("Select cheythu — copy cheyyuka"); }
+    };
+    return;
+  }
+  const v = settings, wa = String(v.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  pane.innerHTML = `
+    <form id="setForm" novalidate>
+      <div class="set">
+        <h3>🏪 Shop</h3>
+        <label class="fld">Shop name (logo)<input name="shop_name" value="${esc(v.shop_name)}"></label>
+        <label class="fld">WhatsApp number (orders ivide varum)<input name="whatsapp" inputmode="numeric" maxlength="10" value="${esc(wa)}" placeholder="10 digit number"></label>
+        <label class="fld">Top banner text (kaali aakkiyaal kaanikkilla)<input name="topbar" value="${esc(v.topbar)}"></label>
+      </div>
+      <div class="set">
+        <h3>💳 Payment</h3>
+        <label class="chk"><input type="checkbox" name="cod" ${v.cod ? "checked" : ""}> 💵 Cash on Delivery</label>
+        <label class="chk"><input type="checkbox" name="upi" ${v.upi ? "checked" : ""}> 📲 UPI (GPay / PhonePe / Paytm)</label>
+        <div class="row2">
+          <label class="fld">UPI ID<input name="upi_id" value="${esc(v.upi_id)}" placeholder="eg. name@okaxis" autocapitalize="off"></label>
+          <label class="fld">UPI name (payee)<input name="upi_name" value="${esc(v.upi_name)}" placeholder="eg. Kerala Watch"></label>
+        </div>
+        <p class="hint">UPI select cheyyunna customer-nu UPI ID-um "Pay" button-um kaanikkum. Pay cheythathu WhatsApp-il screenshot vazhi confirm cheyyuka.</p>
+      </div>
+      <div class="set">
+        <h3>🚚 Delivery</h3>
+        <div class="row2">
+          <label class="fld">Delivery charge (₹) — 0 = Free<input name="delivery_charge" type="number" min="0" inputmode="numeric" value="${Number(v.delivery_charge) || 0}"></label>
+          <label class="fld">Ithinu mukalil Free (₹) — 0 = illa<input name="free_above" type="number" min="0" inputmode="numeric" value="${Number(v.free_above) || 0}"></label>
+        </div>
+        <label class="fld">Delivery time<input name="delivery_days" value="${esc(v.delivery_days)}" placeholder="3–5 Days"></label>
+      </div>
+      <p class="msg err" id="setErr"></p>
+      <button class="btn btn-gold set-save" type="submit">💾 Save Settings</button>
+    </form>`;
+  document.getElementById("setForm").onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, err = document.getElementById("setErr"); err.textContent = "";
+    const num = f.whatsapp.value.replace(/\D/g, "");
+    const data = {
+      shop_name: f.shop_name.value.trim() || "Premium Watch",
+      whatsapp: "91" + num, topbar: f.topbar.value.trim(),
+      cod: f.cod.checked, upi: f.upi.checked,
+      upi_id: f.upi_id.value.trim(), upi_name: f.upi_name.value.trim(),
+      delivery_charge: Math.max(0, parseInt(f.delivery_charge.value, 10) || 0),
+      free_above: Math.max(0, parseInt(f.free_above.value, 10) || 0),
+      delivery_days: f.delivery_days.value.trim() || "3–5 Days"
+    };
+    if (!/^[6-9]\d{9}$/.test(num)) return err.textContent = "Sheriyaya 10 digit WhatsApp number kodukkuka";
+    if (!data.cod && !data.upi) return err.textContent = "Oru payment option enkilum on aakkuka";
+    if (data.upi && !/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(data.upi_id)) return err.textContent = "Sheriyaya UPI ID kodukkuka (eg. name@okaxis)";
+    f.classList.add("busy");
+    const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+    f.classList.remove("busy");
+    if (error) return err.textContent = "Error: " + error.message;
+    settings = { ...settings, ...data }; toast("Settings saved ✓");
+  };
 }
 
 /* ===== Editor modal ===== */

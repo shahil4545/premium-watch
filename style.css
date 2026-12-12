@@ -278,3 +278,15 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 #collection .head{scroll-margin-top:90px}
 .none{grid-column:1/-1;text-align:center;color:var(--muted);padding:30px 0}
 @media (max-width:900px){ .ini{font-size:17px} }
+
+/* payment choice + UPI */
+.paybox{display:flex;flex-direction:column;gap:8px}
+.paybox .pay-lbl{font-size:13px;font-weight:600;color:var(--muted)}
+.modal label.pay-opt{flex-direction:row;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:15px;color:var(--text);cursor:pointer}
+.modal label.pay-opt:has(input:checked){border-color:var(--gold)}
+.modal .pay-opt input{width:18px;height:18px;accent-color:var(--gold);flex:none}
+.order-sum .sum-tot{border-top:1px solid rgba(212,168,75,.3);margin-top:4px;padding-top:6px;font-weight:700}
+.upi-pay{display:flex;flex-direction:column;gap:8px;width:100%}
+.upi-pay:empty{display:none}
+.upi-pay .upi-id{font-weight:700;color:var(--gold2);word-break:break-all}
+.upi-pay small{color:var(--muted)}

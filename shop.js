@@ -37,6 +37,44 @@ let products = [
 
 const MAX_QTY = 10;
 
+/* ====== SHOP SETTINGS — admin panel-ile ⚙️ Settings-il ninnu maattam ====== */
+let S = {
+  shop_name: "Premium Watch",
+  whatsapp: WHATSAPP_NUMBER,
+  topbar: "💵 Cash on Delivery Available · 🚚 All India Delivery Available",
+  cod: true,
+  upi: false, upi_id: "", upi_name: "",
+  delivery_charge: 0, free_above: 0,
+  delivery_days: "3–5 Days",
+  _db: false
+};
+const deliveryFor = sub => {
+  const c = Number(S.delivery_charge) || 0, f = Number(S.free_above) || 0;
+  return c > 0 && !(f > 0 && sub >= f) ? c : 0;
+};
+function settingTexts() {
+  const c = Number(S.delivery_charge) || 0, f = Number(S.free_above) || 0;
+  const both = S.cod && S.upi, upiOnly = S.upi && !S.cod;
+  return {
+    pay: both ? "Cash on Delivery / UPI" : upiOnly ? "UPI Payment" : "Cash on Delivery",
+    payShort: both ? "💵 COD / UPI" : upiOnly ? "📲 UPI" : "💵 COD",
+    payPlain: both ? "COD / UPI" : upiOnly ? "UPI" : "COD",
+    ship: c === 0 ? "Free Delivery" : f > 0 ? `Free Delivery above ${inr(f)}` : `Delivery ${inr(c)}`,
+    shipShort: c === 0 ? "🚚 Free" : f > 0 ? `🚚 Free ${inr(f)}+` : `🚚 ${inr(c)}`,
+    days: "⏱️ " + S.delivery_days, daysPlain: S.delivery_days,
+    topbar: S.topbar
+  };
+}
+function applySettings() {
+  const t = settingTexts();
+  document.querySelectorAll("[data-s]").forEach(el => { if (t[el.dataset.s] != null) el.textContent = t[el.dataset.s]; });
+  const tb = document.querySelector(".topbar"); if (tb) tb.hidden = !S.topbar;
+  const words = String(S.shop_name || "").trim().split(/\s+/);
+  document.querySelectorAll("a.logo").forEach(a => {
+    a.textContent = words[0] || ""; if (words.length > 1) { const sp = document.createElement("span"); sp.textContent = words.slice(1).join(" "); a.append(sp); }
+  });
+}
+
 const sbHeaders = { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` };
 async function sbGet(path) {
   const r = await fetch(`${SB_URL}/rest/v1/${path}`, { headers: sbHeaders });
@@ -45,6 +83,10 @@ async function sbGet(path) {
 }
 /* Database-il ninnu watches + companies load cheyyum */
 async function loadCatalog() {
+  try {
+    const st = await sbGet("settings?select=data&id=eq.1");
+    if (st && st[0]) S = { ...S, ...st[0].data, _db: true };
+  } catch (e) { /* settings table illa — default use cheyyum */ }
   try {
     const [cs, ps] = await Promise.all([
       sbGet("companies?select=id,name,logo&order=sort.asc,created_at.asc"),
@@ -62,12 +104,13 @@ function saveOrder(v, items, total) {
       headers: { ...sbHeaders, "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({
         name: v.name, address: v.address, pincode: v.pincode, phone: v.phone, total,
+        ...(S._db ? { payment: v.payment, delivery: v.delivery } : {}),
         items: items.map(i => ({ id: i.p.id, name: i.p.name, price: i.p.price, qty: i.qty }))
       })
     }).catch(e => console.warn("Order save failed", e));
   } catch (e) {}
 }
-const waUrl = msg => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+const waUrl = msg => `https://wa.me/${String(S.whatsapp || WHATSAPP_NUMBER).replace(/\D/g, "")}?text=${encodeURIComponent(msg)}`;
 const inr = n => "₹" + n.toLocaleString("en-IN");
 const findProduct = id => products.find(p => p.id === id);
 
@@ -139,6 +182,7 @@ function mountOrderForm() {
           <label>Address *<textarea name="address" rows="3" autocomplete="street-address" required></textarea></label>
           <label>Pincode *<input name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 digit pincode" required></label>
           <label>Contact No *<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 digit number" required></label>
+          <div class="paybox" id="payBox"></div>
           <p class="form-err" id="formErr" role="alert"></p>
         </div>
         <div class="modal-foot">
@@ -148,6 +192,7 @@ function mountOrderForm() {
           <div class="tick">✓</div>
           <h3>Order Confirmed!</h3>
           <p>WhatsApp open aakunnu — avide <b>Send</b> button amarthiyaal order njangalkku kittum.</p>
+          <div class="upi-pay" id="doneUpi"></div>
           <a class="btn btn-wa" id="doneWa" target="_blank" rel="noopener">💬 WhatsApp Open Cheyyuka</a>
           <button type="button" class="btn btn-ghost" id="doneClose">Close</button>
         </div>
@@ -166,9 +211,16 @@ function mountOrderForm() {
 function openOrderForm(items) {
   pendingOrder = items;
   closeCart();
-  const total = items.reduce((s, i) => s + i.p.price * i.qty, 0);
+  const sub = items.reduce((s, i) => s + i.p.price * i.qty, 0), del = deliveryFor(sub);
   document.getElementById("orderSum").innerHTML = items.map(i =>
-    `<div><span>${i.p.name} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("");
+    `<div><span>${i.p.name} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
+    + `<div><span>Delivery</span><b>${del ? inr(del) : "Free"}</b></div>`
+    + `<div class="sum-tot"><span>Total</span><b>${inr(sub + del)}</b></div>`;
+  const pb = document.getElementById("payBox");
+  const opts = [S.cod && ["COD", "💵 Cash on Delivery"], S.upi && S.upi_id && ["UPI", "📲 UPI (GPay / PhonePe / Paytm)"]].filter(Boolean);
+  if (!opts.length) opts.push(["COD", "💵 Cash on Delivery"]);
+  pb.innerHTML = `<span class="pay-lbl">Payment</span>` + opts.map(([v, l], i) =>
+    `<label class="pay-opt"><input type="radio" name="payment" value="${v}" ${i ? "" : "checked"}> ${l}</label>`).join("");
   document.getElementById("formErr").textContent = "";
   document.getElementById("orderModal").classList.remove("is-done");
   const form = document.getElementById("orderForm");
@@ -199,18 +251,28 @@ function submitOrder(e) {
 
   try { localStorage.setItem(ADDR_KEY, JSON.stringify(v)); } catch (e) {}
   const items = pendingOrder;
-  const total = items.reduce((s, i) => s + i.p.price * i.qty, 0);
+  const sub = items.reduce((s, i) => s + i.p.price * i.qty, 0);
+  v.delivery = deliveryFor(sub);
+  const total = sub + v.delivery;
+  v.payment = v.payment || (S.cod ? "COD" : "UPI");
+  const isUpi = v.payment === "UPI";
   const msg =
-`🛍️ *New Order (COD)*
+`🛍️ *New Order (${isUpi ? "UPI" : "COD"})*
 
 ${items.map(i => `• ${i.p.name} × ${i.qty} = ${inr(i.p.price * i.qty)}`).join("\n")}
+Delivery: ${v.delivery ? inr(v.delivery) : "Free"}
 *Total: ${inr(total)}*
+*Payment:* ${isUpi ? `UPI (${S.upi_id})` : "Cash on Delivery"}
 
 *Name:* ${v.name}
 *Address:* ${v.address}
 *Pincode:* ${v.pincode}
 *Contact No:* ${v.phone}`;
   saveOrder(v, items, total);
+  const upiLink = `upi://pay?pa=${encodeURIComponent(S.upi_id)}&pn=${encodeURIComponent(S.upi_name || S.shop_name)}&am=${total}&cu=INR&tn=${encodeURIComponent("Watch order")}`;
+  const du = document.getElementById("doneUpi");
+  du.innerHTML = isUpi ? `<p><b>${inr(total)}</b> UPI vazhi pay cheyyuka:</p><p class="upi-id"></p><a class="btn btn-gold" href="${upiLink}">📲 UPI App-il Pay Cheyyuka</a><small>Pay cheythu kazhinju screenshot WhatsApp-il ayakkuka.</small>` : "";
+  if (isUpi) du.querySelector(".upi-id").textContent = "UPI ID: " + S.upi_id;
   document.getElementById("doneWa").href = waUrl(msg);
   document.getElementById("orderModal").classList.add("is-done");
   window.open(waUrl(msg), "_blank", "noopener");
@@ -234,7 +296,7 @@ function mountCart() {
       <div class="drawer-items" id="drawerItems"></div>
       <div class="drawer-foot" id="drawerFoot">
         <div class="drawer-total"><span>Total</span><b id="drawerTotal"></b></div>
-        <small>💵 Cash on Delivery · 🚚 Free Kerala Delivery</small>
+        <small>💵 <span data-s="pay">Cash on Delivery</span> · 🚚 <span data-s="ship">Free Delivery</span></small>
         <button class="btn btn-wa" id="checkoutBtn">💬 Checkout</button>
       </div>
     </aside>
@@ -292,5 +354,6 @@ function initCommon() {
   const yr = document.getElementById("yr"); if (yr) yr.textContent = new Date().getFullYear();
   mountCart();
   mountOrderForm();
+  applySettings();
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); closeOrderForm(); } });
 }
