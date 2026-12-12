@@ -334,7 +334,7 @@ const pwBlock = () => `
     <p class="hint">Set a password here to log in on your phone with email + password.</p>
     <input type="email" name="username" autocomplete="username" value="${esc(document.getElementById("who").textContent)}" hidden>
     <label class="fld">New password (8+ characters)<input type="password" name="pw1" autocomplete="new-password" minlength="8"></label>
-    <label class="fld">Password veendum<input type="password" name="pw2" autocomplete="new-password" minlength="8"></label>
+    <label class="fld">Confirm password<input type="password" name="pw2" autocomplete="new-password" minlength="8"></label>
     <p class="msg" id="pwMsg"></p>
     <button class="btn btn-gold sm-btn" type="submit">🔐 Set Password</button>
   </form>`;
