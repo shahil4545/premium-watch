@@ -86,6 +86,7 @@
   .ph.dragging{opacity:.45;outline:2px dashed var(--gold);cursor:grabbing}
   .ph button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.75);color:#fff;font-size:12px}
   .ph .main{position:absolute;left:3px;bottom:3px;background:var(--gold);color:#111;font-size:9px;font-weight:800;border-radius:4px;padding:1px 4px}
+  .ph.rv{width:72px;height:128px}
   .ph.add{display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:26px;cursor:pointer;border-style:dashed}
   .specrow{display:grid;grid-template-columns:1fr 1fr 34px;gap:8px;margin-bottom:8px}
   .specrow input{font:inherit;font-size:15px;color:var(--text);background:#1f1f24;border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
@@ -472,7 +473,14 @@ async function renderSettingsMain() {
       </div>
       <p class="msg err" id="setErr"></p>
       <button class="btn btn-gold set-save" type="submit">💾 Save Settings</button>
-    </form>`;
+    </form>
+    <div class="set" id="revSet">
+      <h3>⭐ Customer Reviews (screenshots)</h3>
+      <p class="hint">Upload real screenshots that customers sent you (WhatsApp, Instagram…). They show on every watch page and slide sideways. Saved as soon as you add or remove one.</p>
+      <div class="photos" id="revPhs"></div>
+      <p class="msg err" id="revErr"></p>
+    </div>`;
+  bindReviews();
   document.getElementById("setForm").onsubmit = async e => {
     e.preventDefault();
     const f = e.target, err = document.getElementById("setErr"); err.textContent = "";
@@ -489,7 +497,8 @@ async function renderSettingsMain() {
       delivery_days: f.delivery_days.value.trim() || "3–5 Days",
       c_phone: f.c_phone.value.replace(/\D/g, ""), c_whatsapp: f.c_whatsapp.value.replace(/\D/g, ""),
       c_email: f.c_email.value.trim(), c_instagram: f.c_instagram.value.trim(),
-      c_facebook: f.c_facebook.value.trim(), c_address: f.c_address.value.trim(), c_hours: f.c_hours.value.trim()
+      c_facebook: f.c_facebook.value.trim(), c_address: f.c_address.value.trim(), c_hours: f.c_hours.value.trim(),
+      reviews: Array.isArray(settings.reviews) ? settings.reviews : []
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
@@ -505,6 +514,39 @@ async function renderSettingsMain() {
     if (error) return err.textContent = "Error: " + error.message;
     settings = { ...settings, ...data }; toast("Settings saved ✓");
   };
+}
+
+/* ===== Customer review screenshots (stored in settings.reviews) ===== */
+function bindReviews() {
+  const box = document.getElementById("revPhs"), err = document.getElementById("revErr");
+  const list = () => Array.isArray(settings.reviews) ? settings.reviews : [];
+  const draw = () => {
+    box.innerHTML = list().map((u, i) => `<div class="ph rv"><img src="${esc(u)}" alt=""><button type="button" data-rvrm="${i}" aria-label="Remove">✕</button></div>`).join("")
+      + `<label class="ph rv add" title="Add screenshot">+<input type="file" accept="image/*" multiple hidden id="revIn"></label>`;
+    document.getElementById("revIn").onchange = async e => {
+      const files = [...e.target.files]; if (!files.length) return;
+      box.classList.add("busy"); err.textContent = "";
+      const next = [...list()];
+      try { for (const file of files) next.push(await uploadPhoto(file, "reviews")); await save(next); toast("Review added ✓"); }
+      catch (x) { err.textContent = "Upload error: " + x.message; }
+      box.classList.remove("busy"); draw();
+    };
+  };
+  const save = async next => {
+    const data = { ...settings, reviews: next }; delete data._db;
+    const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+    if (error) throw error;
+    settings.reviews = next;
+  };
+  box.onclick = async e => {
+    const b = e.target.closest("[data-rvrm]"); if (!b) return;
+    if (!confirm("Remove this review screenshot?")) return;
+    const next = list().filter((_, i) => i !== +b.dataset.rvrm);
+    box.classList.add("busy");
+    try { await save(next); toast("Removed"); } catch (x) { err.textContent = "Error: " + x.message; }
+    box.classList.remove("busy"); draw();
+  };
+  draw();
 }
 
 /* ===== Import / Export ===== */

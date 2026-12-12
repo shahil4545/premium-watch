@@ -94,6 +94,21 @@ loadCatalog().then(() => {
         </div>
       </div>`;
     document.body.classList.add("has-buybar");
+    const revs = (Array.isArray(S.reviews) ? S.reviews : []).filter(u => /^https:\/\//.test(u));
+    if (revs.length) root.insertAdjacentHTML("beforeend", `
+      <section class="reviews">
+        <div class="rv-head"><h2>Customer Reviews</h2><small>Real messages from our customers</small></div>
+        <div class="rv-track">${revs.map((u, i) => `<button type="button" class="rv-card" data-rv="${i}" aria-label="Open review ${i + 1}"><img src="${h(u)}" alt="Customer review ${i + 1}" loading="lazy" decoding="async"></button>`).join("")}</div>
+      </section>`);
+    const lb = document.createElement("div");
+    lb.className = "rv-lb"; lb.hidden = true;
+    lb.innerHTML = `<button type="button" class="rv-x" aria-label="Close">✕</button><img alt="Customer review">`;
+    document.body.append(lb);
+    lb.onclick = e => { if (e.target.tagName !== "IMG") lb.hidden = true; };
+    document.addEventListener("click", e => {
+      const c = e.target.closest("[data-rv]");
+      if (c) { lb.querySelector("img").src = revs[+c.dataset.rv]; lb.hidden = false; }
+    });
     applySettings();
 
 
