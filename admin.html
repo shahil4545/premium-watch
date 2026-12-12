@@ -43,6 +43,13 @@
   .item .stk b{display:inline-block;min-width:26px;text-align:center;color:#fff;font-size:15px}
   .stk em{font-style:normal;font-weight:700}
   .stk.low em{color:#ffc46b}.stk.out em,.stk.out b{color:#ff8a8d}
+  .bar-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .ie-sec{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:14px}
+  .ie-sec h4{margin:0 0 4px;font-size:15px}
+  .ie-sec .hint{display:block;margin:0 0 10px;color:var(--muted)}
+  .ie-sec .row2{gap:10px}
+  .ie-prog{font-weight:700;color:var(--gold2);min-height:1.2em;margin:6px 0 0}
+  .ie-btns{display:flex;gap:8px;flex-wrap:wrap}
   .pill.off{background:#3a1d1f;color:#ff8a8d}.pill.badge2{background:var(--gold);color:#111}
   .order{display:block}
   .order .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
@@ -309,7 +316,7 @@ function productThumb(p) {
 const stockTimers = {}, stockSaved = {};
 function renderProducts() {
   document.getElementById("pane").innerHTML = `
-    <div class="bar"><h2>Watches</h2><button class="btn btn-gold sm-btn" id="addP">+ Add Watch</button></div>
+    <div class="bar"><h2>Watches</h2><div class="bar-btns"><button class="btn btn-ghost sm-btn" id="impP">⇅ Import / Export</button><button class="btn btn-gold sm-btn" id="addP">+ Add Watch</button></div></div>
     <div class="list">
       ${allProducts.length ? allProducts.map(p => `
         <div class="item">
@@ -332,6 +339,7 @@ function renderProducts() {
         </div>`).join("") : `<p class="empty2">No watches yet. Tap "+ Add Watch".</p>`}
     </div>`;
   document.getElementById("addP").onclick = () => editProduct(null);
+  document.getElementById("impP").onclick = openImportExport;
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editProduct(allProducts.find(p => p.id === b.dataset.edit)));
   document.querySelectorAll("[data-sd]").forEach(b => b.onclick = async () => {
     const box = b.closest("[data-stk]"), p = allProducts.find(x => x.id === box.dataset.stk);
@@ -493,6 +501,176 @@ async function renderSettingsMain() {
     if (error) return err.textContent = "Error: " + error.message;
     settings = { ...settings, ...data }; toast("Settings saved ✓");
   };
+}
+
+/* ===== Import / Export ===== */
+function csvParse(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  text = text.replace(/^﻿/, "");
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += ch;
+  }
+  if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+  const clean = rows.filter(r => r.some(c => c.trim() !== ""));
+  if (!clean.length) return [];
+  const head = clean[0].map(h => h.trim().toLowerCase());
+  return clean.slice(1).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? "").trim()])));
+}
+const csvCell = v => { v = v == null ? "" : String(v); return /[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
+function downloadFile(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+const EXPORT_COLS = ["id", "name", "company", "price", "mrp", "badge", "stock", "description", "photos", "active"];
+function exportCsv() {
+  const lines = [EXPORT_COLS.join(",")].concat(allProducts.map(p => [
+    p.id, p.name, compName(p.company) || "", p.price, p.mrp, p.badge || "", p.stock ?? "", p.description || "", (p.photos || []).join(" | "), p.active ? "yes" : "no"
+  ].map(csvCell).join(",")));
+  downloadFile(`kerala-watch-${new Date().toISOString().slice(0, 10)}.csv`, "﻿" + lines.join("\r\n"), "text/csv");
+}
+function exportJson() {
+  downloadFile(`kerala-watch-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ products: allProducts, companies: allCompanies }, null, 2), "application/json");
+}
+function sampleCsv() {
+  const lines = ["name,company,price,mrp,badge,stock,description,photos,active",
+    'Imported Watch,ARMANI,1200,3199,Limited,3,"Premium imported watch",https://example.com/photo1.jpg | https://example.com/photo2.jpg,yes'];
+  downloadFile("kerala-watch-sample.csv", "﻿" + lines.join("\r\n"), "text/csv");
+}
+const findCompany = v => {
+  v = (v || "").trim().toLowerCase(); if (!v) return null;
+  const c = allCompanies.find(c => c.id.toLowerCase() === v || c.name.toLowerCase() === v);
+  return c ? c.id : null;
+};
+const newProductId = (name, taken) => {
+  let id = slug(name), n = 2;
+  while (taken.has(id)) id = `${slug(name)}-${n++}`;
+  taken.add(id); return id;
+};
+async function copyPhotoUrl(url) {
+  try {
+    const r = await fetch(url, { mode: "cors" });
+    if (!r.ok) throw 0;
+    const b = await r.blob();
+    if (!/^image\//.test(b.type)) throw 0;
+    const ext = (b.type.split("/")[1] || "jpg").replace("jpeg", "jpg").replace(/[^a-z0-9]/g, "");
+    return await uploadPhoto(new File([b], `import.${ext}`, { type: b.type }), "products");
+  } catch (e) { return url; } // site does not allow copying: keep the link
+}
+
+function openImportExport() {
+  const compOpts = `<option value="">— None —</option>` + allCompanies.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  openEditor("Import / Export", `
+    <div class="ie-sec">
+      <h4>📷 Add many watches from photos</h4>
+      <small class="hint">Pick the photos from your phone or computer. Each watch gets the details below. You can change any watch later with ✏️ Edit.</small>
+      <label class="fld">Photos<input type="file" accept="image/*" multiple id="ieFiles"></label>
+      <label class="fld">Photos per watch<select id="iePer">
+        <option value="1">1 photo = 1 watch</option><option value="2">2 photos = 1 watch</option><option value="3">3 photos = 1 watch</option>
+        <option value="4">4 photos = 1 watch</option><option value="0">All photos = 1 watch</option></select></label>
+      <p class="ie-prog" id="ieCount"></p>
+      <label class="fld">Watch name<input id="ieName" value="Imported Watches"></label>
+      <label class="fld">Company<select id="ieComp">${compOpts}</select></label>
+      <div class="row2">
+        <label class="fld">Price (₹)<input id="iePrice" type="number" inputmode="numeric" min="0" value="1200"></label>
+        <label class="fld">Old price / MRP (₹)<input id="ieMrp" type="number" inputmode="numeric" min="0" value="3199"></label>
+      </div>
+      <div class="row2">
+        <label class="fld">Stock (pieces)<input id="ieStock" type="number" inputmode="numeric" min="0" value="3"></label>
+        <label class="fld">Badge<input id="ieBadge" placeholder="New / Hot / Limited"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="ieActive" checked> Show on site</label>
+    </div>
+    <div class="ie-sec">
+      <h4>📄 Import from a file (CSV / Excel / backup)</h4>
+      <small class="hint">CSV columns: name, company, price, mrp, badge, stock, description, photos (photo links, split with | ), active. Save an Excel sheet as CSV. A backup .json from below also works.</small>
+      <label class="fld">File<input type="file" accept=".csv,.json,text/csv,application/json" id="ieFile"></label>
+      <div class="ie-btns"><button type="button" class="link-btn" id="ieSample">⬇ Download a sample CSV</button></div>
+    </div>
+    <div class="ie-sec">
+      <h4>⬇ Export</h4>
+      <small class="hint">Download all ${allProducts.length} watches.</small>
+      <div class="ie-btns">
+        <button type="button" class="btn btn-ghost sm-btn" id="ieCsv">Excel / CSV</button>
+        <button type="button" class="btn btn-ghost sm-btn" id="ieJson">Full backup (JSON)</button>
+      </div>
+    </div>
+    <p class="ie-prog" id="ieProg"></p>`,
+  async () => {
+    const prog = t => document.getElementById("ieProg").textContent = t;
+    const files = [...document.getElementById("ieFiles").files];
+    const dataFile = document.getElementById("ieFile").files[0];
+    if (!files.length && !dataFile) throw new Error("Pick photos, or a CSV / JSON file to import");
+    const taken = new Set(allProducts.map(p => p.id));
+    const rows = [];
+    if (files.length) {
+      const name = document.getElementById("ieName").value.trim() || "Imported Watches";
+      const price = parseInt(document.getElementById("iePrice").value, 10), mrp = parseInt(document.getElementById("ieMrp").value, 10);
+      if (!(price >= 0) || !(mrp >= 0)) throw new Error("Please enter the price and MRP");
+      const st = document.getElementById("ieStock").value.trim();
+      const per = +document.getElementById("iePer").value || files.length;
+      const urls = [];
+      for (let i = 0; i < files.length; i++) { prog(`Uploading photo ${i + 1} of ${files.length}…`); urls.push(await uploadPhoto(files[i], "products")); }
+      for (let i = 0; i < urls.length; i += per) rows.push({
+        name, company: document.getElementById("ieComp").value || null, price, mrp,
+        badge: document.getElementById("ieBadge").value.trim(), description: "", photos: urls.slice(i, i + per), specs: [], variants: [],
+        stock: st === "" ? null : Math.max(0, parseInt(st, 10) || 0), active: document.getElementById("ieActive").checked
+      });
+    }
+    if (dataFile) {
+      const text = await dataFile.text();
+      let list;
+      if (/\.json$/i.test(dataFile.name) || /^\s*[\[{]/.test(text)) {
+        const j = JSON.parse(text);
+        list = Array.isArray(j) ? j : (j.products || []);
+        for (const c of (j.companies || [])) if (c && c.id && c.name && !allCompanies.some(x => x.id === c.id)) {
+          const { error } = await sb.from("companies").insert({ id: c.id, name: c.name, logo: c.logo || "", sort: c.sort || 0 });
+          if (!error) allCompanies.push(c);
+        }
+      } else list = csvParse(text);
+      let n = 0;
+      for (const r of list) {
+        n++; prog(`Reading watch ${n} of ${list.length}…`);
+        if (!r || !String(r.name || "").trim()) continue;
+        let ph = Array.isArray(r.photos) ? r.photos : String(r.photos || r.photo || r.image || r.images || "").split(/\s*[|\n]\s*/);
+        ph = ph.map(u => String(u).trim()).filter(u => /^https?:\/\//i.test(u));
+        const copied = [];
+        for (const u of ph) copied.push(u.includes(".supabase.co/storage/") ? u : await copyPhotoUrl(u));
+        const num = v => parseInt(String(v ?? "").replace(/[^0-9]/g, ""), 10);
+        const stk = String(r.stock ?? "").trim();
+        rows.push({
+          name: String(r.name).trim(), company: findCompany(r.company) ?? (allCompanies.some(c => c.id === r.company) ? r.company : null),
+          price: num(r.price) || 0, mrp: num(r.mrp ?? r["old price"]) || num(r.price) || 0,
+          badge: String(r.badge || "").trim(), description: String(r.description || "").trim(),
+          photos: copied, specs: Array.isArray(r.specs) ? r.specs : [], variants: Array.isArray(r.variants) ? r.variants : [],
+          stock: stk === "" || r.stock === null ? null : Math.max(0, num(stk) || 0),
+          active: !/^(no|false|0|hidden)$/i.test(String(r.active ?? "yes").trim())
+        });
+      }
+    }
+    if (!rows.length) throw new Error("No watches found to import");
+    for (let i = 0; i < rows.length; i++) {
+      prog(`Saving watch ${i + 1} of ${rows.length}…`);
+      const r = rows[i];
+      const { error } = await sb.from("products").insert({ ...r, id: newProductId(r.name, taken), dial: "#1b2a44", band: "#c9ccd1", sort: 0 });
+      if (error) throw new Error(`Watch ${i + 1} (${r.name}): ${error.message}`);
+    }
+    await loadAll(); toast(`${rows.length} watch${rows.length === 1 ? "" : "es"} added ✓`);
+  });
+  const count = () => {
+    const n = document.getElementById("ieFiles").files.length, per = +document.getElementById("iePer").value || n;
+    document.getElementById("ieCount").textContent = n ? `${n} photo${n === 1 ? "" : "s"} → ${Math.ceil(n / per)} watch${Math.ceil(n / per) === 1 ? "" : "es"}` : "";
+  };
+  document.getElementById("ieFiles").onchange = count;
+  document.getElementById("iePer").onchange = count;
+  document.getElementById("ieCsv").onclick = exportCsv;
+  document.getElementById("ieJson").onclick = exportJson;
+  document.getElementById("ieSample").onclick = sampleCsv;
 }
 
 /* ===== Editor modal ===== */
