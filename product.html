@@ -87,7 +87,6 @@ loadCatalog().then(() => {
             <button class="btn b-cart add-cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg>Add to Cart</button>
             <button class="btn b-buy buy-now">Buy Now</button>`}
           </div>
-          <p class="assure"><span data-s="ship"></span> · <span data-s="pay"></span> Available · <span data-s="daysPlain"></span> Delivery</p>
           ${p.specs && p.specs.length ? `<ul class="specs">${p.specs.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join("")}</ul>` : ""}
         </div>
       </div>`;
