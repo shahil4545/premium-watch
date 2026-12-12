@@ -37,6 +37,12 @@
   .item .info small{color:var(--muted)}
   .item .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   .pill{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+  .stk{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--muted)}
+  .stk button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#1f1f24;color:#fff;font-size:16px;font-weight:700;line-height:1;cursor:pointer}
+  .stk button:disabled{opacity:.35;cursor:default}
+  .item .stk b{display:inline-block;min-width:26px;text-align:center;color:#fff;font-size:15px}
+  .stk em{font-style:normal;font-weight:700}
+  .stk.low em{color:#ffc46b}.stk.out em,.stk.out b{color:#ff8a8d}
   .pill.off{background:#3a1d1f;color:#ff8a8d}.pill.badge2{background:var(--gold);color:#111}
   .order{display:block}
   .order .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
@@ -300,6 +306,7 @@ const compName = id => (allCompanies.find(c => c.id === id) || {}).name || "—"
 function productThumb(p) {
   return p.photos && p.photos.length ? `<img src="${esc(p.photos[0])}" alt="">` : watchSvg(p);
 }
+const stockTimers = {}, stockSaved = {};
 function renderProducts() {
   document.getElementById("pane").innerHTML = `
     <div class="bar"><h2>Watches</h2><button class="btn btn-gold sm-btn" id="addP">+ Add Watch</button></div>
@@ -310,6 +317,13 @@ function renderProducts() {
           <div class="info">
             <b>${esc(p.name)}${p.badge ? `<span class="pill badge2">${esc(p.badge)}</span>` : ""}${p.active ? "" : `<span class="pill off">Hidden</span>`}</b>
             <small>${esc(compName(p.company))} · ${inr(p.price)} <s>${inr(p.mrp)}</s></small>
+            <div class="stk${p.stock === 0 ? " out" : p.stock != null && p.stock <= 2 ? " low" : ""}" data-stk="${esc(p.id)}">
+              <span>Stock</span>
+              <button type="button" data-sd="-1" aria-label="One less" ${!p.stock ? "disabled" : ""}>−</button>
+              <b>${p.stock == null ? "–" : p.stock}</b>
+              <button type="button" data-sd="1" aria-label="One more">+</button>
+              <em>${p.stock === 0 ? "Out of stock" : p.stock != null && p.stock <= 2 ? "Low stock" : p.stock == null ? "Not set" : "pcs"}</em>
+            </div>
           </div>
           <div class="acts">
             <a class="btn btn-ghost sm-btn" href="product.html?id=${encodeURIComponent(p.id)}" target="_blank">👁 View</a>
@@ -319,6 +333,22 @@ function renderProducts() {
     </div>`;
   document.getElementById("addP").onclick = () => editProduct(null);
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editProduct(allProducts.find(p => p.id === b.dataset.edit)));
+  document.querySelectorAll("[data-sd]").forEach(b => b.onclick = async () => {
+    const box = b.closest("[data-stk]"), p = allProducts.find(x => x.id === box.dataset.stk);
+    if (!p) return;
+    const next = Math.max(0, (p.stock ?? 0) + +b.dataset.sd);
+    if (next === p.stock) return;
+    if (!(p.id in stockSaved)) stockSaved[p.id] = p.stock;
+    p.stock = next; renderProducts();
+    clearTimeout(stockTimers[p.id]);
+    stockTimers[p.id] = setTimeout(async () => {
+      const val = p.stock;
+      const { error } = await sb.from("products").update({ stock: val }).eq("id", p.id);
+      if (error) { p.stock = stockSaved[p.id]; renderProducts(); toast("Stock not saved: " + error.message); }
+      else toast(`Stock: ${val} pcs ✓`);
+      delete stockSaved[p.id];
+    }, 500);
+  });
 }
 
 function renderCompanies() {
@@ -520,6 +550,7 @@ function editProduct(p) {
       <label class="fld">Old price / MRP (₹) *<input name="mrp" type="number" inputmode="numeric" min="0" value="${p.mrp}"></label>
     </div>
     <label class="fld">Badge (optional)<input name="badge" value="${esc(p.badge)}" placeholder="Best Seller / New / Hot / Limited"></label>
+    <label class="fld">Stock (pieces in hand)<input name="stock" type="number" inputmode="numeric" min="0" value="${p.stock ?? ""}" placeholder="Leave empty if you don't count"></label>
     <div class="fld">Photos (the first photo is the main photo)<div class="photos" id="phs">${photoHtml()}</div></div>
     <div class="fld">Colour variants (optional)<small class="hint" style="display:block;margin:2px 0 6px">Add each colour with its own photos. Customers pick a colour on the watch page.</small><div id="vars">${varHtml()}</div><button type="button" class="link-btn" id="addVar">+ Add colour</button></div>
     <label class="fld">Description<textarea name="description" rows="3">${esc(p.description)}</textarea></label>
@@ -536,7 +567,8 @@ function editProduct(p) {
       price: parseInt(f.price.value, 10), mrp: parseInt(f.mrp.value, 10),
       badge: f.badge.value.trim(), description: f.description.value.trim(),
       photos, specs: specs.filter(s => s[0].trim() && s[1].trim()).map(s => [s[0].trim(), s[1].trim()]),
-      active: f.active.checked, variants: vs
+      active: f.active.checked, variants: vs,
+      stock: f.stock.value.trim() === "" ? null : Math.max(0, parseInt(f.stock.value, 10) || 0)
     };
     if (!row.name) throw new Error("Please enter the watch name");
     if (!(row.price >= 0) || !(row.mrp >= 0)) throw new Error("Please enter the price and MRP");

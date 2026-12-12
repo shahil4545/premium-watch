@@ -115,3 +115,6 @@ select 'ok' as setup, (select count(*) from public.products) as products, (selec
 
 -- Colour variants (added later; safe to re-run)
 alter table public.products add column if not exists variants jsonb not null default '[]';
+
+-- Stock count (added later; safe to re-run). null = not counted, 0 = out of stock
+alter table public.products add column if not exists stock int check (stock is null or stock >= 0);
