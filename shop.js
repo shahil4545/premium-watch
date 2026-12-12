@@ -367,7 +367,7 @@ function mountCart() {
   const nav = document.querySelector(".nav");
   const btn = document.createElement("button");
   btn.className = "cart-btn"; btn.setAttribute("aria-label", "Cart");
-  btn.innerHTML = `🛒<span class="cart-count" hidden>0</span>`;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg><span class="cart-count" hidden>0</span>`;
   nav.insertBefore(btn, nav.querySelector(".btn"));
   btn.onclick = openCart;
 
