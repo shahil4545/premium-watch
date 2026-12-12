@@ -225,6 +225,7 @@ sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && !started) setTimeout
 
 /* ===== Data ===== */
 async function loadAll() {
+  try { localStorage.removeItem("pw_catalog_v1"); } catch (e) {} /* so the shop shows admin changes right away */
   const [o, p, c, st] = await Promise.all([
     sb.from("orders").select("*").order("created_at", { ascending: false }).limit(500),
     sb.from("products").select("*").order("sort").order("created_at", { ascending: false }),

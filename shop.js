@@ -127,20 +127,40 @@ async function sbGet(path) {
   if (!r.ok) throw new Error(r.status);
   return r.json();
 }
-/* Loads watches + companies from the database */
+/* Loads watches + companies from the database.
+   All three requests run at the same time, and the last result is kept in the
+   browser for a few minutes so moving between pages opens instantly. */
+const CAT_KEY = "pw_catalog_v1", CAT_MAX_AGE = 5 * 60 * 1000;
+function applyCatalog(c) {
+  if (c.st && c.st[0]) S = { ...S, ...c.st[0].data, _db: true };
+  if (c.cs && c.ps) {
+    companies = c.cs;
+    products = c.ps.map(p => ({ ...p, desc: p.description, photos: p.photos || [], specs: p.specs || [], variants: Array.isArray(p.variants) ? p.variants.filter(v => v && v.name) : [] }));
+  }
+}
+async function fetchCatalog() {
+  const [st, cs, ps] = await Promise.all([
+    sbGet("settings?select=data&id=eq.1").catch(() => null), /* no settings table — use defaults */
+    sbGet("companies?select=id,name,logo&order=sort.asc,created_at.asc"),
+    sbGet("products?select=*&active=eq.true&order=sort.asc,created_at.desc")
+  ]);
+  const c = { st, cs, ps, t: Date.now() };
+  try { localStorage.setItem(CAT_KEY, JSON.stringify(c)); } catch (e) {}
+  return c;
+}
 async function loadCatalog() {
-  try {
-    const st = await sbGet("settings?select=data&id=eq.1");
-    if (st && st[0]) S = { ...S, ...st[0].data, _db: true };
-  } catch (e) { /* no settings table — use defaults */ }
-  try {
-    const [cs, ps] = await Promise.all([
-      sbGet("companies?select=id,name,logo&order=sort.asc,created_at.asc"),
-      sbGet("products?select=*&active=eq.true&order=sort.asc,created_at.desc")
-    ]);
-    companies = cs;
-    products = ps.map(p => ({ ...p, desc: p.description, photos: p.photos || [], specs: p.specs || [], variants: Array.isArray(p.variants) ? p.variants.filter(v => v && v.name) : [] }));
-  } catch (e) { console.warn("Catalog load failed, using built-in list", e); }
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem(CAT_KEY) || "null"); } catch (e) {}
+  if (cached && Date.now() - cached.t < CAT_MAX_AGE) {
+    applyCatalog(cached);
+    fetchCatalog().catch(() => {}); /* refresh quietly for the next page */
+    return;
+  }
+  try { applyCatalog(await fetchCatalog()); }
+  catch (e) {
+    if (cached) applyCatalog(cached);
+    else console.warn("Catalog load failed, using built-in list", e);
+  }
 }
 /* Saves the order to the database (visible in the admin panel) */
 function saveOrder(v, items, total) {
@@ -181,14 +201,14 @@ function watchSvg(p, view = "front") {
 
 /* Main image + gallery views for a product */
 function productViews(p) {
-  if (p.photos && p.photos.length) return p.photos.map(src => `<img src="${src}" alt="${p.name}">`);
+  if (p.photos && p.photos.length) return p.photos.map((src, i) => `<img src="${src}" alt="${p.name}" decoding="async"${i ? ' loading="lazy"' : ""}>`);
   return ["front", "dial", "side"].map(v => watchSvg(p, v));
 }
 /* Colour variants: [{ name, color, photos: [] }] */
 const variantOf = (p, name) => (p.variants || []).find(v => v.name === name);
 function variantViews(p, name) {
   const v = variantOf(p, name);
-  return v && v.photos && v.photos.length ? v.photos.map(src => `<img src="${src}" alt="${p.name} – ${v.name}">`) : productViews(p);
+  return v && v.photos && v.photos.length ? v.photos.map((src, i) => `<img src="${src}" alt="${p.name} – ${v.name}" decoding="async"${i ? ' loading="lazy"' : ""}>`) : productViews(p);
 }
 const itemName = i => i.v ? `${i.p.name} (${i.v})` : i.p.name;
 const cartKey = i => i.id + "|" + (i.v || "");
