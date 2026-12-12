@@ -426,3 +426,5 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 #orderForm .done .btn-ghost{color:#1E293B;border-color:#CBD5E1}
 #orderForm .upi-pay .upi-id{color:#B8941F}
 @media (min-width:521px){ #orderForm .sheet-grip{display:none} #orderForm .modal-head{padding-top:16px} }
+.pdp .pdp-price .off{background:rgba(245,179,1,.15);color:#f5b301;border:1px solid rgba(245,179,1,.35);border-radius:7px;font-size:14px;font-weight:700;padding:3px 9px}
+.pdp .pdp-price{flex-wrap:wrap;row-gap:8px}
