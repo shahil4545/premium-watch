@@ -226,9 +226,10 @@ function mountOrderForm() {
         </div>
         <div class="done" id="orderDone">
           <div class="tick">✓</div>
-          <h3>Order Placed!</h3>
-          <p>Thank you! Your order has been placed. We will call you on your contact number to confirm it.</p>
+          <h3>Almost done!</h3>
+          <p>WhatsApp is opening with your order — tap <b>Send</b> there to complete your order.</p>
           <div class="upi-pay" id="doneUpi"></div>
+          <a class="btn btn-wa" id="doneWa" target="_blank" rel="noopener">💬 Send Order on WhatsApp</a>
           <button type="button" class="btn btn-ghost" id="doneClose">Close</button>
         </div>
       </form>
@@ -277,7 +278,7 @@ function closeOrderForm() {
   document.getElementById("orderModal").setAttribute("aria-hidden", "true");
 }
 
-async function submitOrder(e) {
+function submitOrder(e) {
   e.preventDefault();
   const f = e.target, err = document.getElementById("formErr");
   const v = Object.fromEntries(new FormData(f));
@@ -308,16 +309,14 @@ Delivery: ${v.delivery ? inr(v.delivery) : "Free"}
 *Address:* ${v.address}
 *Pincode:* ${v.pincode}
 *Contact No:* ${v.phone}`;
-  const btn = f.querySelector("[type=submit]");
-  btn.disabled = true;
-  try { await saveOrder(v, items, total); }
-  catch (e) { console.warn("Order save failed", e); err.textContent = "Sorry, the order could not be placed. Please check your internet and try again."; return; }
-  finally { btn.disabled = false; }
+  saveOrder(v, items, total).catch(e => console.warn("Order save failed", e));
   const upiLink = `upi://pay?pa=${encodeURIComponent(S.upi_id)}&pn=${encodeURIComponent(S.upi_name || S.shop_name)}&am=${total}&cu=INR&tn=${encodeURIComponent("Watch order")}`;
   const du = document.getElementById("doneUpi");
-  du.innerHTML = isUpi ? `<p><b>${inr(total)}</b> Pay via UPI:</p><p class="upi-id"></p><a class="btn btn-gold" href="${upiLink}">📲 Pay in UPI App</a><small>After paying, we will confirm your payment.</small>` : "";
+  du.innerHTML = isUpi ? `<p><b>${inr(total)}</b> Pay via UPI:</p><p class="upi-id"></p><a class="btn btn-gold" href="${upiLink}">📲 Pay in UPI App</a><small>After paying, send the screenshot on WhatsApp.</small>` : "";
   if (isUpi) du.querySelector(".upi-id").textContent = "UPI ID: " + S.upi_id;
+  document.getElementById("doneWa").href = waUrl(msg);
   document.getElementById("orderModal").classList.add("is-done");
+  window.open(waUrl(msg), "_blank", "noopener");
   if (items === cartOrder) saveCart([]);
 }
 let cartOrder = null;
