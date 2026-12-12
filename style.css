@@ -128,8 +128,22 @@ button.btn:not(.btn-ghost){border:none}
 .back:hover{color:var(--gold2)}
 .pdp{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
 .main-img{position:relative;aspect-ratio:3/4;background:radial-gradient(circle at 50% 45%,rgba(212,168,75,.16),transparent 65%),var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.main-img .slides{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;cursor:grab}
+.main-img .slides::-webkit-scrollbar{display:none}
+.main-img .slides.drag{scroll-snap-type:none;cursor:grabbing}
+.main-img .slide{flex:0 0 100%;height:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center}
+.main-img .slide img{pointer-events:none;-webkit-user-drag:none;user-select:none}
 .main-img .zoom{width:70%;height:70%;display:flex;align-items:center;justify-content:center;transition:transform .35s ease}
-.main-img:hover .zoom{transform:scale(1.15)}
+.main-img .slide:hover .zoom{transform:scale(1.15)}
+.main-img .slides.drag .zoom{transform:none}
+.g-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(0,0,0,.45);color:#fff;font-size:26px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(4px);transition:opacity .2s,border-color .2s}
+.g-nav:hover{border-color:var(--gold)}
+.g-nav.prev{left:10px}.g-nav.next{right:10px}
+.g-nav:disabled{opacity:0;pointer-events:none}
+.g-nav[hidden]{display:none}
+.g-dots{position:absolute;bottom:12px;left:0;right:0;z-index:3;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.g-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35);transition:all .25s}
+.g-dots i.on{width:20px;border-radius:4px;background:var(--gold)}
 .main-img .zoom svg{width:100%;height:100%}
 .main-img .zoom img{width:100%;height:100%;object-fit:contain}
 .main-img .badge{z-index:2;font-size:12px;top:14px;left:14px}

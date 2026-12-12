@@ -59,10 +59,17 @@ loadCatalog().then(() => {
     const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const swatch = v => /^#[0-9a-f]{3,8}$/i.test(v.color || "") ? v.color : "#888";
     const thumbsHtml = () => views.map((v, i) => `<button class="thumb${i ? "" : " on"}" data-i="${i}" aria-label="Photo ${i + 1}">${v}</button>`).join("");
+    const slidesHtml = () => views.map(v => `<div class="slide"><div class="zoom">${v}</div></div>`).join("");
+    const dotsHtml = () => views.length > 1 ? views.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : "";
     root.innerHTML = `
       <div class="pdp">
         <div class="gallery">
-          <div class="main-img" id="mainImg">${p.badge ? `<span class="badge">${p.badge}</span>` : ""}<div class="zoom">${views[0]}</div></div>
+          <div class="main-img" id="mainImg">${p.badge ? `<span class="badge">${p.badge}</span>` : ""}
+            <div class="slides" id="slides">${slidesHtml()}</div>
+            <button type="button" class="g-nav prev" data-nav="-1" aria-label="Previous photo">‹</button>
+            <button type="button" class="g-nav next" data-nav="1" aria-label="Next photo">›</button>
+            <div class="g-dots" id="gDots">${dotsHtml()}</div>
+          </div>
           <div class="thumbs" id="thumbs">${thumbsHtml()}</div>
         </div>
         <div class="details">
@@ -100,6 +107,41 @@ loadCatalog().then(() => {
       <div class="qty sm"><button data-q="-1" aria-label="Decrease">−</button><span class="qv">1</span><button data-q="1" aria-label="Increase">+</button></div>
       <button class="btn btn-wa buy-now">Buy Now</button>`;
 
+    const slides = document.getElementById("slides");
+    let cur = 0;
+    const setActive = i => {
+      cur = i;
+      document.querySelectorAll(".thumb").forEach((x, k) => x.classList.toggle("on", k === i));
+      document.querySelectorAll("#gDots i").forEach((x, k) => x.classList.toggle("on", k === i));
+      document.querySelector(".g-nav.prev").disabled = i <= 0;
+      document.querySelector(".g-nav.next").disabled = i >= views.length - 1;
+    };
+    const goTo = i => {
+      i = Math.max(0, Math.min(views.length - 1, i));
+      slides.scrollTo({ left: i * slides.clientWidth, behavior: "smooth" });
+      setActive(i);
+    };
+    const navToggle = () => document.querySelectorAll(".g-nav").forEach(b => b.hidden = views.length < 2);
+    let st;
+    slides.addEventListener("scroll", () => {
+      clearTimeout(st);
+      st = setTimeout(() => {
+        const i = Math.round(slides.scrollLeft / slides.clientWidth);
+        if (i !== cur) setActive(i);
+      }, 60);
+    }, { passive: true });
+    window.addEventListener("resize", () => { slides.scrollLeft = cur * slides.clientWidth; });
+    // mouse drag-to-slide on desktop
+    let dragX = null, dragLeft = 0, moved = false;
+    slides.addEventListener("mousedown", e => { dragX = e.pageX; dragLeft = slides.scrollLeft; moved = false; slides.classList.add("drag"); e.preventDefault(); });
+    window.addEventListener("mousemove", e => { if (dragX === null) return; const d = e.pageX - dragX; if (Math.abs(d) > 4) moved = true; slides.scrollLeft = dragLeft - d; });
+    window.addEventListener("mouseup", e => {
+      if (dragX === null) return;
+      const d = e.pageX - dragX; dragX = null; slides.classList.remove("drag");
+      goTo(Math.abs(d) > slides.clientWidth * 0.15 ? cur + (d < 0 ? 1 : -1) : cur);
+    });
+    navToggle(); setActive(0);
+
     const update = () => {
       document.querySelectorAll(".qv").forEach(e => e.textContent = qty);
       document.querySelectorAll(".tv").forEach(e => e.textContent = inr(p.price * qty));
@@ -114,14 +156,15 @@ loadCatalog().then(() => {
         sel = sw.dataset.v; views = variantViews(p, sel);
         document.querySelectorAll(".sw").forEach(x => x.classList.toggle("on", x === sw));
         document.getElementById("selName").textContent = sel;
-        document.querySelector("#mainImg .zoom").innerHTML = views[0];
+        slides.innerHTML = slidesHtml(); slides.scrollLeft = 0;
         document.getElementById("thumbs").innerHTML = thumbsHtml();
+        document.getElementById("gDots").innerHTML = dotsHtml();
+        navToggle(); setActive(0);
       }
       const t = e.target.closest(".thumb");
-      if (t) {
-        document.querySelector("#mainImg .zoom").innerHTML = views[t.dataset.i];
-        document.querySelectorAll(".thumb").forEach(x => x.classList.toggle("on", x === t));
-      }
+      if (t) goTo(+t.dataset.i);
+      const nav = e.target.closest("[data-nav]");
+      if (nav) goTo(cur + +nav.dataset.nav);
       if (e.target.closest(".buy-now")) openOrderForm([{ p, qty, v: sel }]);
       if (e.target.closest(".add-cart")) { addToCart(p.id, qty, sel); toast("Added to cart ✓"); }
     });
