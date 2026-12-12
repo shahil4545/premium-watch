@@ -56,7 +56,11 @@ let S = {
 /* payment: "COD" | "UPI" */
 const chargeFor = payment => Number(payment === "UPI" ? S.delivery_upi : S.delivery_cod) || 0;
 /* count = number of watches. COD: base charge for the 1st watch + cod_extra for each extra watch */
+/* Customer pays only the watch price — no delivery charge is added to any order.
+   Set to false to use the delivery charges from the admin settings again. */
+const NO_DELIVERY_CHARGE = true;
 const deliveryFor = (sub, payment, count = 1) => {
+  if (NO_DELIVERY_CHARGE) return 0;
   const f = Number(S.free_above) || 0;
   let c = chargeFor(payment);
   if (payment !== "UPI" && c > 0) c += (Math.max(1, count) - 1) * (Number(S.cod_extra) || 0);
