@@ -88,6 +88,22 @@
   .ph .main{position:absolute;left:3px;bottom:3px;background:var(--gold);color:#111;font-size:9px;font-weight:800;border-radius:4px;padding:1px 4px}
   .ph.rv{width:72px;height:156px}
   .ph.rv.new{outline:2px solid var(--gold)}
+  .rv-ed{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.75);font-size:12px;line-height:1;padding:0}
+  .ph .rv-ed{right:auto}
+  .ie-ov{position:fixed;inset:0;z-index:200;background:#0b0b0d;display:flex;flex-direction:column}
+  .ie-top{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .ie-top b{flex:1;font-size:16px}
+  .ie-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px}
+  .ie-tools button{border:1px solid var(--line);background:#1f1f24;color:#fff;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;cursor:pointer}
+  .ie-tools button.on{background:var(--gold);color:#111;border-color:var(--gold)}
+  .ie-sz{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .ie-sz input{width:90px}
+  .ie-tip{margin:0;padding:0 12px 8px;font-size:12px;color:var(--muted)}
+  .ie-stage{position:relative;flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:8px}
+  .ie-stage canvas{max-width:100%;max-height:calc(100vh - 170px);height:auto;touch-action:none;cursor:crosshair;border-radius:8px;background:#222}
+  .ie-sel{position:absolute;border:2px dashed var(--gold);background:rgba(212,165,60,.15);pointer-events:none}
+  .ie-sel[hidden]{display:none}
+  .ie-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);margin:0}
   .rv-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(212,165,60,.12);border:1px solid var(--gold)}
   .rv-bar span{flex:1;min-width:160px;font-weight:700;color:var(--gold2)}
   .rv-bar[hidden]{display:none}
@@ -545,12 +561,12 @@ function bindReviews() {
       <button type="button" class="btn btn-gold sm-btn" id="revSave">✅ Save Reviews</button>
     </div>`);
   const draw = () => {
-    box.innerHTML = list().map((u, i) => `<div class="ph rv">${media(u)}<button type="button" data-rvrm="${i}" aria-label="Remove">✕</button></div>`).join("")
-      + pending.map((p, i) => `<div class="ph rv new">${media(p.url, p.file)}<span class="main">NEW</span><button type="button" data-rvpend="${i}" aria-label="Remove">✕</button></div>`).join("")
+    box.innerHTML = list().map((u, i) => `<div class="ph rv">${media(u)}${isVid(u) ? "" : `<button type="button" class="rv-ed" data-rveds="${i}" aria-label="Edit / hide number">✏️</button>`}<button type="button" data-rvrm="${i}" aria-label="Remove">✕</button></div>`).join("")
+      + pending.map((p, i) => `<div class="ph rv new">${media(p.url, p.file)}<span class="main">NEW</span>${isVid(p.url, p.file) ? "" : `<button type="button" class="rv-ed" data-rvedp="${i}" aria-label="Edit / hide number">✏️</button>`}<button type="button" data-rvpend="${i}" aria-label="Remove">✕</button></div>`).join("")
       + `<label class="ph rv add" title="Add screenshot">+<input type="file" accept="image/*,video/*" multiple hidden id="revIn"></label>`;
     const bar = document.getElementById("revBar");
     bar.hidden = !pending.length;
-    document.getElementById("revBarTxt").textContent = `${pending.length} new review${pending.length === 1 ? "" : "s"} not saved yet`;
+    document.getElementById("revBarTxt").textContent = `${pending.length} new review${pending.length === 1 ? "" : "s"} not saved yet — tap ✏️ to hide phone numbers`;
     document.getElementById("revIn").onchange = e => {
       const files = [...e.target.files]; if (!files.length) return;
       err.textContent = "";
@@ -583,6 +599,30 @@ function bindReviews() {
     bar.classList.remove("busy"); box.classList.remove("busy"); draw();
   };
   box.onclick = async e => {
+    const ep = e.target.closest("[data-rvedp]");
+    if (ep) {
+      const p = pending[+ep.dataset.rvedp]; if (!p) return;
+      const blob = await openImageEditor(p.url);
+      if (blob) {
+        URL.revokeObjectURL(p.url);
+        p.file = new File([blob], (p.file.name || "review").replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+        p.url = URL.createObjectURL(p.file); draw();
+      }
+      return;
+    }
+    const es = e.target.closest("[data-rveds]");
+    if (es) {
+      const i = +es.dataset.rveds, old = list()[i]; if (!old) return;
+      const blob = await openImageEditor(old);
+      if (!blob) return;
+      box.classList.add("busy"); err.textContent = "";
+      try {
+        const url = await uploadPhoto(new File([blob], "review.jpg", { type: "image/jpeg" }), "reviews");
+        const next = [...list()]; next[i] = url; await save(next); toast("Review updated ✓");
+      } catch (x) { err.textContent = "Error: " + x.message + " — the old review was kept."; }
+      box.classList.remove("busy"); draw();
+      return;
+    }
     const pb = e.target.closest("[data-rvpend]");
     if (pb) { const [p] = pending.splice(+pb.dataset.rvpend, 1); URL.revokeObjectURL(p.url); draw(); return; }
     const b = e.target.closest("[data-rvrm]"); if (!b) return;
@@ -593,6 +633,101 @@ function bindReviews() {
     box.classList.remove("busy"); draw();
   };
   draw();
+}
+
+/* ===== Photo editor: blur / black box / pen, to hide phone numbers in review screenshots ===== */
+function openImageEditor(src) {
+  return new Promise(resolve => {
+    const ov = document.createElement("div");
+    ov.className = "ie-ov";
+    ov.innerHTML = `
+      <div class="ie-top">
+        <b>Hide phone number</b>
+        <button type="button" class="btn btn-ghost sm-btn" data-x="cancel">Cancel</button>
+        <button type="button" class="btn btn-gold sm-btn" data-x="done">✅ Done</button>
+      </div>
+      <div class="ie-tools">
+        <button type="button" data-t="blur" class="on">🌫️ Blur</button>
+        <button type="button" data-t="box">⬛ Box</button>
+        <button type="button" data-t="pen">✏️ Pen</button>
+        <span class="ie-sz">Size <input type="range" min="4" max="60" value="18" data-sz></span>
+        <button type="button" data-x="undo">↩️ Undo</button>
+        <button type="button" data-x="reset">Reset</button>
+      </div>
+      <p class="ie-tip">Drag a box over the phone number (or name) to hide it. Use Pen to draw over it.</p>
+      <div class="ie-stage"><canvas></canvas><div class="ie-sel" hidden></div><p class="ie-load">Loading photo…</p></div>`;
+    document.body.appendChild(ov); document.body.classList.add("modal-open");
+    const cv = ov.querySelector("canvas"), g = cv.getContext("2d"), sel = ov.querySelector(".ie-sel"), stage = ov.querySelector(".ie-stage");
+    let tool = "blur", hist = [], orig = null, drawing = null, last = null;
+    const done = val => { ov.remove(); if (edModal.style.opacity !== "1") document.body.classList.remove("modal-open"); resolve(val); };
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const k = Math.min(1, 2200 / Math.max(img.naturalWidth, img.naturalHeight));
+      cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+      g.drawImage(img, 0, 0, cv.width, cv.height);
+      try { orig = g.getImageData(0, 0, cv.width, cv.height); }
+      catch (e) { ov.querySelector(".ie-load").textContent = "This photo can't be edited here. Remove it and add it again."; return; }
+      ov.querySelector(".ie-load").remove();
+    };
+    img.onerror = () => { ov.querySelector(".ie-load").textContent = "Could not open the photo."; };
+    img.src = src + (/^blob:/.test(src) ? "" : (src.includes("?") ? "&" : "?") + "edit=" + Date.now());
+    const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height, cx: e.clientX - stage.getBoundingClientRect().left + stage.scrollLeft, cy: e.clientY - stage.getBoundingClientRect().top + stage.scrollTop }; };
+    const push = () => { hist.push(g.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 25) hist.shift(); };
+    const size = () => +ov.querySelector("[data-sz]").value * cv.width / 600;
+    const rect = (a, b) => ({ x: Math.max(0, Math.min(a.x, b.x)), y: Math.max(0, Math.min(a.y, b.y)), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) });
+    const blurRect = r => {
+      if (r.w < 2 || r.h < 2) return;
+      const blk = Math.max(6, Math.round(Math.max(Math.min(r.w, r.h) / 4, cv.width / 60)));
+      const t = document.createElement("canvas"); t.width = Math.max(1, Math.round(r.w / blk)); t.height = Math.max(1, Math.round(r.h / blk));
+      const tg = t.getContext("2d"); tg.drawImage(cv, r.x, r.y, r.w, r.h, 0, 0, t.width, t.height);
+      g.save(); g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, t.width, t.height, r.x, r.y, r.w, r.h);
+      if ("filter" in g) { g.filter = `blur(${Math.max(4, blk / 2)}px)`; g.beginPath(); g.rect(r.x, r.y, r.w, r.h); g.clip(); g.drawImage(cv, 0, 0); }
+      g.restore();
+    };
+    cv.addEventListener("pointerdown", e => {
+      if (!orig) return;
+      e.preventDefault(); cv.setPointerCapture(e.pointerId);
+      push(); drawing = pt(e); last = drawing;
+      if (tool === "pen") { g.fillStyle = "#000"; g.beginPath(); g.arc(drawing.x, drawing.y, size() / 2, 0, 7); g.fill(); }
+    });
+    cv.addEventListener("pointermove", e => {
+      if (!drawing) return;
+      const p = pt(e);
+      if (tool === "pen") {
+        g.strokeStyle = "#000"; g.lineWidth = size(); g.lineCap = "round"; g.lineJoin = "round";
+        g.beginPath(); g.moveTo(last.x, last.y); g.lineTo(p.x, p.y); g.stroke(); last = p;
+      } else {
+        sel.hidden = false;
+        Object.assign(sel.style, { left: Math.min(drawing.cx, p.cx) + "px", top: Math.min(drawing.cy, p.cy) + "px", width: Math.abs(p.cx - drawing.cx) + "px", height: Math.abs(p.cy - drawing.cy) + "px" });
+        last = p;
+      }
+    });
+    const end = () => {
+      if (!drawing) return;
+      if (tool !== "pen") {
+        const r = rect(drawing, last);
+        if (r.w < 3 || r.h < 3) hist.pop();
+        else if (tool === "blur") blurRect(r);
+        else { g.fillStyle = "#000"; g.fillRect(r.x, r.y, r.w, r.h); }
+      }
+      sel.hidden = true; drawing = null;
+    };
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+    ov.addEventListener("click", e => {
+      const t = e.target.closest("[data-t]");
+      if (t) { tool = t.dataset.t; ov.querySelectorAll("[data-t]").forEach(b => b.classList.toggle("on", b === t)); return; }
+      const x = e.target.closest("[data-x]"); if (!x) return;
+      if (x.dataset.x === "undo" && hist.length) g.putImageData(hist.pop(), 0, 0);
+      if (x.dataset.x === "reset" && orig) { push(); g.putImageData(orig, 0, 0); }
+      if (x.dataset.x === "cancel") done(null);
+      if (x.dataset.x === "done") {
+        if (!orig) return done(null);
+        if (!hist.length) return done(null); // nothing changed
+        cv.toBlob(b => done(b), "image/jpeg", 0.9);
+      }
+    });
+  });
 }
 
 /* ===== Import / Export ===== */
