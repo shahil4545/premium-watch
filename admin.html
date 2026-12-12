@@ -69,8 +69,8 @@
   .photos{display:flex;gap:8px;flex-wrap:wrap}
   .ph{position:relative;width:78px;height:78px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#1f1f24}
   .ph img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
-  #phs .ph:not(.add){cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
-  #phs .ph.dragging{opacity:.45;outline:2px dashed var(--gold);cursor:grabbing}
+  #phs .ph:not(.add),#vars .ph:not(.add){cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+  .ph.dragging{opacity:.45;outline:2px dashed var(--gold);cursor:grabbing}
   .ph button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(0,0,0,.75);color:#fff;font-size:12px}
   .ph .main{position:absolute;left:3px;bottom:3px;background:var(--gold);color:#111;font-size:9px;font-weight:800;border-radius:4px;padding:1px 4px}
   .ph.add{display:flex;align-items:center;justify-content:center;color:var(--gold2);font-size:26px;cursor:pointer;border-style:dashed}
@@ -582,36 +582,45 @@ function editProduct(p) {
     };
   };
   bindPhotos();
-  // Drag a photo to reorder; the first photo becomes the MAIN photo
-  (() => {
-    const box = document.getElementById("phs");
-    let drag = null, moved = false, sx = 0, sy = 0;
-    box.addEventListener("pointerdown", e => {
+  // Drag a photo to reorder (main photos and colour photos); the first photo becomes the MAIN photo
+  const sortable = (root, done) => {
+    let drag = null, box = null, moved = false, sx = 0, sy = 0;
+    root.addEventListener("pointerdown", e => {
       const t = e.target.closest(".ph");
-      if (!t || t.classList.contains("add") || e.target.closest("button") || e.button > 0) return;
-      drag = t; moved = false; sx = e.clientX; sy = e.clientY;
+      if (!t || !root.contains(t) || t.classList.contains("add") || e.target.closest("button") || e.button > 0) return;
+      drag = t; box = t.parentElement; moved = false; sx = e.clientX; sy = e.clientY;
       t.setPointerCapture(e.pointerId);
     });
-    box.addEventListener("pointermove", e => {
+    root.addEventListener("pointermove", e => {
       if (!drag) return;
       if (!moved && Math.hypot(e.clientX - sx, e.clientY - sy) < 6) return;
       moved = true; drag.classList.add("dragging");
-      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest("#phs .ph:not(.add)");
-      if (!over || over === drag) return;
+      const over = document.elementFromPoint(e.clientX, e.clientY)?.closest(".ph:not(.add)");
+      if (!over || over === drag || over.parentElement !== box) return;
       const r = over.getBoundingClientRect();
       box.insertBefore(drag, e.clientX > r.left + r.width / 2 ? over.nextSibling : over);
     });
     const end = () => {
       if (!drag) return;
-      const was = moved; drag.classList.remove("dragging"); drag = null; moved = false;
-      if (!was) return;
-      const order = [...box.querySelectorAll(".ph:not(.add) [data-rm]")].map(b => +b.dataset.rm);
-      photos = order.map(i => photos[i]);
-      box.innerHTML = photoHtml(); bindPhotos();
+      const was = moved, b = box; drag.classList.remove("dragging"); drag = null; box = null; moved = false;
+      if (was) done(b);
     };
-    box.addEventListener("pointerup", end);
-    box.addEventListener("pointercancel", end);
-  })();
+    root.addEventListener("pointerup", end);
+    root.addEventListener("pointercancel", end);
+  };
+  sortable(document.getElementById("phs"), box => {
+    const order = [...box.querySelectorAll("[data-rm]")].map(b => +b.dataset.rm);
+    photos = order.map(i => photos[i]);
+    box.innerHTML = photoHtml(); bindPhotos();
+  });
+  sortable(document.getElementById("vars"), box => {
+    const ids = [...box.querySelectorAll("[data-vprm]")].map(b => b.dataset.vprm.split(":").map(Number));
+    if (!ids.length) return;
+    const i = ids[0][0], old = variants[i].photos;
+    syncVars();
+    variants[i].photos = ids.map(([, j]) => old[j]);
+    drawVars();
+  });
   body.onclick = async e => {
     const rm = e.target.closest("[data-rm]");
     if (rm) { photos.splice(+rm.dataset.rm, 1); document.getElementById("phs").innerHTML = photoHtml(); bindPhotos(); }
