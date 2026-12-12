@@ -2,8 +2,16 @@
 <html lang="ml">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e0e10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Shop Admin">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="icon" href="img/admin-192.png">
+<link rel="apple-touch-icon" href="img/admin-180.png">
 <title>Admin – Kerala Watch</title>
 <link rel="stylesheet" href="style.css">
 <style>
@@ -74,8 +82,20 @@
   .set-save{position:sticky;bottom:12px;width:100%;justify-content:center;margin-bottom:60px}
   .sqlbox{width:100%;min-height:160px;font:12px/1.4 monospace;color:var(--text);background:#1f1f24;border:1px solid var(--line);border-radius:10px;padding:10px}
   .pill.pay{background:#1d2a3a;color:#8ab6ff}.pill.pay.upi{background:#2a1d3a;color:#c99aff}
-  .del-o{background:none;border:1px solid #5a2a2c;color:#ff8a8d}
+  .del-o{background:none!important;border:1px solid #5a2a2c!important;color:#ff8a8d;justify-content:center}
+  .a-head{padding-top:env(safe-area-inset-top)}
+  .a-head .logo{white-space:nowrap}
+  #who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ed .modal{width:100%;max-width:560px}
+  .ed .modal-foot{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .order .links .btn{min-height:42px}
   @media (max-width:600px){
+    #who{display:none}
+    .a-head .wrap{gap:8px}
+    .bar h2{font-size:20px}
+    .order .tot{flex-direction:column;align-items:stretch}
+    .order .links{width:100%}.order .links .btn{flex:1 1 auto;justify-content:center;white-space:nowrap}
+    .order .links .del-o,.order .links .btn-wa{flex:0 0 52px;padding:0}
     .item{flex-wrap:wrap}.item .acts{width:100%;justify-content:stretch}.item .acts .btn{flex:1;justify-content:center}
     .row2{grid-template-columns:1fr}
   }
