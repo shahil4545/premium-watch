@@ -78,8 +78,6 @@ const cartItems = () => getCart().map(i => ({ ...i, p: findProduct(i.id) })).fil
 const cartTotal = () => cartItems().reduce((s, i) => s + i.p.price * i.qty, 0);
 
 /* ====== ADDRESS FORM POPUP ====== */
-const DISTRICTS = ["Thiruvananthapuram","Kollam","Pathanamthitta","Alappuzha","Kottayam","Idukki","Ernakulam",
-  "Thrissur","Palakkad","Malappuram","Kozhikode","Wayanad","Kannur","Kasaragod"];
 const ADDR_KEY = "pw_address";
 let pendingOrder = null;   // [{p, qty}]
 
@@ -93,11 +91,7 @@ function mountOrderForm() {
           <label>Full Name *<input name="name" autocomplete="name" required></label>
           <label>Mobile Number *<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 digit number" required></label>
           <label>House name / Street *<textarea name="address" rows="2" autocomplete="street-address" required></textarea></label>
-          <div class="two">
-            <label>Place / City *<input name="city" autocomplete="address-level2" required></label>
-            <label>Pincode *<input name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" required></label>
-          </div>
-          <label>District *<select name="district" required><option value="">Select cheyyuka</option>${DISTRICTS.map(d => `<option>${d}</option>`).join("")}</select></label>
+          <label>Pincode *<input name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 digit pincode" required></label>
           <label><span>Landmark <span class="opt">(optional)</span></span><input name="landmark"></label>
           <p class="form-err" id="formErr" role="alert"></p>
         </div>
@@ -148,9 +142,7 @@ function submitOrder(e) {
   if (!v.name) return fail("name", "Name kodukkuka");
   if (!/^[6-9]\d{9}$/.test(v.phone)) return fail("phone", "Sheriyaya 10 digit mobile number kodukkuka");
   if (!v.address) return fail("address", "House name / street kodukkuka");
-  if (!v.city) return fail("city", "Place / city kodukkuka");
   if (!/^6[7-9]\d{4}$/.test(v.pincode)) return fail("pincode", "Sheriyaya Kerala pincode kodukkuka (6 digit)");
-  if (!v.district) return fail("district", "District select cheyyuka");
 
   try { localStorage.setItem(ADDR_KEY, JSON.stringify(v)); } catch (e) {}
   const items = pendingOrder;
@@ -163,8 +155,7 @@ ${items.map(i => `• ${i.p.name} × ${i.qty} = ${inr(i.p.price * i.qty)}`).join
 
 *Name:* ${v.name}
 *Mobile:* ${v.phone}
-*Address:* ${v.address}, ${v.city}${v.landmark ? `\n*Landmark:* ${v.landmark}` : ""}
-*District:* ${v.district}
+*Address:* ${v.address}${v.landmark ? `\n*Landmark:* ${v.landmark}` : ""}
 *Pincode:* ${v.pincode}`;
   window.open(waUrl(msg), "_blank", "noopener");
   if (items === cartOrder) saveCart([]);
