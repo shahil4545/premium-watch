@@ -131,7 +131,7 @@ async function loadCatalog() {
       sbGet("products?select=*&active=eq.true&order=sort.asc,created_at.desc")
     ]);
     companies = cs;
-    products = ps.map(p => ({ ...p, desc: p.description, photos: p.photos || [], specs: p.specs || [] }));
+    products = ps.map(p => ({ ...p, desc: p.description, photos: p.photos || [], specs: p.specs || [], variants: Array.isArray(p.variants) ? p.variants.filter(v => v && v.name) : [] }));
   } catch (e) { console.warn("Catalog load failed, using built-in list", e); }
 }
 /* Saves the order to the database (visible in the admin panel) */
@@ -142,7 +142,7 @@ function saveOrder(v, items, total) {
       body: JSON.stringify({
         name: v.name, address: v.address, pincode: v.pincode, phone: v.phone, total,
         ...(S._db ? { payment: v.payment, delivery: v.delivery } : {}),
-        items: items.map(i => ({ id: i.p.id, name: i.p.name, price: i.p.price, qty: i.qty }))
+        items: items.map(i => ({ id: i.p.id, name: itemName(i), price: i.p.price, qty: i.qty, ...(i.v ? { color: i.v } : {}) }))
       })
     }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); });
 }
@@ -176,6 +176,14 @@ function productViews(p) {
   if (p.photos && p.photos.length) return p.photos.map(src => `<img src="${src}" alt="${p.name}">`);
   return ["front", "dial", "side"].map(v => watchSvg(p, v));
 }
+/* Colour variants: [{ name, color, photos: [] }] */
+const variantOf = (p, name) => (p.variants || []).find(v => v.name === name);
+function variantViews(p, name) {
+  const v = variantOf(p, name);
+  return v && v.photos && v.photos.length ? v.photos.map(src => `<img src="${src}" alt="${p.name} – ${v.name}">`) : productViews(p);
+}
+const itemName = i => i.v ? `${i.p.name} (${i.v})` : i.p.name;
+const cartKey = i => i.id + "|" + (i.v || "");
 
 /* ====== CART (saved in the browser) ====== */
 const CART_KEY = "pw_cart";
@@ -188,16 +196,16 @@ function saveCart(c) {
   try { localStorage.setItem(CART_KEY, JSON.stringify(c)); } catch (e) {}
   renderCart();
 }
-function addToCart(id, qty) {
+function addToCart(id, qty, v = "") {
   const c = getCart();
-  const item = c.find(i => i.id === id);
-  if (item) item.qty = Math.min(MAX_QTY, item.qty + qty); else c.push({ id, qty });
+  const item = c.find(i => cartKey(i) === cartKey({ id, v }));
+  if (item) item.qty = Math.min(MAX_QTY, item.qty + qty); else c.push(v ? { id, qty, v } : { id, qty });
   saveCart(c);
 }
-function setQty(id, qty) {
+function setQty(key, qty) {
   let c = getCart();
-  if (qty < 1) c = c.filter(i => i.id !== id);
-  else c.forEach(i => { if (i.id === id) i.qty = Math.min(MAX_QTY, qty); });
+  if (qty < 1) c = c.filter(i => cartKey(i) !== key);
+  else c.forEach(i => { if (cartKey(i) === key) i.qty = Math.min(MAX_QTY, qty); });
   saveCart(c);
 }
 const cartItems = () => getCart().map(i => ({ ...i, p: findProduct(i.id) })).filter(i => i.p);
@@ -205,7 +213,7 @@ const cartTotal = () => cartItems().reduce((s, i) => s + i.p.price * i.qty, 0);
 
 /* ====== ADDRESS FORM POPUP ====== */
 const ADDR_KEY = "pw_address";
-let pendingOrder = null;   // [{p, qty}]
+let pendingOrder = null;   // [{p, qty, v}]
 
 function mountOrderForm() {
   document.body.insertAdjacentHTML("beforeend", `
@@ -257,7 +265,7 @@ function openOrderForm(items) {
   const sumHtml = () => {
     const pay = (pb.querySelector("input:checked") || {}).value || "COD", del = deliveryFor(sub, pay);
     document.getElementById("orderSum").innerHTML = items.map(i =>
-      `<div><span>${i.p.name} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
+      `<div><span>${itemName(i)} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
       + `<div><span>Delivery (${pay === "UPI" ? "Prepaid" : "COD"})</span><b>${del ? inr(del) : "Free"}</b></div>`
       + `<div class="sum-tot"><span>Total</span><b>${inr(sub + del)}</b></div>`;
   };
@@ -300,7 +308,7 @@ function submitOrder(e) {
   const msg =
 `🛍️ *New Order (${isUpi ? "UPI" : "COD"})*
 
-${items.map(i => `• ${i.p.name} × ${i.qty} = ${inr(i.p.price * i.qty)}`).join("\n")}
+${items.map(i => `• ${itemName(i)} × ${i.qty} = ${inr(i.p.price * i.qty)}`).join("\n")}
 Delivery: ${v.delivery ? inr(v.delivery) : "Free"}
 *Total: ${inr(total)}*
 *Payment:* ${isUpi ? `UPI (${S.upi_id})` : "Cash on Delivery"}
@@ -344,12 +352,12 @@ function mountCart() {
     <div class="toast" id="toast"></div>`);
   document.getElementById("drawerBg").onclick = closeCart;
   document.getElementById("drawerClose").onclick = closeCart;
-  document.getElementById("checkoutBtn").onclick = () => { cartOrder = cartItems().map(({ p, qty }) => ({ p, qty })); openOrderForm(cartOrder); };
+  document.getElementById("checkoutBtn").onclick = () => { cartOrder = cartItems().map(({ p, qty, v }) => ({ p, qty, v })); openOrderForm(cartOrder); };
   document.getElementById("drawerItems").onclick = e => {
     const b = e.target.closest("[data-act]"); if (!b) return;
-    const item = getCart().find(i => i.id === b.dataset.id); if (!item) return;
+    const item = getCart().find(i => cartKey(i) === b.dataset.id); if (!item) return;
     const act = b.dataset.act;
-    setQty(item.id, act === "inc" ? item.qty + 1 : act === "dec" ? item.qty - 1 : 0);
+    setQty(cartKey(item), act === "inc" ? item.qty + 1 : act === "dec" ? item.qty - 1 : 0);
   };
   renderCart();
 }
@@ -363,20 +371,20 @@ function renderCart() {
   document.getElementById("drawerFoot").hidden = items.length === 0;
   list.innerHTML = items.length === 0
     ? `<p class="empty">Your cart is empty.<br><a href="index.html#collection">View Collection →</a></p>`
-    : items.map(({ p, qty }) => `
+    : items.map(it => { const { p, qty } = it, key = cartKey(it).replace(/"/g, "&quot;"); return `
       <div class="ci">
-        <a class="ci-img" href="product.html?id=${p.id}">${productViews(p)[0]}</a>
+        <a class="ci-img" href="product.html?id=${p.id}">${variantViews(p, it.v)[0]}</a>
         <div class="ci-info">
-          <a href="product.html?id=${p.id}"><b>${p.name}</b></a>
+          <a href="product.html?id=${p.id}"><b>${itemName(it)}</b></a>
           <span class="ci-price">${inr(p.price)}</span>
           <div class="qty sm">
-            <button data-act="dec" data-id="${p.id}" aria-label="Decrease">−</button>
+            <button data-act="dec" data-id="${key}" aria-label="Decrease">−</button>
             <span>${qty}</span>
-            <button data-act="inc" data-id="${p.id}" aria-label="Increase" ${qty >= MAX_QTY ? "disabled" : ""}>+</button>
+            <button data-act="inc" data-id="${key}" aria-label="Increase" ${qty >= MAX_QTY ? "disabled" : ""}>+</button>
           </div>
         </div>
-        <button class="ci-rm" data-act="rm" data-id="${p.id}" aria-label="Remove">🗑</button>
-      </div>`).join("");
+        <button class="ci-rm" data-act="rm" data-id="${key}" aria-label="Remove">🗑</button>
+      </div>`; }).join("");
   const t = document.getElementById("drawerTotal"); if (t) t.textContent = inr(cartTotal());
 }
 function openCart() { document.body.classList.add("cart-open"); }

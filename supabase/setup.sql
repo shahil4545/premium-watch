@@ -35,6 +35,7 @@ create table if not exists public.products (
   band text default '#c9ccd1',
   photos text[] default '{}',
   specs jsonb default '[]',
+  variants jsonb not null default '[]',
   active boolean default true,
   sort int default 0,
   created_at timestamptz default now()
@@ -111,3 +112,6 @@ insert into public.products (id, company, name, price, mrp, badge, dial, band, s
 on conflict (id) do nothing;
 
 select 'ok' as setup, (select count(*) from public.products) as products, (select count(*) from public.companies) as companies;
+
+-- Colour variants (added later; safe to re-run)
+alter table public.products add column if not exists variants jsonb not null default '[]';

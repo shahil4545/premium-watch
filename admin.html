@@ -100,6 +100,13 @@
     .item{flex-wrap:wrap}.item .acts{width:100%;justify-content:stretch}.item .acts .btn{flex:1;justify-content:center}
     .row2{grid-template-columns:1fr}
   }
+.varrow{border:1px solid var(--line,#2a2a30);border-radius:12px;padding:10px;margin-bottom:10px}
+.varhead{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.varhead input[type=color]{width:42px;height:38px;padding:2px;border-radius:8px;flex:none;cursor:pointer}
+.varhead input:not([type=color]){flex:1;font:inherit;font-size:15px;color:var(--text);background:#1f1f24;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.varhead button{background:none;border:none;color:var(--gold2);font-weight:700}
+.varhead button{flex:none}
+#vars.busy{opacity:.5;pointer-events:none}
 </style>
 </head>
 <body>
@@ -492,6 +499,12 @@ function editProduct(p) {
   p = p || { name: "", company: allCompanies[0] ? allCompanies[0].id : null, price: "", mrp: "", badge: "", description: "", photos: [], specs: [], active: true, dial: "#1b2a44", band: "#c9ccd1" };
   let photos = [...(p.photos || [])];
   let specs = (p.specs || []).map(s => [...s]);
+  let variants = (Array.isArray(p.variants) ? p.variants : []).map(v => ({ name: v.name || "", color: v.color || "#888888", photos: [...(v.photos || [])] }));
+  const varHtml = () => variants.map((v, i) => `
+      <div class="varrow">
+        <div class="varhead"><input type="color" data-vc="${i}" value="${esc(v.color)}" aria-label="Colour"><input data-vn="${i}" value="${esc(v.name)}" placeholder="Colour name, eg. Black"><button type="button" data-vrm="${i}" aria-label="Remove colour">✕</button></div>
+        <div class="photos">${v.photos.map((u, j) => `<div class="ph"><img src="${esc(u)}" alt=""><button type="button" data-vprm="${i}:${j}" aria-label="Remove">✕</button></div>`).join("")}<label class="ph add" title="Add photo">+<input type="file" accept="image/*" multiple hidden data-vin="${i}"></label></div>
+      </div>`).join("");
   const photoHtml = () => photos.map((u, i) => `
       <div class="ph"><img src="${esc(u)}" alt="">${i === 0 ? `<span class="main">MAIN</span>` : ""}<button type="button" data-rm="${i}" aria-label="Remove">✕</button></div>`).join("")
     + `<label class="ph add" title="Add photo">+<input type="file" accept="image/*" multiple hidden id="phIn"></label>`;
@@ -506,19 +519,22 @@ function editProduct(p) {
     </div>
     <label class="fld">Badge (optional)<input name="badge" value="${esc(p.badge)}" placeholder="Best Seller / New / Hot / Limited"></label>
     <div class="fld">Photos (the first photo is the main photo)<div class="photos" id="phs">${photoHtml()}</div></div>
+    <div class="fld">Colour variants (optional)<small class="hint" style="display:block;margin:2px 0 6px">Add each colour with its own photos. Customers pick a colour on the watch page.</small><div id="vars">${varHtml()}</div><button type="button" class="link-btn" id="addVar">+ Add colour</button></div>
     <label class="fld">Description<textarea name="description" rows="3">${esc(p.description)}</textarea></label>
     <div class="fld">Specs (optional)<div id="specs">${specHtml()}</div><button type="button" class="link-btn" id="addSpec">+ Add spec</button></div>
     <label class="chk"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Show on site</label>
     ${isNew ? "" : `<button type="button" class="link-btn" id="delP" style="color:#ff8a8d;text-align:left">🗑 Delete this watch</button>`}`,
   async () => {
     const f = edForm;
-    syncSpecs();
+    syncSpecs(); syncVars();
+    const vs = variants.map(v => ({ name: v.name.trim(), color: v.color, photos: v.photos })).filter(v => v.name);
+    if (new Set(vs.map(v => v.name.toLowerCase())).size !== vs.length) throw new Error("Two colours have the same name");
     const row = {
       name: f.name.value.trim(), company: f.company.value || null,
       price: parseInt(f.price.value, 10), mrp: parseInt(f.mrp.value, 10),
       badge: f.badge.value.trim(), description: f.description.value.trim(),
       photos, specs: specs.filter(s => s[0].trim() && s[1].trim()).map(s => [s[0].trim(), s[1].trim()]),
-      active: f.active.checked
+      active: f.active.checked, variants: vs
     };
     if (!row.name) throw new Error("Please enter the watch name");
     if (!(row.price >= 0) || !(row.mrp >= 0)) throw new Error("Please enter the price and MRP");
@@ -537,6 +553,22 @@ function editProduct(p) {
     document.querySelectorAll("[data-sk]").forEach(i => specs[i.dataset.sk][0] = i.value);
     document.querySelectorAll("[data-sv]").forEach(i => specs[i.dataset.sv][1] = i.value);
   };
+  const syncVars = () => {
+    document.querySelectorAll("[data-vn]").forEach(i => variants[i.dataset.vn].name = i.value);
+    document.querySelectorAll("[data-vc]").forEach(i => variants[i.dataset.vc].color = i.value);
+  };
+  const drawVars = () => { document.getElementById("vars").innerHTML = varHtml(); bindVars(); };
+  const bindVars = () => {
+    document.querySelectorAll("[data-vin]").forEach(inp => inp.onchange = async e => {
+      const files = [...e.target.files]; if (!files.length) return;
+      syncVars();
+      const i = +inp.dataset.vin, box = document.getElementById("vars"); box.classList.add("busy");
+      try { for (const file of files) variants[i].photos.push(await uploadPhoto(file, "products")); }
+      catch (x) { document.getElementById("edErr").textContent = "Upload error: " + x.message; }
+      box.classList.remove("busy"); drawVars();
+    });
+  };
+  bindVars();
   const body = document.getElementById("edBody");
   const bindPhotos = () => {
     document.getElementById("phIn").onchange = async e => {
@@ -553,6 +585,11 @@ function editProduct(p) {
     if (rm) { photos.splice(+rm.dataset.rm, 1); document.getElementById("phs").innerHTML = photoHtml(); bindPhotos(); }
     const srm = e.target.closest("[data-srm]");
     if (srm) { syncSpecs(); specs.splice(+srm.dataset.srm, 1); document.getElementById("specs").innerHTML = specHtml(); }
+    const vrm = e.target.closest("[data-vrm]");
+    if (vrm) { syncVars(); variants.splice(+vrm.dataset.vrm, 1); drawVars(); }
+    const vprm = e.target.closest("[data-vprm]");
+    if (vprm) { syncVars(); const [i, j] = vprm.dataset.vprm.split(":").map(Number); variants[i].photos.splice(j, 1); drawVars(); }
+    if (e.target.id === "addVar") { syncVars(); variants.push({ name: "", color: "#888888", photos: [] }); drawVars(); }
     if (e.target.id === "addSpec") { syncSpecs(); specs.push(["", ""]); document.getElementById("specs").innerHTML = specHtml(); }
     if (e.target.id === "delP") {
       if (!confirm(`"${p.name}" — delete this? This cannot be undone.`)) return;

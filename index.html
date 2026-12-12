@@ -91,6 +91,7 @@ loadCatalog().then(() => {
       <div class="info">
         <h3>${p.name}</h3>
         <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
+        ${p.variants && p.variants.length > 1 ? `<div class="dots">${p.variants.slice(0, 6).map(v => `<span style="background:${/^#[0-9a-f]{3,8}$/i.test(v.color || "") ? v.color : "#888"}"></span>`).join("")}<small>${p.variants.length} colours</small></div>` : ""}
       </div>
     </a>`).join("") : `<p class="none">No watches from this brand right now.</p>`;
   const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 3).toUpperCase();

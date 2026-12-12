@@ -52,17 +52,27 @@ loadCatalog().then(() => {
   } else {
     document.title = `${p.name} – Premium Watch Kerala`;
     const off = Math.round((1 - p.price / p.mrp) * 100);
-    const views = productViews(p);
+    const vars = p.variants || [];
+    const fromUrl = new URLSearchParams(location.search).get("color");
+    let sel = vars.some(v => v.name === fromUrl) ? fromUrl : vars[0] ? vars[0].name : "";
+    let views = variantViews(p, sel);
+    const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const swatch = v => /^#[0-9a-f]{3,8}$/i.test(v.color || "") ? v.color : "#888";
+    const thumbsHtml = () => views.map((v, i) => `<button class="thumb${i ? "" : " on"}" data-i="${i}" aria-label="Photo ${i + 1}">${v}</button>`).join("");
     root.innerHTML = `
       <div class="pdp">
         <div class="gallery">
           <div class="main-img" id="mainImg">${p.badge ? `<span class="badge">${p.badge}</span>` : ""}<div class="zoom">${views[0]}</div></div>
-          <div class="thumbs">${views.map((v, i) => `<button class="thumb${i ? "" : " on"}" data-i="${i}" aria-label="Photo ${i + 1}">${v}</button>`).join("")}</div>
+          <div class="thumbs" id="thumbs">${thumbsHtml()}</div>
         </div>
         <div class="details">
           <h1>${p.name}</h1>
           <div class="pdp-price">${inr(p.price)} <s>${inr(p.mrp)}</s> <span class="off">${off}% OFF</span></div>
           <p class="desc">${p.desc || "Imported premium watch. Order now and pay only when it reaches you — 100% Cash on Delivery."}</p>
+          ${vars.length ? `<div class="colors">
+            <div class="lbl">Colour: <b id="selName">${h(sel)}</b></div>
+            <div class="swatches">${vars.map(v => `<button type="button" class="sw${v.name === sel ? " on" : ""}" data-v="${h(v.name)}" title="${h(v.name)}" aria-label="${h(v.name)}"><span style="background:${swatch(v)}"></span></button>`).join("")}</div>
+          </div>` : ""}
           ${p.specs && p.specs.length ? `<ul class="specs">${p.specs.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join("")}</ul>` : ""}
           <div class="trust-row">
             <div>💵<small data-s="pay">Cash on Delivery</small></div>
@@ -99,13 +109,21 @@ loadCatalog().then(() => {
     document.addEventListener("click", e => {
       const q = e.target.closest("[data-q]");
       if (q) { qty = Math.max(1, Math.min(MAX_QTY, qty + +q.dataset.q)); update(); }
+      const sw = e.target.closest(".sw");
+      if (sw) {
+        sel = sw.dataset.v; views = variantViews(p, sel);
+        document.querySelectorAll(".sw").forEach(x => x.classList.toggle("on", x === sw));
+        document.getElementById("selName").textContent = sel;
+        document.querySelector("#mainImg .zoom").innerHTML = views[0];
+        document.getElementById("thumbs").innerHTML = thumbsHtml();
+      }
       const t = e.target.closest(".thumb");
       if (t) {
         document.querySelector("#mainImg .zoom").innerHTML = views[t.dataset.i];
         document.querySelectorAll(".thumb").forEach(x => x.classList.toggle("on", x === t));
       }
-      if (e.target.closest(".buy-now")) openOrderForm([{ p, qty }]);
-      if (e.target.closest(".add-cart")) { addToCart(p.id, qty); toast("Added to cart ✓"); }
+      if (e.target.closest(".buy-now")) openOrderForm([{ p, qty, v: sel }]);
+      if (e.target.closest(".add-cart")) { addToCart(p.id, qty, sel); toast("Added to cart ✓"); }
     });
     update();
 
