@@ -123,7 +123,6 @@ loadCatalog().then(() => {
       <div class="info">
         <h3>${p.name}</h3>
         <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
-        <span class="btn btn-wa">🛍️ Order Now</span>
       </div>
     </a>`).join("") : `<p class="none">Ee company-yude watch ippol illa.</p>`;
   const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 3).toUpperCase();
