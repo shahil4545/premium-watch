@@ -96,7 +96,6 @@ function mountOrderForm() {
           <p class="form-err" id="formErr" role="alert"></p>
         </div>
         <div class="modal-foot">
-          <div class="cod-note">💵 Cash on Delivery · Total <b id="orderTotal"></b></div>
           <button class="btn btn-wa" type="submit">✅ Order Confirmed</button>
         </div>
         <div class="done" id="orderDone">
@@ -124,7 +123,6 @@ function openOrderForm(items) {
   const total = items.reduce((s, i) => s + i.p.price * i.qty, 0);
   document.getElementById("orderSum").innerHTML = items.map(i =>
     `<div><span>${i.p.name} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("");
-  document.getElementById("orderTotal").textContent = inr(total);
   document.getElementById("formErr").textContent = "";
   document.getElementById("orderModal").classList.remove("is-done");
   const form = document.getElementById("orderForm");
