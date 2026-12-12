@@ -45,16 +45,21 @@ let S = {
   cod: true,
   upi: false, upi_id: "", upi_name: "",
   delivery_cod: 0, delivery_upi: 0, free_above: 0,
+  cod_extra: 50, /* COD: extra charge for each watch after the first */
   delivery_days: "3–5 Days",
   c_phone: "", c_whatsapp: "", c_email: "", c_instagram: "", c_facebook: "", c_address: "", c_hours: "",
   _db: false
 };
 /* payment: "COD" | "UPI" */
 const chargeFor = payment => Number(payment === "UPI" ? S.delivery_upi : S.delivery_cod) || 0;
-const deliveryFor = (sub, payment) => {
-  const c = chargeFor(payment), f = Number(S.free_above) || 0;
+/* count = number of watches. COD: base charge for the 1st watch + cod_extra for each extra watch */
+const deliveryFor = (sub, payment, count = 1) => {
+  const f = Number(S.free_above) || 0;
+  let c = chargeFor(payment);
+  if (payment !== "UPI" && c > 0) c += (Math.max(1, count) - 1) * (Number(S.cod_extra) || 0);
   return c > 0 && !(f > 0 && sub >= f) ? c : 0;
 };
+const countOf = items => items.reduce((n, i) => n + (Number(i.qty) || 0), 0);
 function settingTexts() {
   const both = S.cod && S.upi, upiOnly = S.upi && !S.cod, f = Number(S.free_above) || 0;
   const cc = chargeFor("COD"), cu = chargeFor("UPI");
@@ -259,11 +264,12 @@ function openOrderForm(items) {
   const pb = document.getElementById("payBox");
   const opts = [S.upi && S.upi_id && ["UPI", "📲 Prepaid – UPI (GPay / PhonePe / Paytm)"], S.cod && ["COD", "💵 Cash on Delivery"]].filter(Boolean);
   if (!opts.length) opts.push(["COD", "💵 Cash on Delivery"]);
-  const delTxt = v => { const d = deliveryFor(sub, v); return d ? `+ ${inr(d)} delivery` : "Free delivery"; };
+  const cnt = countOf(items);
+  const delTxt = v => { const d = deliveryFor(sub, v, cnt); return d ? `+ ${inr(d)} delivery` : "Free delivery"; };
   pb.innerHTML = `<span class="pay-lbl">Payment</span>` + opts.map(([v, l], i) =>
     `<label class="pay-opt"><input type="radio" name="payment" value="${v}" ${i ? "" : "checked"}> <span>${l}<small>${delTxt(v)}</small></span></label>`).join("");
   const sumHtml = () => {
-    const pay = (pb.querySelector("input:checked") || {}).value || "COD", del = deliveryFor(sub, pay);
+    const pay = (pb.querySelector("input:checked") || {}).value || "COD", del = deliveryFor(sub, pay, cnt);
     document.getElementById("orderSum").innerHTML = items.map(i =>
       `<div><span>${itemName(i)} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
       + `<div><span>Delivery (${pay === "UPI" ? "Prepaid" : "COD"})</span><b>${del ? inr(del) : "Free"}</b></div>`
@@ -302,7 +308,7 @@ function submitOrder(e) {
   const items = pendingOrder;
   const sub = items.reduce((s, i) => s + i.p.price * i.qty, 0);
   v.payment = v.payment || (S.cod ? "COD" : "UPI");
-  v.delivery = deliveryFor(sub, v.payment);
+  v.delivery = deliveryFor(sub, v.payment, countOf(items));
   const total = sub + v.delivery;
   const isUpi = v.payment === "UPI";
   const msg =
