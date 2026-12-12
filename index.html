@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Watch – Cash on Delivery Kerala</title>
+<meta name="description" content="Premium imported watches Rs 799 muthal. Kerala muzhuvan Cash on Delivery. WhatsApp-il order cheyyu.">
+<style>
+  :root{
+    --bg:#0e0e10; --card:#18181c; --line:#2a2a30;
+    --gold:#d4a84b; --gold2:#f1d28a; --text:#f4f1ea; --muted:#a8a39a;
+    --wa:#25d366;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Malayalam",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+
+  /* Top bar */
+  .topbar{background:var(--gold);color:#111;text-align:center;font-size:14px;font-weight:600;padding:8px 12px}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:10;background:rgba(14,14,16,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-size:22px;font-weight:800;letter-spacing:.5px}
+  .logo span{color:var(--gold)}
+  .nav ul{display:flex;gap:24px;list-style:none;font-size:15px;color:var(--muted)}
+  .nav ul a:hover{color:var(--gold2)}
+  .btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;font-weight:700;padding:12px 22px;transition:transform .15s,opacity .15s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-wa{background:var(--wa);color:#06280f}
+  .btn-gold{background:var(--gold);color:#111}
+  .btn-ghost{border:1px solid var(--gold);color:var(--gold2)}
+  .nav .btn{padding:9px 16px;font-size:14px}
+
+  /* Hero */
+  .hero{padding:64px 0 56px;background:radial-gradient(circle at 75% 40%,rgba(212,168,75,.18),transparent 55%)}
+  .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  .tag{display:inline-block;border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:4px 14px;font-size:13px;margin-bottom:18px}
+  h1{font-size:clamp(32px,5vw,54px);line-height:1.12;margin-bottom:16px}
+  h1 em{font-style:normal;color:var(--gold)}
+  .hero p{color:var(--muted);font-size:18px;max-width:520px;margin-bottom:28px}
+  .hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .watch-art{display:flex;justify-content:center}
+  .watch-art svg{width:100%;max-width:360px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+
+  /* Trust strip */
+  .trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#121215}
+  .trust-grid{display:grid;grid-template-columns:repeat(4,1fr);text-align:center}
+  .trust-grid div{padding:22px 10px;border-right:1px solid var(--line)}
+  .trust-grid div:last-child{border-right:none}
+  .trust-grid b{display:block;font-size:18px;color:var(--gold2)}
+  .trust-grid small{color:var(--muted);font-size:13px}
+
+  /* Sections */
+  section{padding:64px 0}
+  .head{text-align:center;margin-bottom:36px}
+  .head h2{font-size:32px;margin-bottom:6px}
+  .head p{color:var(--muted)}
+
+  /* Products */
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s}
+  .card:hover{border-color:var(--gold)}
+  .card .img{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#1f1f24;position:relative}
+  .card .img svg{width:62%}
+  .badge{position:absolute;top:10px;left:10px;background:var(--gold);color:#111;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px}
+  .card .info{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card h3{font-size:16px}
+  .price{font-size:20px;font-weight:800;color:var(--gold2)}
+  .price s{font-size:14px;color:var(--muted);font-weight:400;margin-left:6px}
+  .card .btn{margin-top:auto;justify-content:center;padding:10px;font-size:14px}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px}
+  .step .n{width:40px;height:40px;border-radius:50%;background:var(--gold);color:#111;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .step h3{margin-bottom:6px}
+  .step p{color:var(--muted);font-size:15px}
+
+  /* CTA banner */
+  .cta{background:linear-gradient(135deg,#2a2112,#16130c);border:1px solid var(--gold);border-radius:20px;padding:44px 28px;text-align:center}
+  .cta h2{font-size:30px;margin-bottom:8px}
+  .cta p{color:var(--muted);margin-bottom:22px}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;color:var(--muted);font-size:14px;text-align:center}
+
+  /* Floating WhatsApp */
+  .wa-float{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:20}
+  .wa-float svg{width:30px;height:30px}
+
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr;text-align:center}
+    .hero p{margin-left:auto;margin-right:auto}
+    .hero-ctas{justify-content:center}
+    .watch-art{order:-1}
+    .watch-art svg{max-width:240px}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:1fr}
+    .trust-grid{grid-template-columns:repeat(2,1fr)}
+    .trust-grid div:nth-child(2){border-right:none}
+    .trust-grid div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+    .nav ul{display:none}
+  }
+  @media (max-width:420px){
+    .grid{gap:12px}
+    .card .info{padding:12px}
+    .price{font-size:17px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">🚚 Kerala muzhuvan FREE delivery · Cash on Delivery available</div>
+
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo">Premium<span>Watch</span></a>
+    <ul>
+      <li><a href="#collection">Collection</a></li>
+      <li><a href="#how">How to Order</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a class="btn btn-wa wa-link" href="#" data-msg="Hi, enikku watch order cheyyanam">WhatsApp</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="tag">✨ Imported Premium Watches</span>
+      <h1>Style-nu oru <em>premium touch</em>.<br>Rs 799 muthal.</h1>
+      <p>Original look, premium quality watches. Order cheythu kayyil kittumbol maathram cash kodukkuka — 100% Cash on Delivery.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-wa wa-link" href="#" data-msg="Hi, enikku watch collection kaanikkamo?">💬 WhatsApp-il Order Cheyyu</a>
+        <a class="btn btn-ghost" href="#collection">Collection Kaanuka</a>
+      </div>
+    </div>
+    <div class="watch-art" aria-hidden="true">
+      <svg viewBox="0 0 200 260">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1d28a"/><stop offset="1" stop-color="#8a6a25"/></linearGradient>
+          <radialGradient id="g2" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#2b2b33"/><stop offset="1" stop-color="#0b0b0d"/></radialGradient>
+        </defs>
+        <rect x="70" y="0" width="60" height="70" rx="10" fill="#26262c"/>
+        <rect x="70" y="190" width="60" height="70" rx="10" fill="#26262c"/>
+        <circle cx="100" cy="130" r="78" fill="url(#g1)"/>
+        <circle cx="100" cy="130" r="66" fill="url(#g2)"/>
+        <rect x="176" y="122" width="10" height="16" rx="3" fill="url(#g1)"/>
+        <g stroke="#d4a84b" stroke-width="3" stroke-linecap="round">
+          <line x1="100" y1="70" x2="100" y2="80"/><line x1="100" y1="180" x2="100" y2="190"/>
+          <line x1="40" y1="130" x2="50" y2="130"/><line x1="150" y1="130" x2="160" y2="130"/>
+        </g>
+        <line x1="100" y1="130" x2="100" y2="92" stroke="#f4f1ea" stroke-width="4" stroke-linecap="round"/>
+        <line x1="100" y1="130" x2="128" y2="145" stroke="#d4a84b" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="100" cy="130" r="5" fill="#f1d28a"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<div class="trust">
+  <div class="wrap trust-grid">
+    <div><b>💵 COD</b><small>Cash on Delivery</small></div>
+    <div><b>🚚 Free</b><small>Kerala Delivery</small></div>
+    <div><b>⏱️ 3–5 Days</b><small>Fast Shipping</small></div>
+    <div><b>⭐ Premium</b><small>Imported Quality</small></div>
+  </div>
+</div>
+
+<!-- COLLECTION -->
+<section id="collection">
+  <div class="wrap">
+    <div class="head">
+      <h2>Our Collection</h2>
+      <p>Ishtamulla watch select cheythu WhatsApp-il order cheyyu</p>
+    </div>
+    <div class="grid" id="products"></div>
+  </div>
+</section>
+
+<!-- HOW TO ORDER -->
+<section id="how" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <h2>Engane Order Cheyyam?</h2>
+      <p>3 simple steps — online payment onnum venda</p>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Watch select cheyyuka</h3><p>Collection-il ninnu ishtamulla model kandupidikkuka.</p></div>
+      <div class="step"><div class="n">2</div><h3>WhatsApp-il message</h3><p>"Order" button amarthuka. Name, address, pincode ayakkuka.</p></div>
+      <div class="step"><div class="n">3</div><h3>Kayyil kittumbol pay</h3><p>Watch veettil ethumbol cash kodukkuka. Athrae ullu!</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="contact" style="padding-top:0">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Ippol thanne order cheyyu!</h2>
+      <p>Stock theerum munpu ningalude watch book cheyyu. Doubts undenkil WhatsApp-il chodikkuka.</p>
+      <a class="btn btn-wa wa-link" href="#" data-msg="Hi, enikku watch order cheyyanam">💬 Chat on WhatsApp</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">© <span id="yr"></span> Premium Watch · Kerala · Cash on Delivery</div>
+</footer>
+
+<a class="wa-float wa-link" href="#" data-msg="Hi, enikku watch order cheyyanam" aria-label="WhatsApp">
+  <svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.1c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.6 12.7-12.6S23 3 16 3zm0 23.1c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.2 1.2-4-.3-.4c-1.1-1.7-1.7-3.6-1.7-5.6C5.3 9.8 10.1 5 16 5s10.7 4.8 10.7 10.6S21.9 26.1 16 26.1zm5.9-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1c-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2s0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5s0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.1-1.2 2.7 1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.7 5 .8.3 1.4.5 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>
+</a>
+
+<script>
+  /* ====== IVIDE NINGALUDE WHATSAPP NUMBER MAATTUKA (91 + 10 digit, space illaathe) ====== */
+  const WHATSAPP_NUMBER = "919999999999";
+
+  /* ====== PRODUCTS: peru, price, pazhaya price, badge. Ishtam pole maattam/kootam ====== */
+  const products = [
+    { name: "Silver Chrono Steel",  price: 999,  mrp: 2499, badge: "Best Seller", dial:"#1b2a44", band:"#c9ccd1" },
+    { name: "Classic Brown Leather",price: 799,  mrp: 1999, badge: "New",         dial:"#3a2a1c", band:"#7a4a26" },
+    { name: "Black Sport Edition",  price: 1299, mrp: 2999, badge: "Hot",         dial:"#111114", band:"#222226" },
+    { name: "Royal Blue Dial",      price: 1499, mrp: 3499, badge: "Premium",     dial:"#123a7a", band:"#c9ccd1" },
+    { name: "Maroon Gold Luxe",     price: 1199, mrp: 2799, badge: "",            dial:"#5a1622", band:"#b8903c" },
+    { name: "Army Green Strap",     price: 899,  mrp: 1999, badge: "",            dial:"#1f2a1c", band:"#4b5a35" },
+    { name: "Full Black Matte",     price: 1099, mrp: 2499, badge: "",            dial:"#0c0c0e", band:"#151518" },
+    { name: "Two-Tone Silver Gold", price: 1399, mrp: 3199, badge: "Limited",     dial:"#e9e4d6", band:"#cfb06a" }
+  ];
+
+  const waUrl = msg => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+
+  const watchSvg = (dial, band) => `
+    <svg viewBox="0 0 200 260" aria-hidden="true">
+      <rect x="70" y="0" width="60" height="70" rx="10" fill="${band}"/>
+      <rect x="70" y="190" width="60" height="70" rx="10" fill="${band}"/>
+      <circle cx="100" cy="130" r="76" fill="#cfb06a"/>
+      <circle cx="100" cy="130" r="64" fill="${dial}"/>
+      <line x1="100" y1="130" x2="100" y2="94" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <line x1="100" y1="130" x2="126" y2="144" stroke="#d4a84b" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="100" cy="130" r="5" fill="#f1d28a"/>
+    </svg>`;
+
+  document.getElementById("products").innerHTML = products.map(p => `
+    <div class="card">
+      <div class="img">${p.badge ? `<span class="badge">${p.badge}</span>` : ""}${watchSvg(p.dial, p.band)}</div>
+      <div class="info">
+        <h3>${p.name}</h3>
+        <div class="price">₹${p.price}<s>₹${p.mrp}</s></div>
+        <a class="btn btn-wa" target="_blank" rel="noopener"
+           href="${waUrl(`Hi, enikku "${p.name}" (₹${p.price}) order cheyyanam. COD venam.`)}">💬 Order Now</a>
+      </div>
+    </div>`).join("");
+
+  document.querySelectorAll(".wa-link").forEach(a => {
+    a.href = waUrl(a.dataset.msg);
+    a.target = "_blank"; a.rel = "noopener";
+  });
+
+  document.getElementById("yr").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
