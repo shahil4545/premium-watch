@@ -147,7 +147,7 @@ function submitOrder(e) {
   const fail = (name, msg) => { f[name].classList.add("bad"); f[name].focus(); err.textContent = msg; };
   if (!v.name) return fail("name", "Name kodukkuka");
   if (!v.address) return fail("address", "Address kodukkuka");
-  if (!/^6[7-9]\d{4}$/.test(v.pincode)) return fail("pincode", "Sheriyaya Kerala pincode kodukkuka (6 digit)");
+  if (!/^[1-9]\d{5}$/.test(v.pincode)) return fail("pincode", "Sheriyaya 6 digit pincode kodukkuka");
   if (!/^[6-9]\d{9}$/.test(v.phone)) return fail("phone", "Sheriyaya 10 digit contact number kodukkuka");
 
   try { localStorage.setItem(ADDR_KEY, JSON.stringify(v)); } catch (e) {}
