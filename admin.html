@@ -61,6 +61,7 @@
   .fld input,.fld textarea,.fld select{font:inherit;font-size:16px;color:var(--text);background:#1f1f24;border:1px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;outline:none}
   .fld input:focus,.fld textarea:focus,.fld select:focus{border-color:var(--gold)}
   .login .btn{width:100%;justify-content:center;margin-top:14px}
+  .login .btn-ghost{font-size:14px;padding:10px;white-space:normal;text-align:center}
   .msg{margin-top:12px;font-size:14px;color:var(--gold2)}.msg.err{color:#ff8a8d}
   /* editor modal */
   .ed .modal-body{gap:12px}
@@ -151,15 +152,28 @@ function showLogin(msg = "", isErr = false) {
   app.innerHTML = `
     <form class="login" id="loginForm">
       <h1>Admin Login</h1>
-      <p>Ningalude email kodukkuka. Login link email-il varum — athil click cheythaal login aakum.</p>
-      <label class="fld">Email<input type="email" name="email" autocomplete="email" required placeholder="you@gmail.com"></label>
-      <button class="btn btn-gold" type="submit">📩 Login link ayakkuka</button>
+      <p>Email-um password-um kodukkuka.</p>
+      <label class="fld">Email<input type="email" name="email" autocomplete="username" required placeholder="you@gmail.com"></label>
+      <label class="fld" style="margin-top:10px">Password<input type="password" name="password" autocomplete="current-password" placeholder="••••••••"></label>
+      <button class="btn btn-gold" type="submit">🔓 Login</button>
+      <button class="btn btn-ghost" type="button" id="linkBtn">📩 Password illa? Login link email-il ayakkuka</button>
       <p class="msg ${isErr ? "err" : ""}" id="loginMsg">${esc(msg)}</p>
     </form>`;
-  document.getElementById("loginForm").onsubmit = async e => {
+  const lf = document.getElementById("loginForm");
+  lf.onsubmit = async e => {
     e.preventDefault();
-    const email = e.target.email.value.trim(), m = document.getElementById("loginMsg");
-    if (!email) return;
+    const email = lf.email.value.trim(), password = lf.password.value, m = document.getElementById("loginMsg");
+    if (!email) { m.className = "msg err"; return m.textContent = "Email kodukkuka"; }
+    if (!password) { m.className = "msg err"; return m.textContent = "Password kodukkuka (illenkil thaazhe ulla login link use cheyyuka)"; }
+    lf.classList.add("busy"); m.className = "msg"; m.textContent = "Login aakunnu…";
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    lf.classList.remove("busy");
+    if (error) { m.className = "msg err"; m.textContent = /invalid/i.test(error.message) ? "Email allenkil password thettaanu. Password set cheythittillenkil login link use cheyyuka." : "Error: " + error.message; }
+  };
+  document.getElementById("linkBtn").onclick = async () => {
+    const e = { target: lf };
+    const email = lf.email.value.trim(), m = document.getElementById("loginMsg");
+    if (!email) { m.className = "msg err"; return m.textContent = "Email kodukkuka"; }
     e.target.classList.add("busy"); m.className = "msg"; m.textContent = "Ayakkunnu…";
     const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin + location.pathname } });
     e.target.classList.remove("busy");
@@ -314,7 +328,36 @@ function renderCompanies() {
 }
 
 /* ===== Settings ===== */
+const pwBlock = () => `
+  <form class="set" id="pwForm" novalidate>
+    <h3>🔐 Login password (phone-il login cheyyaan)</h3>
+    <p class="hint">Ivide oru password set cheythaal phone-il email + password vechu login cheyyaam.</p>
+    <input type="email" name="username" autocomplete="username" value="${esc(document.getElementById("who").textContent)}" hidden>
+    <label class="fld">Puthiya password (8+ aksharam)<input type="password" name="pw1" autocomplete="new-password" minlength="8"></label>
+    <label class="fld">Password veendum<input type="password" name="pw2" autocomplete="new-password" minlength="8"></label>
+    <p class="msg" id="pwMsg"></p>
+    <button class="btn btn-gold sm-btn" type="submit">🔐 Password set cheyyuka</button>
+  </form>`;
+function bindPw() {
+  const f = document.getElementById("pwForm"); if (!f) return;
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const m = document.getElementById("pwMsg"); m.className = "msg err";
+    if (f.pw1.value.length < 8) return m.textContent = "Kuranjathu 8 aksharam venam";
+    if (f.pw1.value !== f.pw2.value) return m.textContent = "Randu password-um onnalla";
+    f.classList.add("busy"); m.className = "msg"; m.textContent = "Save aakunnu…";
+    const { error } = await sb.auth.updateUser({ password: f.pw1.value });
+    f.classList.remove("busy");
+    if (error) { m.className = "msg err"; return m.textContent = "Error: " + error.message; }
+    f.pw1.value = f.pw2.value = ""; m.textContent = "✓ Password set aayi. Ini phone-il email + ee password vechu login cheyyaam.";
+  };
+}
 async function renderSettings() {
+  await renderSettingsMain();
+  document.getElementById("pane").insertAdjacentHTML("afterbegin", pwBlock());
+  bindPw();
+}
+async function renderSettingsMain() {
   const pane = document.getElementById("pane");
   if (settingsMissing) {
     pane.innerHTML = `
