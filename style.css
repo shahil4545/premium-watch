@@ -379,3 +379,50 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
   body.has-buybar .pdp-wrap{padding-bottom:110px}
   body.has-buybar .wa-float{bottom:96px}
 }
+
+/* ===== Order form — light bottom sheet ===== */
+#orderModal{background:rgba(15,23,42,.45)}
+#orderForm{background:#fff;border:none;color:#1E293B;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+#orderForm .sheet-grip{width:44px;height:5px;border-radius:3px;background:#CBD5E1;margin:10px auto 0;flex:none}
+#orderForm .modal-head{padding:10px 20px 12px;border-bottom:1px solid #EEF2F6}
+#orderForm .modal-head h3{font-size:20px;font-weight:700;color:#1E293B;letter-spacing:-.01em}
+#orderForm .x{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#475569;border-radius:50%}
+#orderForm .x:hover{background:#F1F5F9}
+#orderForm .x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#orderForm .modal-body{padding:14px 20px;gap:12px}
+#orderForm .order-sum{background:#FFFDF2;border:1px solid #E6D5A7;border-radius:14px;padding:12px 14px;color:#1E293B;font-size:15px}
+#orderForm .order-sum b{color:#1E293B}
+#orderForm .sum-item{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;padding:4px 0}
+#orderForm .sum-th{width:52px;height:52px;border-radius:10px;border:1px solid #E6D5A7;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#orderForm .sum-th img{width:100%;height:100%;object-fit:cover}
+#orderForm .sum-th svg{width:80%;height:80%}
+#orderForm .sum-nm{line-height:1.3}
+#orderForm .sum-tot{display:flex;justify-content:space-between;align-items:flex-start;border-top:1px solid #E6D5A7;margin:6px 0 0 64px;padding-top:8px;font-weight:700}
+#orderForm .sum-tv{display:flex;flex-direction:column;align-items:flex-end}
+#orderForm .sum-tv b{font-size:17px}
+#orderForm .sum-tv small{font-weight:400;font-size:13px;color:#64748B}
+#orderForm label{color:#334155;font-size:14px;font-weight:600;gap:6px}
+#orderForm .fi{position:relative;display:block}
+#orderForm .fi svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:#94A3B8;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:stroke .15s}
+#orderForm .fi.ta svg{top:14px;transform:none}
+#orderForm input,#orderForm textarea{background:#fff;color:#1E293B;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px 12px 44px;font-size:16px;transition:border-color .15s,box-shadow .15s}
+#orderForm textarea{resize:none;min-height:64px}
+#orderForm input::placeholder,#orderForm textarea::placeholder{color:#A0AEC0}
+#orderForm input:focus,#orderForm textarea:focus{border-color:#D4AF37;box-shadow:0 0 0 4px rgba(212,175,55,.18)}
+#orderForm .fi:focus-within svg{stroke:#B8941F}
+#orderForm .bad{border-color:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.12)}
+#orderForm .form-err{color:#DC2626}
+#orderForm .paybox .pay-lbl{color:#334155}
+#orderForm label.pay-opt{background:#fff;border-color:#E2E8F0;color:#1E293B}
+#orderForm label.pay-opt:has(input:checked){border-color:#D4AF37;background:#FFFDF2}
+#orderForm .pay-opt input{padding:0;accent-color:#B8941F}
+#orderForm .modal-foot{border-top:1px solid #EEF2F6;padding:12px 20px calc(14px + env(safe-area-inset-bottom))}
+#orderForm .btn-confirm{background:#059669;color:#fff;border-radius:14px;height:54px;font-size:17px;font-weight:700;box-shadow:0 6px 16px rgba(5,150,105,.28)}
+#orderForm .btn-confirm:hover{background:#047857}
+#orderForm .btn-confirm svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#orderForm .done p,#orderForm .upi-pay small{color:#64748B}
+#orderForm .done h3{color:#1E293B}
+#orderForm .done .tick{background:#059669;color:#fff}
+#orderForm .done .btn-ghost{color:#1E293B;border-color:#CBD5E1}
+#orderForm .upi-pay .upi-id{color:#B8941F}
+@media (min-width:521px){ #orderForm .sheet-grip{display:none} #orderForm .modal-head{padding-top:16px} }

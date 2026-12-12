@@ -249,18 +249,19 @@ function mountOrderForm() {
   document.body.insertAdjacentHTML("beforeend", `
     <div class="modal-bg" id="orderModal" aria-hidden="true">
       <form class="modal" id="orderForm" novalidate>
-        <div class="modal-head"><h3>Delivery Address</h3><button type="button" class="x" id="orderClose" aria-label="Close">✕</button></div>
+        <div class="sheet-grip" aria-hidden="true"></div>
+        <div class="modal-head"><h3>Delivery Address</h3><button type="button" class="x" id="orderClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="modal-body">
           <div class="order-sum" id="orderSum"></div>
-          <label>Name *<input name="name" autocomplete="name" required></label>
-          <label>Address *<textarea name="address" rows="3" autocomplete="street-address" required></textarea></label>
-          <label>Pincode *<input name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 digit pincode" required></label>
-          <label>Contact No *<input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 digit number" required></label>
+          <label>Full Name *<span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><input name="name" autocomplete="name" placeholder="Your name" required></span></label>
+          <label>Address *<span class="fi ta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg><textarea name="address" rows="2" autocomplete="street-address" placeholder="House name, street, place" required></textarea></span></label>
+          <label>Pincode *<span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 digit pincode" required></span></label>
+          <label>Contact Number *<span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l2 5-2.5 1.5a11 11 0 0 0 5.5 5.5l1.5-2.5 5 2V19a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 digit number" required></span></label>
           <div class="paybox" id="payBox"></div>
           <p class="form-err" id="formErr" role="alert"></p>
         </div>
         <div class="modal-foot">
-          <button class="btn btn-wa" type="submit">✅ Order Confirmed</button>
+          <button class="btn btn-confirm" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Confirm Order</button>
         </div>
         <div class="done" id="orderDone">
           <div class="tick">✓</div>
@@ -298,9 +299,8 @@ function openOrderForm(items) {
   const sumHtml = () => {
     const pay = (pb.querySelector("input:checked") || {}).value || "COD", del = deliveryFor(sub, pay, cnt);
     document.getElementById("orderSum").innerHTML = items.map(i =>
-      `<div><span>${itemName(i)} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
-      + `<div class="sum-tot"><span>Total</span><b>${inr(sub + del)}</b></div>`
-      + (del ? `<div class="sum-note">incl. ${inr(del)} delivery</div>` : "");
+      `<div class="sum-item"><span class="sum-th">${variantViews(i.p, i.v)[0] || ""}</span><span class="sum-nm">${itemName(i)} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
+      + `<div class="sum-tot"><span>Total</span><span class="sum-tv"><b>${inr(sub + del)}</b>${del ? `<small>incl. ${inr(del)} delivery</small>` : ""}</span></div>`;
   };
   pb.onchange = sumHtml; sumHtml();
   document.getElementById("formErr").textContent = "";
