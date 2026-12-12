@@ -55,7 +55,7 @@
   .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s}
   .card:hover{border-color:var(--gold)}
-  .card .img{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#1f1f24;position:relative}
+  .card .img{aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;background:#1f1f24;position:relative}
   .card .img svg{width:62%}
   .badge{position:absolute;top:10px;left:10px;background:var(--gold);color:#111;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px}
   .card .info{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
@@ -121,7 +121,7 @@ button.btn:not(.btn-ghost){border:none}
 .back{display:inline-block;color:var(--muted);font-size:15px;margin-bottom:20px}
 .back:hover{color:var(--gold2)}
 .pdp{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
-.main-img{position:relative;aspect-ratio:1/1;background:radial-gradient(circle at 50% 45%,rgba(212,168,75,.16),transparent 65%),var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.main-img{position:relative;aspect-ratio:3/4;background:radial-gradient(circle at 50% 45%,rgba(212,168,75,.16),transparent 65%),var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .main-img .zoom{width:70%;height:70%;display:flex;align-items:center;justify-content:center;transition:transform .35s ease}
 .main-img:hover .zoom{transform:scale(1.15)}
 .main-img .zoom svg{width:100%;height:100%}
