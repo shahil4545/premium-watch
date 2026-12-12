@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Shop Admin">
+<meta name="apple-mobile-web-app-title" content="Watch Admin">
 <link rel="manifest" href="admin.webmanifest">
 <link rel="icon" href="img/admin-192.png">
 <link rel="apple-touch-icon" href="img/admin-180.png">
@@ -28,6 +28,10 @@
   .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 16px}
   .bar h2{font-size:22px;margin-right:auto}
   .sm-btn{padding:9px 14px;font-size:14px}
+  .ios-tip{position:relative;margin:10px 16px 0;padding:12px 40px 12px 14px;background:rgba(212,168,75,.1);border:1px solid rgba(212,168,75,.4);border-radius:12px;font-size:14px;line-height:1.5}
+  .ios-tip[hidden]{display:none}
+  .ios-tip button{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--muted);font-size:16px}
+  #installApp[hidden]{display:none}
   .list{display:flex;flex-direction:column;gap:12px;padding-bottom:60px}
   .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:14px;align-items:center}
   .item .th{width:64px;height:64px;flex:none;border-radius:10px;background:#1f1f24;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -152,9 +156,14 @@
   <div class="wrap">
     <a class="logo" href="index.html">Kerala<span>Watch</span> <small>Admin</small></a>
     <span id="who" style="color:var(--muted);font-size:13px"></span>
+    <button class="btn btn-gold sm-btn" id="installApp" hidden>📲 Install App</button>
     <button class="btn btn-ghost sm-btn" id="logout" hidden>Logout</button>
   </div>
 </header>
+<div class="ios-tip" id="iosTip" hidden>
+  <b>📲 Install as an app on iPhone:</b> tap the <b>Share</b> button <span aria-hidden="true">⬆️</span> in Safari, then <b>Add to Home Screen</b>.
+  <button type="button" id="iosTipX" aria-label="Close">✕</button>
+</div>
 
 <main class="wrap" id="app">
   <p class="empty2">Loading…</p>
@@ -1126,6 +1135,22 @@ function editCompany(c) {
 }
 
 start();
+</script>
+<script>
+/* ===== Phone app (install) ===== */
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("admin-sw.js").catch(() => {});
+(() => {
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const btn = document.getElementById("installApp");
+  let ev = null;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); ev = e; if (!standalone) btn.hidden = false; });
+  btn.onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; btn.hidden = true; };
+  addEventListener("appinstalled", () => { btn.hidden = true; });
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone;
+  let seen = false; try { seen = localStorage.getItem("iosTipSeen") === "1"; } catch (e) {}
+  if (ios && !seen) document.getElementById("iosTip").hidden = false;
+  document.getElementById("iosTipX").onclick = () => { document.getElementById("iosTip").hidden = true; try { localStorage.setItem("iosTipSeen", "1"); } catch (e) {} };
+})();
 </script>
 </body>
 </html>
