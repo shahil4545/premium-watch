@@ -81,6 +81,8 @@
   .login .btn-ghost{font-size:14px;padding:10px;white-space:normal;text-align:center}
   .msg{margin-top:12px;font-size:14px;color:var(--gold2)}.msg.err{color:#ff8a8d}
   /* editor modal */
+  .ed .modal-head{position:sticky;top:0;z-index:2;background:var(--card)}
+  .ed-acts{display:flex;align-items:center;gap:10px}
   .ed .modal-body{gap:12px}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .photos{display:flex;gap:8px;flex-wrap:wrap}
@@ -185,7 +187,7 @@
 
 <div class="modal-bg ed" id="edModal" aria-hidden="true">
   <form class="modal" id="edForm" novalidate>
-    <div class="modal-head"><h3 id="edTitle"></h3><button type="button" class="x" id="edClose" aria-label="Close">✕</button></div>
+    <div class="modal-head"><h3 id="edTitle"></h3><span class="ed-acts"><button class="btn btn-gold sm-btn" type="submit" id="edSaveTop">💾 Save</button><button type="button" class="x" id="edClose" aria-label="Close">✕</button></span></div>
     <div class="modal-body" id="edBody"></div>
     <div class="modal-foot">
       <p class="msg err" id="edErr"></p>
@@ -1214,7 +1216,7 @@ edForm.onsubmit = async e => {
   const err = document.getElementById("edErr");
   err.textContent = ""; edForm.classList.add("busy");
   try { await onSave(); closeEditor(); render(); }
-  catch (x) { err.textContent = x.message || String(x); }
+  catch (x) { err.textContent = x.message || String(x); toast("Not saved: " + err.textContent); }
   finally { edForm.classList.remove("busy"); }
 };
 
