@@ -15,6 +15,7 @@
 <a class="reels-back" href="index.html" aria-label="Back" onclick="if(document.referrer.startsWith(location.origin)&&history.length>1){history.back();return false}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
 
 <main class="wrap reels-page">
+  <div class="reel-tabs" id="reelTabs" hidden></div>
   <div class="reels-all" id="reelsAll"></div>
   <p class="none" id="reelsNone" hidden>No videos right now.</p>
 </main>
@@ -22,14 +23,36 @@
 <script src="shop.js"></script>
 <script>
 loadCatalog().then(() => {
-  const reels = reelList(), box = document.getElementById("reelsAll");
-  box.replaceChildren(...reels.map(u => makeReelCard(u)));
+  const reels = reelList(), box = document.getElementById("reelsAll"), tabs = document.getElementById("reelTabs");
+  const cards = reels.map(u => makeReelCard(u));
+  box.replaceChildren(...cards);
   document.getElementById("reelsNone").hidden = reels.length > 0;
   keepReelsPlaying(box);
+
+  /* Company buttons on top: tap one → only that company's reels */
+  const counts = {}; reels.forEach(u => { const c = reelCompany(u); if (c) counts[c] = (counts[c] || 0) + 1; });
+  const tabList = [["all", "All", reels.length], ...companies.filter(c => counts[c.id]).map(c => [c.id, c.name, counts[c.id]])];
+  if (tabList.length > 1) {
+    tabs.hidden = false;
+    tabs.replaceChildren(...tabList.map(([id, name, n]) => {
+      const b = document.createElement("button"); b.type = "button"; b.dataset.c = id;
+      b.textContent = name; const sm = document.createElement("small"); sm.textContent = n; b.append(sm);
+      return b;
+    }));
+    const show = id => {
+      tabs.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c === id));
+      reels.forEach((u, i) => { cards[i].hidden = id !== "all" && reelCompany(u) !== id; });
+      const url = new URL(location); id === "all" ? url.searchParams.delete("c") : url.searchParams.set("c", id); history.replaceState(null, "", url);
+    };
+    tabs.onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.c); };
+    const startC = new URLSearchParams(location.search).get("c");
+    show(tabList.some(t => t[0] === startC) ? startC : "all");
+  }
+
   /* Opened from a WhatsApp link (?r=…) → scroll to that reel and mark it */
   const want = new URLSearchParams(location.search).get("r");
   const i = want ? reels.findIndex(u => reelId(u) === want) : -1;
-  if (i >= 0) { const c = box.children[i]; c.classList.add("hl"); setTimeout(() => c.scrollIntoView({ block: "center" }), 300); }
+  if (i >= 0) { const c = cards[i]; c.hidden = false; c.classList.add("hl"); setTimeout(() => c.scrollIntoView({ block: "center" }), 300); }
   initCommon();
 });
 </script>

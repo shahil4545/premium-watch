@@ -447,6 +447,7 @@ function makeReel(u) {
 }
 /* Reel + "Add to Cart" / "Buy Now" for the watch linked to it in Admin → 🎬 Reels */
 const reelId = u => decodeURIComponent(String(u).split("?")[0].split("/").pop()).replace(/\.[^.]+$/, "");
+const reelCompany = u => { const c = (S.reel_companies || {})[u]; if (c) return c; const p = reelProduct(u); return p ? p.company : ""; };
 const reelProduct = u => { const m = S.reel_products || {}; return m[u] ? findProduct(m[u]) : null; };
 function makeReelCard(u, onVideoTap) {
   const card = document.createElement("div"); card.className = "reel-card";

@@ -481,3 +481,12 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .reels-all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:440px;margin:0 auto}
 @media (min-width:700px){.reels-all{grid-template-columns:repeat(4,minmax(0,1fr));max-width:880px}}
 
+
+/* Videos page: company buttons on top */
+.reel-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:880px;margin:0 auto 14px;padding:2px 2px 4px}
+.reel-tabs::-webkit-scrollbar{display:none}
+.reel-tabs[hidden]{display:none}
+.reel-tabs button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1.5px solid var(--line,#333);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.reel-tabs button small{font-size:11px;opacity:.7}
+.reel-tabs button.on{background:#f5b301;border-color:#f5b301;color:#111}
+.reel-card[hidden]{display:none}
