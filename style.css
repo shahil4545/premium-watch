@@ -462,8 +462,7 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .reel-price{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0}
 .reel-price b{color:#f5b301;font-size:15px}
 .reel-price s{color:#888;font-size:12px}
-.reel-wa{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#25d366;text-decoration:none}
-.reel-wa svg{width:19px;height:19px;fill:#fff}
+.reel-wa{flex:0 0 auto;display:flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border-radius:9px;background:#f5b301;color:#111;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap}
 .reel-card.hl .reel{outline:3px solid #25d366;outline-offset:2px}
 .reels-cart{position:fixed;top:12px;right:12px;z-index:5;height:auto}
 .reels.one{grid-template-columns:minmax(0,200px)}

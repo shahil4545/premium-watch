@@ -453,16 +453,16 @@ function makeReelCard(u, onVideoTap) {
   const vw = document.createElement("div"); vw.className = "reel-vid"; vw.append(makeReel(u));
   if (onVideoTap) vw.onclick = onVideoTap;
   card.append(vw);
-  /* Small WhatsApp button: sends the shop a link to this exact reel */
+  /* "Order Now": opens WhatsApp straight away with a link to this exact reel */
   const p = reelProduct(u);
   const link = `${location.origin}/reels.html?r=${encodeURIComponent(reelId(u))}`;
   const ownP = Number((S.reel_prices || {})[u]) || 0;
   const msg = `Hi, I'm interested in the watch in this video${p ? ` (${p.name} – ${inr(ownP || p.price)})` : ownP ? ` (${inr(ownP)})` : ""}:\n${link}`;
   const wa = document.createElement("a");
   wa.className = "reel-wa"; wa.href = waUrl(msg); wa.target = "_blank"; wa.rel = "noopener";
-  wa.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>`;
-  wa.setAttribute("aria-label", "Ask on WhatsApp");
-  /* Price (typed in admin, or from the linked watch) + WhatsApp, under every reel */
+  wa.textContent = "Order Now";
+  wa.setAttribute("aria-label", "Order Now on WhatsApp");
+  /* Price (typed in admin, or from the linked watch) + Order Now, under every reel */
   const own = Number((S.reel_prices || {})[u]) || 0;
   const price = own || (p ? p.price : 0), mrp = !own && p && p.mrp > p.price ? p.mrp : 0;
   const foot = document.createElement("div"); foot.className = "reel-foot";
