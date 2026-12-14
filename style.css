@@ -484,3 +484,16 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .edit-site{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:80;writing-mode:vertical-rl;background:var(--gold);color:#111;font-weight:700;font-size:13px;letter-spacing:.02em;padding:14px 8px;border-radius:12px 0 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.4);text-decoration:none;display:flex;align-items:center;gap:6px}
 .edit-site span{writing-mode:horizontal-tb}
 body.rl-open .edit-site{display:none}
+
+/* Choose-watch sheet (reel buttons) */
+.pick-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:120;display:none;align-items:flex-end;justify-content:center}
+.pick-bg.open{display:flex}
+.pick-sheet{background:var(--card,#17171b);width:100%;max-width:480px;max-height:75vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.pick-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line,#2a2a2e)}
+.pick-head .x{background:none;border:none;color:inherit;font-size:18px}
+.pick-list{overflow-y:auto;padding:8px}
+.pick-item{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;border-bottom:1px solid var(--line,#2a2a2e);padding:8px;color:inherit;text-align:left;font-family:inherit;cursor:pointer}
+.pick-img{width:54px;height:54px;border-radius:10px;overflow:hidden;flex:0 0 auto;background:#000}
+.pick-img img,.pick-img svg{width:100%;height:100%;object-fit:cover;display:block}
+.pick-txt{display:flex;flex-direction:column;gap:2px}
+.pick-txt small{color:#f5b301;font-weight:700}
