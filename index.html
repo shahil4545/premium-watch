@@ -32,16 +32,6 @@
   <div class="search-res" id="qRes" hidden></div>
 </div>
 
-<!-- TRUST STRIP -->
-<div class="wrap">
-  <div class="trust-strip" id="trustStrip">
-    <div class="ts-item"><span class="ts-ic">💵</span><b data-s="pay">Cash on Delivery</b><small>Pay only when it reaches you</small></div>
-    <div class="ts-item"><span class="ts-ic">🚚</span><b>All India Delivery</b><small id="tsDays">3–5 Days</small></div>
-    <div class="ts-item"><span class="ts-ic">🎥</span><b>Real Photos &amp; Videos</b><small>Every watch shot by us</small></div>
-    <div class="ts-item"><span class="ts-ic">💬</span><b>WhatsApp Support</b><small>Ask anything before you buy</small></div>
-  </div>
-</div>
-
 <!-- WOMEN WATCHES (tick 👩 Women on a watch in Admin → Watches) -->
 <section id="women" hidden>
   <div class="wrap">
@@ -132,17 +122,37 @@ loadCatalog().then(() => {
   const q = document.getElementById("q"), qRes = document.getElementById("qRes"), qClear = document.getElementById("qClear");
   const compOf = id => (companies.find(c => c.id === id) || {}).name || "";
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+  /* Matches watch name, brand, badge, description and PRICE (eg. "799", "1200", "rolex", "chain").
+     Numbers match the price; words match anywhere; small spelling mistakes still match. */
+  const norm = t => String(t || "").toLowerCase().replace(/[₹,]/g, "").replace(/[^a-z0-9\u0d00-\u0d7f]+/g, " ").trim();
+  const swapped = (a, b) => { if (a.length !== b.length) return false; const d = [...a].map((c, i) => c !== b[i] ? i : -1).filter(i => i >= 0); return d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]; };
+  const near = (w, list) => w.length >= 4 && list.some(x => swapped(w, x) || Math.abs(x.length - w.length) <= 1 && (() => {
+    let a = w, b = x, d = 0, i = 0, j = 0;
+    while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+    return d + (a.length - i) + (b.length - j) <= 1; })());
+  const hayOf = p => { const txt = norm(`${p.name} ${compOf(p.company)} ${p.badge || ""} ${p.desc || p.description || ""} ${(p.variants || []).map(v => v.name).join(" ")}`); return { txt, words: txt.split(" ") }; };
+  const brandVids = w => { const m = S.reel_companies || {}; return reelBrands().filter(b => norm(b).includes(w)).map(b => [b, Object.values(m).filter(x => x === b).length]).filter(x => x[1]); };
   const runSearch = () => {
-    const t = q.value.trim().toLowerCase(); qClear.hidden = !t;
+    const t = norm(q.value); qClear.hidden = !q.value.trim();
     if (!t) { qRes.hidden = true; qRes.innerHTML = ""; return; }
-    const words = t.split(/\s+/);
-    const hits = products.filter(p => { const hay = `${p.name} ${compOf(p.company)} ${p.badge || ""}`.toLowerCase(); return words.every(w => hay.includes(w)); });
-    qRes.innerHTML = hits.length ? hits.slice(0, 8).map(p => `
+    const words = t.split(" ");
+    const match = (p, fuzzy) => { const h = hayOf(p); return words.every(w => /^\d+$/.test(w)
+      ? String(p.price).startsWith(w)
+      : h.txt.includes(w) || (fuzzy && near(w, h.words))); };
+    let hits = products.filter(p => match(p, false));
+    if (!hits.length) hits = products.filter(p => match(p, true));
+    /* exact price first, then cheaper first */
+    const num = words.find(w => /^\d+$/.test(w));
+    hits.sort((a, b) => (num ? (String(b.price) === num) - (String(a.price) === num) : 0) || a.price - b.price);
+    const vids = words.length === 1 && !/^\d+$/.test(words[0]) ? brandVids(words[0]) : [];
+    qRes.innerHTML = (hits.length ? `<p class="sr-cap">${hits.length} watch${hits.length === 1 ? "" : "es"}</p>` + hits.slice(0, 12).map(p => `
       <a class="sr-item" href="product.html?id=${encodeURIComponent(p.id)}">
         <span class="sr-img">${productViews(p)[0]}</span>
         <span class="sr-txt"><b>${esc(p.name)}</b><small>${esc(compOf(p.company))}</small></span>
         <span class="sr-price">${inr(p.price)}</span>
-      </a>`).join("") : `<p class="sr-none">No watches found for “${esc(q.value.trim())}”</p>`;
+      </a>`).join("") : "")
+      + vids.map(([b, n]) => `<a class="sr-item sr-vid" href="reels.html?c=${encodeURIComponent(b)}"><span class="sr-img sr-play">▶</span><span class="sr-txt"><b>${esc(b)} videos</b><small>${n} video${n === 1 ? "" : "s"}</small></span><span class="sr-price">→</span></a>`).join("")
+      || `<p class="sr-none">No watches found for “${esc(q.value.trim())}”</p>`;
     qRes.hidden = false;
   };
   q.addEventListener("input", runSearch);
@@ -151,8 +161,6 @@ loadCatalog().then(() => {
   qClear.onclick = () => { q.value = ""; runSearch(); q.focus(); };
   document.addEventListener("click", e => { if (!e.target.closest(".search-wrap")) qRes.hidden = true; });
 
-  /* Trust strip: delivery days from Admin → Settings */
-  document.getElementById("tsDays").textContent = S.delivery_days || "3–5 Days";
 
   /* Happy Customers: the real review screenshots/videos from Admin → ⭐ Reviews, moving sideways on a loop */
   const revs = (Array.isArray(S.reviews) ? S.reviews : []).filter(u => /^https:\/\//.test(u));
