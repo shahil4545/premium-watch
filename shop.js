@@ -456,7 +456,7 @@ function mountReels(anchor, where = "afterend") {
   const sec = document.createElement("section");
   sec.className = "reels";
   sec.innerHTML = `
-      <div class="rl-head"><h2>🎬 Reels</h2><small>Tap to watch · swipe up for more</small></div>
+      <div class="rl-head"><h2>🎬 Reels</h2><small>Swipe sideways · tap to watch</small></div>
       <div class="rl-track">${reels.map((u, i) => `<button type="button" class="rl-card" data-reel="${i}" aria-label="Play reel ${i + 1}">
         <video src="${h(u)}#t=0.1" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video>
         <span class="rl-play" aria-hidden="true">▶</span></button>`).join("")}</div>`;
