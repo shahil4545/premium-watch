@@ -98,6 +98,13 @@
   .reel-save{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:6px}
   .reel-save span{color:var(--gold2);font-weight:700;font-size:13px}
   .reel-save .pulse{box-shadow:0 0 0 3px rgba(212,165,60,.35)}
+  .reel-brands{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .reel-brands h3{margin:0;font-size:15px}
+  .rb-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .rb-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(212,165,60,.15);border:1px solid var(--gold);color:var(--gold2);border-radius:999px;padding:5px 6px 5px 12px;font-weight:700;font-size:13px}
+  .rb-chip button{border:none;background:rgba(0,0,0,.5);color:#fff;width:20px;height:20px;border-radius:50%;font-size:11px;padding:0}
+  .rb-add{display:flex;gap:8px}
+  .rb-add input{flex:1;min-width:0;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--text)}
   input.reel-pick{font-size:13px;font-weight:700;padding:6px;border-color:var(--gold);color:var(--gold2)}
   .rv-ed{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.75);font-size:12px;line-height:1;padding:0}
   .ph .rv-ed{right:auto}
@@ -535,7 +542,8 @@ async function renderSettingsMain() {
       reels: Array.isArray(settings.reels) ? settings.reels : [],
       reel_products: settings.reel_products || {},
       reel_prices: settings.reel_prices || {},
-      reel_companies: settings.reel_companies || {}
+      reel_companies: settings.reel_companies || {},
+      reel_brands: settings.reel_brands || []
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
@@ -591,7 +599,13 @@ function renderReels() {
     <div class="bar"><h2>Reels</h2><button type="button" class="btn btn-gold sm-btn" id="reelAdd">+ Add Reel</button></div>
     <div class="set">
       <p class="hint">Upload reel videos here. They show on the home page above <b>Our Collection</b> and play on a loop by themselves — no pause button, no sound. Use MP4 so they play on every phone. Up to 45 MB each.</p>
-      <p class="hint">Under each reel, pick its <b>Company</b> (customers can then tap a company on the Videos page to see only its reels), and pick the watch shown in it — its price shows under the video on the website, next to the <b>Order Now</b> button (which opens WhatsApp). Or just type the price in the <b>Price ₹</b> box. Then press <b>✅ Save</b> at the bottom.</p>
+      <div class="reel-brands">
+        <h3>🏷️ Company names (top of the Videos page)</h3>
+        <p class="hint">Add the company names you want customers to tap on the Videos page — eg. Rolex, Tissot, Armani. Tapping one shows only that company's reels.</p>
+        <div class="rb-chips" id="rbChips"></div>
+        <div class="rb-add"><input id="rbIn" placeholder="Company name, eg. Rolex" maxlength="30"><button type="button" class="btn btn-ghost sm-btn" id="rbAdd">+ Add</button></div>
+      </div>
+      <p class="hint">Under each reel, pick its <b>Company</b> from the names above, and pick the watch shown in it — its price shows under the video on the website, next to the <b>Order Now</b> button (which opens WhatsApp). Or just type the price in the <b>Price ₹</b> box. Then press <b>✅ Save</b> at the bottom.</p>
       <div class="photos" id="reelPhs"></div>
       <p class="hint" id="reelTxt"></p>
       <p class="msg err" id="reelErr"></p>
@@ -602,20 +616,22 @@ function renderReels() {
   const links = () => settings.reel_products || {};
   const prices = () => settings.reel_prices || {};
   const cos = () => settings.reel_companies || {};
-  let pMap = { ...links() }, pPr = { ...prices() }, pCo = { ...cos() };   // watch / price / company edits, saved with ✅ Save
+  let pMap = { ...links() }, pPr = { ...prices() }, pCo = { ...cos() };
+  let pBr = Array.isArray(settings.reel_brands) ? [...settings.reel_brands] : [];   // company names for the Videos page   // watch / price / company edits, saved with ✅ Save
   const dirtyEl = document.getElementById("reelDirty");
   const markDirty = on => { dirtyEl.textContent = on ? "You have unsaved changes" : ""; document.getElementById("reelSave").classList.toggle("pulse", !!on); };
-  const save = async (next, map = links(), pr = prices(), co = cos()) => {
+  const save = async (next, map = links(), pr = prices(), co = cos(), br = settings.reel_brands || []) => {
     const keep = {}, keepP = {}, keepC = {};
-    next.forEach(u => { if (map[u]) keep[u] = map[u]; if (pr[u]) keepP[u] = pr[u]; if (co[u]) keepC[u] = co[u]; });
-    const data = { ...settings, reels: next, reel_products: keep, reel_prices: keepP, reel_companies: keepC }; delete data._db;
+    next.forEach(u => { if (map[u]) keep[u] = map[u]; if (pr[u]) keepP[u] = pr[u]; if (co[u] && br.includes(co[u])) keepC[u] = co[u]; });
+    const data = { ...settings, reels: next, reel_products: keep, reel_prices: keepP, reel_companies: keepC, reel_brands: br }; delete data._db;
     const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
     if (error) throw error;
-    settings.reels = next; settings.reel_products = keep; settings.reel_prices = keepP; settings.reel_companies = keepC;
+    settings.reels = next; settings.reel_products = keep; settings.reel_prices = keepP; settings.reel_companies = keepC; settings.reel_brands = br;
     const tb = document.querySelector('[data-tab="reels"]'); if (tb) tb.textContent = `🎬 Reels (${next.length})`;
   };
   const draw = () => {
-    const copts = sel => `<option value="">— Company —</option>` + allCompanies.map(c => `<option value="${esc(c.id)}"${c.id === sel ? " selected" : ""}>${esc(c.name)}</option>`).join("");
+    const copts = sel => `<option value="">— Company —</option>` + pBr.map(n => `<option value="${esc(n)}"${n === sel ? " selected" : ""}>${esc(n)}</option>`).join("");
+    document.getElementById("rbChips").innerHTML = pBr.length ? pBr.map((n, i) => `<span class="rb-chip">${esc(n)}<button type="button" data-rbrm="${i}" aria-label="Remove ${esc(n)}">✕</button></span>`).join("") : `<span class="hint">No company names yet.</span>`;
     const opts = sel => `<option value="">— Pick watch —</option>` + allProducts.map(p => `<option value="${esc(p.id)}"${p.id === sel ? " selected" : ""}>${esc(p.name)}</option>`).join("");
     box.innerHTML = list().map((u, i) => `<div class="reel-item"><div class="ph rv"><video src="${esc(u)}" muted loop playsinline autoplay></video>`
       + `${i ? `<button type="button" class="rv-ed" data-rlup="${i}" aria-label="Move left">◀</button>` : ""}`
@@ -634,10 +650,24 @@ function renderReels() {
       const next = [...list()];
       try {
         for (let i = 0; i < ok.length; i++) { txt.textContent = `Uploading ${i + 1} of ${ok.length}… keep this page open`; next.push(await uploadPhoto(ok[i], "reels")); }
-        await save(next, pMap, pPr, pCo); markDirty(false); toast(`${ok.length} reel${ok.length === 1 ? "" : "s"} added ✓`);
+        await save(next, pMap, pPr, pCo, pBr); markDirty(false); toast(`${ok.length} reel${ok.length === 1 ? "" : "s"} added ✓`);
       } catch (x) { err.textContent = "Upload error: " + x.message + " — try again."; }
       txt.textContent = ""; box.classList.remove("busy"); draw();
     };
+  };
+  const addBrand = () => {
+    const inp = document.getElementById("rbIn"), n = inp.value.trim().replace(/\s+/g, " ");
+    if (!n) return;
+    if (pBr.some(b => b.toLowerCase() === n.toLowerCase())) { toast("Already added"); return; }
+    pBr.push(n); inp.value = ""; markDirty(true); draw();
+  };
+  document.getElementById("rbAdd").onclick = addBrand;
+  document.getElementById("rbIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addBrand(); } };
+  document.getElementById("rbChips").onclick = e => {
+    const b = e.target.closest("[data-rbrm]"); if (!b) return;
+    const n = pBr[+b.dataset.rbrm]; pBr.splice(+b.dataset.rbrm, 1);
+    Object.keys(pCo).forEach(u => { if (pCo[u] === n) delete pCo[u]; });
+    markDirty(true); draw();
   };
   box.onchange = e => {
     const pi = e.target.closest("[data-rlpr]");
@@ -664,7 +694,7 @@ function renderReels() {
     });
     const btn = document.getElementById("reelSave");
     btn.disabled = true; box.classList.add("busy"); err.textContent = "";
-    try { await save(list(), pMap, pPr, pCo); markDirty(false); toast("Saved ✓"); }
+    try { await save(list(), pMap, pPr, pCo, pBr); markDirty(false); toast("Saved ✓"); }
     catch (x) { err.textContent = "Error: " + x.message + " — nothing was saved, press Save again."; }
     btn.disabled = false; box.classList.remove("busy");
   };
@@ -676,7 +706,7 @@ function renderReels() {
     if (up) { const i = +up.dataset.rlup; [next[i - 1], next[i]] = [next[i], next[i - 1]]; }
     else { if (!confirm("Remove this reel from the website?")) return; next = next.filter((_, i) => i !== +rm.dataset.rlrm); }
     box.classList.add("busy"); err.textContent = "";
-    try { await save(next, pMap, pPr, pCo); markDirty(false); toast(up ? "Moved ✓" : "Removed"); } catch (x) { err.textContent = "Error: " + x.message; }
+    try { await save(next, pMap, pPr, pCo, pBr); markDirty(false); toast(up ? "Moved ✓" : "Removed"); } catch (x) { err.textContent = "Error: " + x.message; }
     box.classList.remove("busy"); draw();
   };
   document.getElementById("reelAdd").onclick = () => document.getElementById("reelIn").click();
