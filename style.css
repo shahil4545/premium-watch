@@ -572,3 +572,23 @@ body.women-page{
 
 /* Divider line under the Women Watches section */
 .sec-divider{width:min(70%,520px);height:2px;margin:44px auto 26px;border-radius:2px;background:linear-gradient(90deg,transparent,#d4a84b 25%,#f1d28a 50%,#d4a84b 75%,transparent)}
+
+/* Home: Women Watches as a soft blush panel for ladies */
+.women-panel{position:relative;overflow:hidden;border-radius:28px;padding:26px 18px 22px;background:radial-gradient(120% 80% at 0% 0%,#ffd6e7 0%,transparent 55%),radial-gradient(120% 80% at 100% 100%,#f3dcff 0%,transparent 55%),linear-gradient(160deg,#fff0f6,#ffe6f0 50%,#fbefff);border:1.5px solid #f6c1d6;box-shadow:0 18px 50px rgba(236,72,153,.18)}
+.women-panel > *:not(.wp-float){position:relative;z-index:1}
+.women-panel .wp-kicker{text-align:center;margin:0 0 4px}
+.women-panel .head{margin-bottom:18px}
+.women-panel .women-title{color:#3b2233}
+.women-panel .women-title{background:linear-gradient(90deg,#b8336a,#e86aa0,#c08457,#b8336a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wShine 6s linear infinite}
+.women-panel .women-ic{-webkit-text-fill-color:initial}
+.women-panel .card{background:#fff;border:1.5px solid #f6cfdd;border-radius:20px;box-shadow:0 8px 22px rgba(214,69,127,.12);transition:transform .2s,box-shadow .2s,border-color .2s}
+.women-panel .card:hover{transform:translateY(-4px);border-color:#ef8db2;box-shadow:0 14px 30px rgba(214,69,127,.2)}
+.women-panel .card .img{background:#fdeef4}
+.women-panel .card h3{color:#3b2233}
+.women-panel .card .price{color:#c0396f}
+.women-panel .card .price s{color:#b79aa9}
+.women-panel .badge{background:linear-gradient(135deg,#ff7eb3,#d6457f);color:#fff}
+.women-panel .reel-more{background:linear-gradient(135deg,#ff7eb3,#d6457f);color:#fff;box-shadow:0 6px 16px rgba(214,69,127,.3)}
+.wp-float.in-panel{position:absolute;z-index:0}
+.wp-float.in-panel i{animation-duration:11s}
+@media (max-width:700px){.women-panel{border-radius:22px;padding:20px 12px 18px}}
