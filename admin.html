@@ -529,7 +529,8 @@ async function renderSettingsMain() {
       c_facebook: f.c_facebook.value.trim(), c_address: f.c_address.value.trim(), c_hours: f.c_hours.value.trim(),
       reviews: Array.isArray(settings.reviews) ? settings.reviews : [],
       reels: Array.isArray(settings.reels) ? settings.reels : [],
-      reel_products: settings.reel_products || {}
+      reel_products: settings.reel_products || {},
+      reel_prices: settings.reel_prices || {}
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
@@ -585,7 +586,7 @@ function renderReels() {
     <div class="bar"><h2>Reels</h2><button type="button" class="btn btn-gold sm-btn" id="reelAdd">+ Add Reel</button></div>
     <div class="set">
       <p class="hint">Upload reel videos here. They show on the home page above <b>Our Collection</b> and play on a loop by themselves — no pause button, no sound. Use MP4 so they play on every phone. Up to 45 MB each.</p>
-      <p class="hint">Under each reel, pick the watch shown in it — customers then get <b>Add to Cart</b> and <b>Buy Now</b> buttons under that video. Saved as soon as you pick.</p>
+      <p class="hint">Under each reel, pick the watch shown in it — its price shows under the video on the website, next to the WhatsApp button. Or just type a price in the box (it is used instead of the watch's price). Saved as soon as you pick or type.</p>
       <div class="photos" id="reelPhs"></div>
       <p class="hint" id="reelTxt"></p>
       <p class="msg err" id="reelErr"></p>
@@ -593,12 +594,14 @@ function renderReels() {
   const box = document.getElementById("reelPhs"), err = document.getElementById("reelErr"), txt = document.getElementById("reelTxt");
   const list = () => Array.isArray(settings.reels) ? settings.reels : [];
   const links = () => settings.reel_products || {};
-  const save = async (next, map = links()) => {
-    const keep = {}; next.forEach(u => { if (map[u]) keep[u] = map[u]; });
-    const data = { ...settings, reels: next, reel_products: keep }; delete data._db;
+  const prices = () => settings.reel_prices || {};
+  const save = async (next, map = links(), pr = prices()) => {
+    const keep = {}, keepP = {};
+    next.forEach(u => { if (map[u]) keep[u] = map[u]; if (pr[u]) keepP[u] = pr[u]; });
+    const data = { ...settings, reels: next, reel_products: keep, reel_prices: keepP }; delete data._db;
     const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
     if (error) throw error;
-    settings.reels = next; settings.reel_products = keep;
+    settings.reels = next; settings.reel_products = keep; settings.reel_prices = keepP;
     const tb = document.querySelector('[data-tab="reels"]'); if (tb) tb.textContent = `🎬 Reels (${next.length})`;
   };
   const draw = () => {
@@ -606,7 +609,8 @@ function renderReels() {
     box.innerHTML = list().map((u, i) => `<div class="reel-item"><div class="ph rv"><video src="${esc(u)}" muted loop playsinline autoplay></video>`
       + `${i ? `<button type="button" class="rv-ed" data-rlup="${i}" aria-label="Move left">◀</button>` : ""}`
       + `<button type="button" data-rlrm="${i}" aria-label="Remove">✕</button></div>`
-      + `<select class="reel-pick" data-rlp="${i}" aria-label="Watch in this reel">${opts(links()[u])}</select></div>`).join("")
+      + `<select class="reel-pick" data-rlp="${i}" aria-label="Watch in this reel">${opts(links()[u])}</select>`
+      + `<input class="reel-pick" data-rlpr="${i}" inputmode="numeric" placeholder="Price ₹" value="${esc(prices()[u] || "")}" aria-label="Price shown under this reel"></div>`).join("")
       + `<label class="ph rv add" title="Add reel">+<input type="file" accept="video/*" multiple hidden id="reelIn"></label>`;
     document.getElementById("reelIn").onchange = async e => {
       const files = [...e.target.files]; if (!files.length) return;
@@ -624,6 +628,16 @@ function renderReels() {
     };
   };
   box.onchange = async e => {
+    const pi = e.target.closest("[data-rlpr]");
+    if (pi) {
+      const u = list()[+pi.dataset.rlpr]; if (!u) return;
+      const n = parseInt(pi.value.replace(/\D/g, ""), 10) || 0;
+      const pr = { ...prices() }; if (n) pr[u] = n; else delete pr[u];
+      pi.value = n || "";
+      box.classList.add("busy"); err.textContent = "";
+      try { await save(list(), links(), pr); toast(n ? "Price saved ✓" : "Price removed"); } catch (x) { err.textContent = "Error: " + x.message; }
+      box.classList.remove("busy"); return;
+    }
     const s = e.target.closest("[data-rlp]"); if (!s) return;
     const u = list()[+s.dataset.rlp]; if (!u) return;
     const map = { ...links() }; if (s.value) map[u] = s.value; else delete map[u];

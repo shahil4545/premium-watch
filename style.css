@@ -458,8 +458,12 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .reels{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:12px;justify-content:center}
 .reel-card{display:flex;flex-direction:column;gap:6px;min-width:0}
 #reelRow .reel-vid{cursor:pointer}
-.reel-wa{display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:9px;background:#25d366;color:#fff;font-size:13px;font-weight:700;text-decoration:none}
-.reel-wa svg{width:17px;height:17px;fill:#fff}
+.reel-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:34px}
+.reel-price{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0}
+.reel-price b{color:#f5b301;font-size:15px}
+.reel-price s{color:#888;font-size:12px}
+.reel-wa{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#25d366;text-decoration:none}
+.reel-wa svg{width:19px;height:19px;fill:#fff}
 .reel-card.hl .reel{outline:3px solid #25d366;outline-offset:2px}
 .reels-cart{position:fixed;top:12px;right:12px;z-index:5;height:auto}
 .reels.one{grid-template-columns:minmax(0,200px)}
