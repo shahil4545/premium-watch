@@ -446,42 +446,22 @@ function makeReel(u) {
   return v;
 }
 /* Reel + "Add to Cart" / "Buy Now" for the watch linked to it in Admin → 🎬 Reels */
+const reelId = u => decodeURIComponent(String(u).split("?")[0].split("/").pop()).replace(/\.[^.]+$/, "");
 const reelProduct = u => { const m = S.reel_products || {}; return m[u] ? findProduct(m[u]) : null; };
 function makeReelCard(u, onVideoTap) {
   const card = document.createElement("div"); card.className = "reel-card";
   const vw = document.createElement("div"); vw.className = "reel-vid"; vw.append(makeReel(u));
   if (onVideoTap) vw.onclick = onVideoTap;
   card.append(vw);
+  /* Small WhatsApp button: sends the shop a link to this exact reel */
   const p = reelProduct(u);
-  const b = document.createElement("div"); b.className = "reel-btns";
-  if (p && isSoldOut(p)) b.innerHTML = `<button type="button" class="r-out" disabled>Out of Stock</button>`;
-  else {
-    b.innerHTML = `<button type="button" class="r-cart">Add to Cart</button><button type="button" class="r-buy">Buy Now</button>`;
-    const act = (buy, w) => {
-      const vars = Array.isArray(w.variants) ? w.variants : [], v = vars[0] ? vars[0].name : "";
-      if (buy) openOrderForm([{ p: w, qty: 1, v }]); else { addToCart(w.id, 1, v); toast("Added to cart ✓"); }
-    };
-    /* Watch linked in admin → act on it; none linked → let the customer pick the watch first */
-    b.querySelector(".r-cart").onclick = () => p ? act(false, p) : pickWatch(w => act(false, w));
-    b.querySelector(".r-buy").onclick = () => p ? act(true, p) : pickWatch(w => act(true, w));
-  }
-  card.append(b);
+  const link = `${location.origin}/reels.html?r=${encodeURIComponent(reelId(u))}`;
+  const msg = `Hi, I'm interested in the watch in this video${p ? ` (${p.name} – ${inr(p.price)})` : ""}:\n${link}`;
+  const wa = document.createElement("a");
+  wa.className = "reel-wa"; wa.href = waUrl(msg); wa.target = "_blank"; wa.rel = "noopener";
+  wa.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg><span>WhatsApp</span>`;
+  card.append(wa);
   return card;
-}
-/* Small sheet to choose a watch (used when a reel has no watch linked) */
-function pickWatch(done) {
-  let bg = document.getElementById("pickBg");
-  if (!bg) {
-    document.body.insertAdjacentHTML("beforeend", `<div class="pick-bg" id="pickBg"><div class="pick-sheet" role="dialog" aria-label="Choose watch">
-      <div class="pick-head"><b>Choose your watch</b><button type="button" class="x" id="pickX" aria-label="Close">✕</button></div>
-      <div class="pick-list" id="pickList"></div></div></div>`);
-    bg = document.getElementById("pickBg");
-    bg.onclick = e => { if (e.target === bg || e.target.closest("#pickX")) bg.classList.remove("open"); };
-  }
-  const list = document.getElementById("pickList");
-  list.innerHTML = products.filter(p => !isSoldOut(p)).map(p => `<button type="button" class="pick-item" data-id="${p.id}"><span class="pick-img">${productViews(p)[0]}</span><span class="pick-txt"><b>${p.name}</b><small>${inr(p.price)}</small></span></button>`).join("");
-  list.onclick = e => { const it = e.target.closest(".pick-item"); if (!it) return; bg.classList.remove("open"); done(findProduct(it.dataset.id)); };
-  bg.classList.add("open");
 }
 function keepReelsPlaying(root) {
   const play = () => root.querySelectorAll("video").forEach(v => v.play().catch(() => {}));

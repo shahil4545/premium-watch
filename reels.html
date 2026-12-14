@@ -26,6 +26,10 @@ loadCatalog().then(() => {
   box.replaceChildren(...reels.map(u => makeReelCard(u)));
   document.getElementById("reelsNone").hidden = reels.length > 0;
   keepReelsPlaying(box);
+  /* Opened from a WhatsApp link (?r=…) → scroll to that reel and mark it */
+  const want = new URLSearchParams(location.search).get("r");
+  const i = want ? reels.findIndex(u => reelId(u) === want) : -1;
+  if (i >= 0) { const c = box.children[i]; c.classList.add("hl"); setTimeout(() => c.scrollIntoView({ block: "center" }), 300); }
   initCommon();
 });
 </script>
