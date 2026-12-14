@@ -443,5 +443,17 @@ function initCommon() {
   mountCart();
   mountOrderForm();
   applySettings();
+  showEditButton();
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); closeOrderForm(); } });
+}
+
+/* ===== "Edit Website" side button — only for the shop owner (logged in to Admin on this browser) ===== */
+function showEditButton() {
+  let loggedIn = false;
+  try { loggedIn = !!localStorage.getItem("sb-" + new URL(SB_URL).hostname.split(".")[0] + "-auth-token"); } catch (e) {}
+  if (!loggedIn || document.getElementById("editSite")) return;
+  const a = document.createElement("a");
+  a.id = "editSite"; a.className = "edit-site"; a.href = "admin.html";
+  a.innerHTML = `<span aria-hidden="true">✏️</span> Edit Website`;
+  document.body.append(a);
 }
