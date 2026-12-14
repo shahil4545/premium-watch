@@ -11,27 +11,12 @@
 <body>
 
 
-<header>
-  <div class="wrap nav">
-    <a href="index.html" class="logo">Premium<span>Watch</span></a>
-    <ul>
-      <li><a href="index.html#collection">Collection</a></li>
-      <li><a href="index.html#how">How to Order</a></li>
-      <li><a href="index.html#contact">Contact</a></li>
-    </ul>
-    <a class="nav-back" href="index.html" aria-label="Back" onclick="if(document.referrer.startsWith(location.origin)&&history.length>1){history.back();return false}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
-  </div>
-</header>
+<a class="reels-back" href="index.html" aria-label="Back" onclick="if(document.referrer.startsWith(location.origin)&&history.length>1){history.back();return false}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
 
 <main class="wrap reels-page">
-  <h1>Videos</h1>
   <div class="reels-all" id="reelsAll"></div>
   <p class="none" id="reelsNone" hidden>No videos right now.</p>
 </main>
-
-<footer>
-  <div class="wrap">by Kerala Watch</div>
-</footer>
 
 <script src="shop.js"></script>
 <script>
@@ -40,7 +25,6 @@ loadCatalog().then(() => {
   box.replaceChildren(...reels.map(makeReel));
   document.getElementById("reelsNone").hidden = reels.length > 0;
   keepReelsPlaying(box);
-  initCommon();
 });
 </script>
 </body>
