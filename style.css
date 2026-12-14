@@ -519,6 +519,15 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .sr-price{color:#f5b301;font-weight:700;font-size:14px}
 .sr-none{text-align:center;color:#999;padding:14px;margin:0}
 .women-title{display:inline-flex;align-items:center;gap:10px}
-.women-ic{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:rgba(236,72,153,.15);border:1.5px solid #ec4899;flex:0 0 auto}
-.women-ic svg{width:22px;height:22px;fill:none;stroke:#ec4899;stroke-width:2.2;stroke-linecap:round}
-@media (max-width:700px){.women-ic{width:32px;height:32px}.women-ic svg{width:18px;height:18px}}
+.women-ic{position:relative;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ff6fb5,#e0338a);box-shadow:0 0 0 0 rgba(236,72,153,.55);animation:wPulse 2s ease-out infinite;flex:0 0 auto}
+.women-ic svg{width:28px;height:28px;animation:wSway 2.4s ease-in-out infinite;transform-origin:50% 90%}
+.women-ic .w-head,.women-ic .w-dress{fill:#fff}
+.women-ic .w-hair{fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
+.w-spark{position:absolute;font-style:normal;color:#ffd1ea;font-size:11px;line-height:1;opacity:0;animation:wTwinkle 2s ease-in-out infinite}
+.w-spark.s1{top:-4px;right:-3px}
+.w-spark.s2{bottom:0;left:-5px;font-size:9px;animation-delay:1s}
+@keyframes wPulse{0%{box-shadow:0 0 0 0 rgba(236,72,153,.55)}70%{box-shadow:0 0 0 12px rgba(236,72,153,0)}100%{box-shadow:0 0 0 0 rgba(236,72,153,0)}}
+@keyframes wSway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes wTwinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.women-ic,.women-ic svg,.w-spark{animation:none}.w-spark{opacity:1}}
+@media (max-width:700px){.women-ic{width:36px;height:36px}.women-ic svg{width:23px;height:23px}}
