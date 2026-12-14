@@ -24,7 +24,10 @@
 
 <!-- REELS (added from Admin → 🎬 Reels) -->
 <section id="reels" hidden>
-  <div class="wrap"><div class="reels" id="reelRow"></div></div>
+  <div class="wrap">
+    <div class="reels" id="reelRow"></div>
+    <div class="reel-more-row"><a class="reel-more" id="reelMore" href="reels.html" hidden>More videos →</a></div>
+  </div>
 </section>
 
 <!-- COLLECTION -->
@@ -60,21 +63,14 @@
 <script src="shop.js"></script>
 <script>
 loadCatalog().then(() => {
-  const reels = (Array.isArray(S.reels) ? S.reels : []).filter(u => /^https:\/\//.test(u));
+  const reels = reelList();
   if (reels.length) {
     const row = document.getElementById("reelRow");
     row.classList.toggle("one", reels.length === 1);
-    row.replaceChildren(...reels.map(u => {
-      const v = document.createElement("video");
-      Object.assign(v, { src: u, muted: true, loop: true, autoplay: true, playsInline: true, preload: "auto", disablePictureInPicture: true });
-      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
-      v.className = "reel";
-      v.addEventListener("pause", () => { if (!document.hidden) v.play().catch(() => {}); });
-      return v;
-    }));
+    row.replaceChildren(...reels.slice(0, 2).map(makeReel));
+    document.getElementById("reelMore").hidden = reels.length <= 2;
     document.getElementById("reels").hidden = false;
-    row.querySelectorAll("video").forEach(v => v.play().catch(() => {}));
-    document.addEventListener("visibilitychange", () => { if (!document.hidden) row.querySelectorAll("video").forEach(v => v.play().catch(() => {})); });
+    keepReelsPlaying(row);
   }
   const renderGrid = list => document.getElementById("products").innerHTML = list.length ? list.map(p => `
     <a class="card" href="product.html?id=${p.id}">

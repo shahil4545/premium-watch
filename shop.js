@@ -435,6 +435,22 @@ function toast(msg) {
 }
 
 /* WhatsApp links + year — ellaa page-ilum */
+/* ====== REELS (Admin → 🎬 Reels): loop on their own, muted, no controls ====== */
+const reelList = () => (Array.isArray(S.reels) ? S.reels : []).filter(u => /^https:\/\//.test(u));
+function makeReel(u) {
+  const v = document.createElement("video");
+  Object.assign(v, { src: u, muted: true, loop: true, autoplay: true, playsInline: true, preload: "auto", disablePictureInPicture: true });
+  v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+  v.className = "reel";
+  v.addEventListener("pause", () => { if (!document.hidden) v.play().catch(() => {}); });
+  return v;
+}
+function keepReelsPlaying(root) {
+  const play = () => root.querySelectorAll("video").forEach(v => v.play().catch(() => {}));
+  play();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) play(); });
+}
+
 function initCommon() {
   document.querySelectorAll(".wa-link").forEach(a => {
     a.href = waUrl(a.dataset.msg); a.target = "_blank"; a.rel = "noopener";

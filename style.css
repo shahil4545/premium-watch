@@ -452,15 +452,20 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .assure-list li + li{border-left:1px solid var(--line)}
 .assure-list svg{width:24px;height:24px;fill:none;stroke:#f5b301;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 
-/* Reels above Our Collection — loop on their own, no controls, can't be paused */
+/* Reels above Our Collection — 2 fit on a phone screen, loop on their own, no controls */
 #reels{padding:18px 0 0}
 #reels[hidden]{display:none}
-.reels{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:4px}
-.reels::-webkit-scrollbar{display:none}
-.reel{flex:0 0 auto;width:min(38vw,160px);aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;scroll-snap-align:center;pointer-events:none;display:block}
-.reels.one{justify-content:center}
-.reels.one .reel{width:min(50vw,200px)}
+.reels{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:12px;justify-content:center}
+.reels.one{grid-template-columns:minmax(0,200px)}
+.reel{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;pointer-events:none;display:block}
 .reel::-webkit-media-controls,.reel::-webkit-media-controls-enclosure{display:none!important}
+.reel-more-row{display:flex;justify-content:flex-end;max-width:412px;margin:8px auto 0}
+.reel-more{color:var(--gold,#d4a53c);font-weight:700;font-size:14px;text-decoration:none;padding:6px 2px}
+.reel-more[hidden]{display:none}
+/* reels.html — all videos */
+.reels-page{padding:24px 20px 48px}
+.reels-page h1{font-size:22px;margin:0 0 14px;text-align:center}
+.reels-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,200px));gap:12px;justify-content:center}
 
 /* "Edit Website" side tab — shown only to the logged-in owner */
 .edit-site{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:80;writing-mode:vertical-rl;background:var(--gold);color:#111;font-weight:700;font-size:13px;letter-spacing:.02em;padding:14px 8px;border-radius:12px 0 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.4);text-decoration:none;display:flex;align-items:center;gap:6px}
