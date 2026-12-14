@@ -445,6 +445,28 @@ function makeReel(u) {
   v.addEventListener("pause", () => { if (!document.hidden) v.play().catch(() => {}); });
   return v;
 }
+/* Reel + "Add to Cart" / "Buy Now" for the watch linked to it in Admin → 🎬 Reels */
+const reelProduct = u => { const m = S.reel_products || {}; return m[u] ? findProduct(m[u]) : null; };
+function makeReelCard(u, onVideoTap) {
+  const card = document.createElement("div"); card.className = "reel-card";
+  const vw = document.createElement("div"); vw.className = "reel-vid"; vw.append(makeReel(u));
+  if (onVideoTap) vw.onclick = onVideoTap;
+  card.append(vw);
+  const p = reelProduct(u);
+  if (p) {
+    const vars = Array.isArray(p.variants) ? p.variants : [];
+    const v = vars[0] ? vars[0].name : "";
+    const b = document.createElement("div"); b.className = "reel-btns";
+    if (isSoldOut(p)) b.innerHTML = `<button type="button" class="r-out" disabled>Out of Stock</button>`;
+    else {
+      b.innerHTML = `<button type="button" class="r-cart">Add to Cart</button><button type="button" class="r-buy">Buy Now</button>`;
+      b.querySelector(".r-cart").onclick = () => { addToCart(p.id, 1, v); toast("Added to cart ✓"); };
+      b.querySelector(".r-buy").onclick = () => openOrderForm([{ p, qty: 1, v }]);
+    }
+    card.append(b);
+  }
+  return card;
+}
 function keepReelsPlaying(root) {
   const play = () => root.querySelectorAll("video").forEach(v => v.play().catch(() => {}));
   play();

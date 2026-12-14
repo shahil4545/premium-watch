@@ -92,6 +92,9 @@
   .ph .main{position:absolute;left:3px;bottom:3px;background:var(--gold);color:#111;font-size:9px;font-weight:800;border-radius:4px;padding:1px 4px}
   .ph.rv{width:72px;height:156px}
   .ph.rv.new{outline:2px solid var(--gold)}
+  .reel-item{display:flex;flex-direction:column;gap:4px;width:96px}
+  .reel-item .ph.rv{width:96px;height:170px}
+  .reel-pick{width:96px;font-size:11px;padding:4px;border-radius:6px;background:var(--card);color:var(--text);border:1px solid var(--line)}
   .rv-ed{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.75);font-size:12px;line-height:1;padding:0}
   .ph .rv-ed{right:auto}
   .ie-ov{position:fixed;inset:0;z-index:200;background:#0b0b0d;display:flex;flex-direction:column}
@@ -525,7 +528,8 @@ async function renderSettingsMain() {
       c_email: f.c_email.value.trim(), c_instagram: f.c_instagram.value.trim(),
       c_facebook: f.c_facebook.value.trim(), c_address: f.c_address.value.trim(), c_hours: f.c_hours.value.trim(),
       reviews: Array.isArray(settings.reviews) ? settings.reviews : [],
-      reels: Array.isArray(settings.reels) ? settings.reels : []
+      reels: Array.isArray(settings.reels) ? settings.reels : [],
+      reel_products: settings.reel_products || {}
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
@@ -581,23 +585,28 @@ function renderReels() {
     <div class="bar"><h2>Reels</h2><button type="button" class="btn btn-gold sm-btn" id="reelAdd">+ Add Reel</button></div>
     <div class="set">
       <p class="hint">Upload reel videos here. They show on the home page above <b>Our Collection</b> and play on a loop by themselves — no pause button, no sound. Use MP4 so they play on every phone. Up to 45 MB each.</p>
+      <p class="hint">Under each reel, pick the watch shown in it — customers then get <b>Add to Cart</b> and <b>Buy Now</b> buttons under that video. Saved as soon as you pick.</p>
       <div class="photos" id="reelPhs"></div>
       <p class="hint" id="reelTxt"></p>
       <p class="msg err" id="reelErr"></p>
     </div>`;
   const box = document.getElementById("reelPhs"), err = document.getElementById("reelErr"), txt = document.getElementById("reelTxt");
   const list = () => Array.isArray(settings.reels) ? settings.reels : [];
-  const save = async next => {
-    const data = { ...settings, reels: next }; delete data._db;
+  const links = () => settings.reel_products || {};
+  const save = async (next, map = links()) => {
+    const keep = {}; next.forEach(u => { if (map[u]) keep[u] = map[u]; });
+    const data = { ...settings, reels: next, reel_products: keep }; delete data._db;
     const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
     if (error) throw error;
-    settings.reels = next;
+    settings.reels = next; settings.reel_products = keep;
     const tb = document.querySelector('[data-tab="reels"]'); if (tb) tb.textContent = `🎬 Reels (${next.length})`;
   };
   const draw = () => {
-    box.innerHTML = list().map((u, i) => `<div class="ph rv"><video src="${esc(u)}" muted loop playsinline autoplay></video>`
+    const opts = sel => `<option value="">— Pick watch —</option>` + allProducts.map(p => `<option value="${esc(p.id)}"${p.id === sel ? " selected" : ""}>${esc(p.name)}</option>`).join("");
+    box.innerHTML = list().map((u, i) => `<div class="reel-item"><div class="ph rv"><video src="${esc(u)}" muted loop playsinline autoplay></video>`
       + `${i ? `<button type="button" class="rv-ed" data-rlup="${i}" aria-label="Move left">◀</button>` : ""}`
-      + `<button type="button" data-rlrm="${i}" aria-label="Remove">✕</button></div>`).join("")
+      + `<button type="button" data-rlrm="${i}" aria-label="Remove">✕</button></div>`
+      + `<select class="reel-pick" data-rlp="${i}" aria-label="Watch in this reel">${opts(links()[u])}</select></div>`).join("")
       + `<label class="ph rv add" title="Add reel">+<input type="file" accept="video/*" multiple hidden id="reelIn"></label>`;
     document.getElementById("reelIn").onchange = async e => {
       const files = [...e.target.files]; if (!files.length) return;
@@ -613,6 +622,14 @@ function renderReels() {
       } catch (x) { err.textContent = "Upload error: " + x.message + " — try again."; }
       txt.textContent = ""; box.classList.remove("busy"); draw();
     };
+  };
+  box.onchange = async e => {
+    const s = e.target.closest("[data-rlp]"); if (!s) return;
+    const u = list()[+s.dataset.rlp]; if (!u) return;
+    const map = { ...links() }; if (s.value) map[u] = s.value; else delete map[u];
+    box.classList.add("busy"); err.textContent = "";
+    try { await save(list(), map); toast(s.value ? "Watch linked ✓" : "Watch removed"); } catch (x) { err.textContent = "Error: " + x.message; }
+    box.classList.remove("busy");
   };
   box.onclick = async e => {
     const up = e.target.closest("[data-rlup]");

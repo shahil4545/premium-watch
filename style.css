@@ -456,7 +456,14 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 #reels{padding:18px 0 0}
 #reels[hidden]{display:none}
 .reels{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:12px;justify-content:center}
-#reelRow{cursor:pointer}
+.reel-card{display:flex;flex-direction:column;gap:6px;min-width:0}
+#reelRow .reel-vid{cursor:pointer}
+.reel-btns{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.reel-btns button{border-radius:9px;height:34px;padding:0 4px;font-size:12px;font-weight:700;font-family:inherit;white-space:nowrap;cursor:pointer}
+.reel-btns .r-cart{border:1.5px solid #f5b301;color:#f5b301;background:transparent}
+.reel-btns .r-buy{border:none;background:#f5b301;color:#111}
+.reel-btns .r-out{grid-column:1/-1;border:1px solid var(--line,#333);background:transparent;color:#999}
+.reels-cart{position:fixed;top:12px;right:12px;z-index:5;height:auto}
 .reels.one{grid-template-columns:minmax(0,200px)}
 .reel{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;pointer-events:none;display:block}
 .reel::-webkit-media-controls,.reel::-webkit-media-controls-enclosure{display:none!important}

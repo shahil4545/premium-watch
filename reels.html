@@ -11,6 +11,7 @@
 <body>
 
 
+<div class="nav reels-cart"></div>
 <a class="reels-back" href="index.html" aria-label="Back" onclick="if(document.referrer.startsWith(location.origin)&&history.length>1){history.back();return false}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
 
 <main class="wrap reels-page">
@@ -22,9 +23,10 @@
 <script>
 loadCatalog().then(() => {
   const reels = reelList(), box = document.getElementById("reelsAll");
-  box.replaceChildren(...reels.map(makeReel));
+  box.replaceChildren(...reels.map(u => makeReelCard(u)));
   document.getElementById("reelsNone").hidden = reels.length > 0;
   keepReelsPlaying(box);
+  initCommon();
 });
 </script>
 </body>
