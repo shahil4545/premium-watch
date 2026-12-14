@@ -758,3 +758,18 @@ body.sm-open .wa-fab{display:none}
 .reel-tabs button.on{background:linear-gradient(135deg,#f6d47e,#d4a84b 55%,#b8862f);color:#1a1317;border-color:transparent;box-shadow:0 0 0 3px rgba(241,210,138,.18),0 0 18px rgba(241,210,138,.45)}
 .reel-tabs button.on small{background:#1a1317;color:#f1d28a}
 .reel-tabs button.on::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:btnShine 2.8s ease-in-out infinite}
+
+/* ===== Home page: ONE standard background and style for every section (owner's request) ===== */
+#women{background:transparent;margin-top:6px;padding:26px 0 10px}
+.women-panel .wp-kicker{color:#d4a84b}
+.women-panel .women-title{color:#f1d28a;-webkit-text-fill-color:#f1d28a}
+.women-panel .women-ic{border-color:#d4a84b}
+.women-panel .card{background:#241b20;border:1px solid #3a2b33;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.women-panel .card:hover{border-color:#d4a84b;box-shadow:0 14px 30px rgba(212,168,75,.18)}
+.women-panel .card .img{background:#1f171b}
+.women-panel .card h3{color:#f4efe9}
+.women-panel .card .price{color:#f1d28a}
+.women-panel .card .price s{color:#8f7d86}
+.women-panel .badge{background:var(--gold);color:#111}
+.women-more .reel-more{background:linear-gradient(135deg,#f6d47e,#d4a84b 55%,#b8862f);color:#1a1317;animation:btnBeat 1.6s ease-in-out infinite,btnRingGold 1.6s ease-out infinite}
+.men-panel .card{border-radius:18px}
