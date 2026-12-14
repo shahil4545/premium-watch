@@ -445,12 +445,20 @@ function toast(msg) {
 /* WhatsApp links + year — ellaa page-ilum */
 /* ====== REELS (Admin → 🎬 Reels): loop on their own, muted, no controls ====== */
 const reelList = () => (Array.isArray(S.reels) ? S.reels : []).filter(u => /^https:\/\//.test(u));
+/* Videos load only when they come near the screen and pause when they leave it
+   (saves the customer's data, makes the page open faster, and saves database bandwidth) */
+const reelIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target;
+  if (e.isIntersecting) { if (!v.getAttribute("src")) { v.src = v.dataset.src; v.preload = "auto"; } v._on = true; v.play().catch(() => {}); }
+  else { v._on = false; v.pause(); }
+}), { rootMargin: "250px 0px" }) : null;
 function makeReel(u) {
   const v = document.createElement("video");
-  Object.assign(v, { src: u, muted: true, loop: true, autoplay: true, playsInline: true, preload: "auto", disablePictureInPicture: true });
+  Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, preload: "none", disablePictureInPicture: true });
   v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
-  v.className = "reel";
-  v.addEventListener("pause", () => { if (!document.hidden) v.play().catch(() => {}); });
+  v.className = "reel"; v.dataset.src = u;
+  if (reelIO) reelIO.observe(v); else { v.src = u; v.preload = "auto"; v._on = true; }
+  v.addEventListener("pause", () => { if (!document.hidden && v._on) v.play().catch(() => {}); });
   return v;
 }
 /* Reel + "Add to Cart" / "Buy Now" for the watch linked to it in Admin → 🎬 Reels */
@@ -483,7 +491,7 @@ function makeReelCard(u, onVideoTap) {
   return card;
 }
 function keepReelsPlaying(root) {
-  const play = () => root.querySelectorAll("video").forEach(v => v.play().catch(() => {}));
+  const play = () => root.querySelectorAll("video").forEach(v => { if (v._on && v.getAttribute("src")) v.play().catch(() => {}); });
   play();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) play(); });
 }
@@ -497,7 +505,7 @@ function womenWatches() {
 function productCard(p) {
   return `
     <a class="card" href="product.html?id=${p.id}">
-      <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0]}</div>
+      <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0].replace("<img ", '<img loading="lazy" ')}</div>
       <div class="info">
         <h3>${p.name}</h3>
         <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
