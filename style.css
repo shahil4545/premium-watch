@@ -569,3 +569,6 @@ body.women-page{
 @keyframes wRise{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.7}90%{opacity:.5}100%{transform:translateY(-110vh) rotate(160deg);opacity:0}}
 @keyframes wShine{to{background-position:-300% 0}}
 @media (prefers-reduced-motion:reduce){.wp-float{display:none}.wp-ic,.wp-hero h1{animation:none}}
+
+/* Divider line under the Women Watches section */
+.sec-divider{width:min(70%,520px);height:2px;margin:44px auto 26px;border-radius:2px;background:linear-gradient(90deg,transparent,#d4a84b 25%,#f1d28a 50%,#d4a84b 75%,transparent)}
