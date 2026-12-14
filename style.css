@@ -530,3 +530,42 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 @keyframes wTwinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.women-ic,.women-ic img,.w-spark{animation:none}.w-spark{opacity:1}}
 @media (max-width:700px){.women-ic{width:40px;height:40px}}
+
+/* ===== Women Watches page — soft blush & rose-gold look ===== */
+body.women-page{
+  --bg:#fff5f8; --card:#ffffff; --line:#f6cfdd; --gold:#d6457f; --gold2:#b8336a; --text:#3b2233; --muted:#8c6a7c;
+  background:linear-gradient(180deg,#ffe4ee 0%,#fff5f8 38%,#fdf0ff 100%);background-attachment:fixed;color:var(--text)}
+.women-page header{background:rgba(255,240,246,.9);border-bottom:1px solid #f6cfdd}
+.women-page .logo,.women-page .nav a,.women-page .nav-back{color:#3b2233}
+.women-page .logo span{color:#d6457f}
+.women-page .nav-back svg{stroke:#3b2233}
+.women-page .cart-btn{border-color:#f0b7cc;color:#3b2233}
+.women-page footer{color:#8c6a7c;border-top:1px solid #f6cfdd;background:transparent}
+.wp-hero{position:relative;text-align:center;padding:34px 0 10px}
+.wp-ic{display:inline-flex;width:84px;height:84px;border-radius:50%;background:#fff;border:3px solid #f39bbd;box-shadow:0 10px 30px rgba(214,69,127,.25);animation:wPulse 2.2s ease-out infinite,wBob 2.6s ease-in-out infinite;overflow:hidden}
+.wp-ic img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.wp-kicker{margin:14px 0 2px;color:#d6457f;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:13px}
+.wp-hero h1{font-size:clamp(30px,7vw,46px);line-height:1.1;margin:0;font-weight:800;background:linear-gradient(90deg,#b8336a,#e86aa0,#c08457,#b8336a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wShine 6s linear infinite}
+.wp-sub{color:#8c6a7c;max-width:440px;margin:10px auto 0;font-size:15px}
+.wp-main{padding-top:18px;padding-bottom:56px;position:relative;z-index:1}
+.women-page .card{background:#fff;border:1.5px solid #f6cfdd;border-radius:20px;box-shadow:0 8px 24px rgba(214,69,127,.10);transition:transform .2s,box-shadow .2s,border-color .2s}
+.women-page .card:hover{transform:translateY(-4px);border-color:#ef8db2;box-shadow:0 14px 30px rgba(214,69,127,.18)}
+.women-page .card .img{background:#fdeef4}
+.women-page .card h3{color:#3b2233}
+.women-page .card .price{color:#c0396f}
+.women-page .card .price s{color:#b79aa9}
+.women-page .badge{background:linear-gradient(135deg,#ff7eb3,#d6457f);color:#fff}
+.women-page .none{color:#8c6a7c;text-align:center}
+.wp-float{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.wp-float i{position:absolute;bottom:-30px;font-style:normal;color:#f39bbd;opacity:.0;animation:wRise 14s linear infinite}
+.wp-float i:nth-child(1){left:6%;font-size:16px;animation-delay:0s}
+.wp-float i:nth-child(2){left:18%;font-size:20px;animation-delay:3s;color:#e9a8c9}
+.wp-float i:nth-child(3){left:31%;font-size:12px;animation-delay:6s;color:#d9a46b}
+.wp-float i:nth-child(4){left:47%;font-size:14px;animation-delay:1.5s}
+.wp-float i:nth-child(5){left:62%;font-size:22px;animation-delay:8s;color:#e9a8c9}
+.wp-float i:nth-child(6){left:74%;font-size:12px;animation-delay:4.5s;color:#d9a46b}
+.wp-float i:nth-child(7){left:86%;font-size:18px;animation-delay:10s}
+.wp-float i:nth-child(8){left:94%;font-size:15px;animation-delay:7s;color:#e9a8c9}
+@keyframes wRise{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.7}90%{opacity:.5}100%{transform:translateY(-110vh) rotate(160deg);opacity:0}}
+@keyframes wShine{to{background-position:-300% 0}}
+@media (prefers-reduced-motion:reduce){.wp-float{display:none}.wp-ic,.wp-hero h1{animation:none}}
