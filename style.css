@@ -645,6 +645,3 @@ body.women-page{
     radial-gradient(50% 40% at 100% 100%,rgba(212,168,75,.12),transparent 70%),
     linear-gradient(180deg,#120f0b 0%,#0f0d0a 40%,#14110c 100%)}
 #reels:not([hidden]) + #collection .men-panel::before{display:none}
-#reels:not([hidden]) .vid-panel .vid-sweep,#reels:not([hidden]) + #collection .men-panel .vid-sweep{display:none}
-#reels:not([hidden]) .vid-panel{background:radial-gradient(60% 35% at 50% 0%,rgba(241,210,138,.22),transparent 70%),linear-gradient(180deg,#1c1710 0%,#120f0b 60%,#120f0b 100%)!important}
-#reels:not([hidden]) + #collection .men-panel{background:radial-gradient(50% 30% at 0% 100%,rgba(180,60,40,.16),transparent 70%),radial-gradient(50% 30% at 100% 100%,rgba(212,168,75,.12),transparent 70%),linear-gradient(180deg,#120f0b 0%,#120f0b 30%,#14110c 100%)!important}
