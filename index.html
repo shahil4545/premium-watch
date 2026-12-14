@@ -26,7 +26,8 @@
 <section id="reels" hidden>
   <div class="wrap">
     <div class="reels" id="reelRow"></div>
-    <div class="reel-more-row"><a class="reel-more" id="reelMore" href="reels.html" hidden>More videos →</a></div>
+    <div class="reels reels-extra" id="reelExtra" hidden></div>
+    <div class="reel-more-row"><button type="button" class="reel-more" id="reelMore" aria-expanded="false" hidden>More videos ↓</button></div>
   </div>
 </section>
 
@@ -68,7 +69,17 @@ loadCatalog().then(() => {
     const row = document.getElementById("reelRow");
     row.classList.toggle("one", reels.length === 1);
     row.replaceChildren(...reels.slice(0, 2).map(makeReel));
-    document.getElementById("reelMore").hidden = reels.length <= 2;
+    const more = document.getElementById("reelMore"), extra = document.getElementById("reelExtra");
+    more.hidden = reels.length <= 2;
+    /* "More videos" opens the rest of the reels right below, on the same page */
+    more.onclick = () => {
+      const open = extra.hidden;
+      if (open && !extra.children.length) { extra.replaceChildren(...reels.slice(2).map(makeReel)); keepReelsPlaying(extra); }
+      extra.hidden = !open;
+      more.textContent = open ? "Show less ↑" : "More videos ↓";
+      more.setAttribute("aria-expanded", open);
+      if (!open) document.getElementById("reels").scrollIntoView({ behavior: "smooth", block: "start" });
+    };
     document.getElementById("reels").hidden = false;
     keepReelsPlaying(row);
   }

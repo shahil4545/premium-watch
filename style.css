@@ -460,7 +460,9 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .reel{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;pointer-events:none;display:block}
 .reel::-webkit-media-controls,.reel::-webkit-media-controls-enclosure{display:none!important}
 .reel-more-row{display:flex;justify-content:flex-end;max-width:412px;margin:8px auto 0}
-.reel-more{color:var(--gold,#d4a53c);font-weight:700;font-size:14px;text-decoration:none;padding:6px 2px}
+.reel-more{background:var(--gold,#d4a53c);color:#111;border:none;border-radius:999px;font-weight:700;font-size:14px;padding:8px 16px;cursor:pointer;font-family:inherit}
+.reels-extra{margin-top:12px}
+.reels-extra[hidden]{display:none}
 .reel-more[hidden]{display:none}
 /* reels.html — all videos */
 .reels-page{padding:24px 20px 48px}
