@@ -70,11 +70,14 @@ loadCatalog().then(() => {
     row.classList.toggle("one", reels.length === 1);
     row.replaceChildren(...reels.slice(0, 2).map(makeReel));
     const more = document.getElementById("reelMore"), extra = document.getElementById("reelExtra");
-    more.hidden = reels.length <= 2;
+    more.hidden = false;
     /* "More videos" opens the rest of the reels right below, on the same page */
     more.onclick = () => {
       const open = extra.hidden;
-      if (open && !extra.children.length) { extra.replaceChildren(...reels.slice(2).map(makeReel)); keepReelsPlaying(extra); }
+      if (open && !extra.children.length) {
+        if (reels.length > 2) { extra.replaceChildren(...reels.slice(2).map(makeReel)); keepReelsPlaying(extra); }
+        else { const p = document.createElement("p"); p.className = "reel-none"; p.textContent = "More videos coming soon"; extra.replaceChildren(p); }
+      }
       extra.hidden = !open;
       more.textContent = open ? "Show less ↑" : "More videos ↓";
       more.setAttribute("aria-expanded", open);
