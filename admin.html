@@ -235,11 +235,43 @@ function showLogin(msg = "", isErr = false) {
   };
 }
 
+/* ===== Authenticator (2-step) code ===== */
+let mfaOn = false;
+async function showMfa(msg = "") {
+  document.getElementById("logout").hidden = false;
+  const { data } = await sb.auth.mfa.listFactors();
+  const factor = data && data.totp && data.totp[0];
+  if (!factor) { await sb.auth.signOut(); return showLogin("Authenticator not found. Please log in again.", true); }
+  app.innerHTML = `
+    <form class="login" id="mfaForm">
+      <h1>📱 Authenticator Code</h1>
+      <p>Open Google Authenticator on your phone and type the 6-digit code for Kerala Watch.</p>
+      <label class="fld">6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required placeholder="123456"></label>
+      <button class="btn btn-gold" type="submit">✅ Verify</button>
+      <p class="msg ${msg ? "err" : ""}" id="mfaMsg">${esc(msg)}</p>
+    </form>`;
+  const f = document.getElementById("mfaForm");
+  f.code.focus();
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const code = f.code.value.replace(/\D/g, ""), m = document.getElementById("mfaMsg");
+    if (code.length !== 6) { m.className = "msg err"; return m.textContent = "Enter the 6-digit code"; }
+    f.classList.add("busy"); m.className = "msg"; m.textContent = "Checking…";
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+    f.classList.remove("busy");
+    if (error) { m.className = "msg err"; f.code.value = ""; return m.textContent = "Wrong or expired code. Try the new code in the app."; }
+    start();
+  };
+}
+
 let started = false;
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
   if (session && started) return;
   if (!session) return showLogin();
+  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal && aal.nextLevel === "aal2" && aal.currentLevel !== "aal2") return showMfa();
+  mfaOn = !!(aal && aal.currentLevel === "aal2");
   const { data: ok } = await sb.rpc("is_admin");
   if (!ok) {
     await sb.auth.signOut();
@@ -280,6 +312,7 @@ function render() {
       <button class="tab ${tab === "reviews" ? "on" : ""}" data-tab="reviews">⭐ Reviews (${Array.isArray(settings.reviews) ? settings.reviews.length : 0})</button>
       <button class="tab ${tab === "settings" ? "on" : ""}" data-tab="settings">⚙️ Settings</button>
     </nav>
+    ${mfaOn ? "" : `<p class="msg err" style="margin:0 0 12px">⚠️ 2-step login is OFF. Go to ⚙️ Settings → "Authenticator" to protect this admin with your phone.</p>`}
     <div id="pane"></div>`;
   ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, reviews: renderReviews, settings: renderSettings })[tab]();
 }
@@ -411,10 +444,11 @@ function renderCompanies() {
 const pwBlock = () => `
   <form class="set" id="pwForm" novalidate>
     <h3>🔐 Login password (for logging in on your phone)</h3>
-    <p class="hint">Set a password here to log in on your phone with email + password.</p>
+    <p class="hint">At least 12 characters with a capital letter, small letter, number and symbol. For safety, log out and log in again just before changing it.</p>
     <input type="email" name="username" autocomplete="username" value="${esc(document.getElementById("who").textContent)}" hidden>
-    <label class="fld">New password (8+ characters)<input type="password" name="pw1" autocomplete="new-password" minlength="8"></label>
-    <label class="fld">Confirm password<input type="password" name="pw2" autocomplete="new-password" minlength="8"></label>
+    <label class="fld">Current password<input type="password" name="pw0" autocomplete="current-password"></label>
+    <label class="fld">New password (12+ characters)<input type="password" name="pw1" autocomplete="new-password" minlength="12"></label>
+    <label class="fld">Confirm password<input type="password" name="pw2" autocomplete="new-password" minlength="12"></label>
     <p class="msg" id="pwMsg"></p>
     <button class="btn btn-gold sm-btn" type="submit">🔐 Set Password</button>
   </form>`;
@@ -423,19 +457,67 @@ function bindPw() {
   f.onsubmit = async e => {
     e.preventDefault();
     const m = document.getElementById("pwMsg"); m.className = "msg err";
-    if (f.pw1.value.length < 8) return m.textContent = "At least 8 characters required";
+    const pw = f.pw1.value;
+    if (pw.length < 12 || !/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/[0-9]/.test(pw) || !/[^A-Za-z0-9]/.test(pw))
+      return m.textContent = "Use 12+ characters with a capital letter, small letter, number and symbol";
     if (f.pw1.value !== f.pw2.value) return m.textContent = "The two passwords do not match";
     f.classList.add("busy"); m.className = "msg"; m.textContent = "Save aakunnu…";
-    const { error } = await sb.auth.updateUser({ password: f.pw1.value });
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(`${SB_URL}/auth/v1/user`, {
+      method: "PUT",
+      headers: { apikey: SB_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ password: pw, current_password: f.pw0.value })
+    });
     f.classList.remove("busy");
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      const t = String(j.msg || j.message || j.error_description || r.status);
+      m.className = "msg err";
+      return m.textContent = /reauth/i.test(t) ? "Please log out, log in again, and then change the password." : "Error: " + t;
+    }
+    f.pw0.value = f.pw1.value = f.pw2.value = ""; m.textContent = "✓ Password set. You can now log in on your phone with email + this password.";
+  };
+}
+const mfaBlock = () => `
+  <div class="set" id="mfaSet">
+    <h3>📱 Authenticator (2-step login)</h3>
+    ${mfaOn
+      ? `<p class="hint">✅ ON. Every login needs your password and the 6-digit code from Google Authenticator on your phone.</p>`
+      : `<p class="hint">Install <b>Google Authenticator</b> on your phone, then tap the button below and scan the QR code.</p>
+         <div id="mfaBox"><button type="button" class="btn btn-gold sm-btn" id="mfaStart">📱 Set up Authenticator</button></div>
+         <p class="msg" id="mfaSetMsg"></p>`}
+  </div>`;
+function bindMfa() {
+  const b = document.getElementById("mfaStart"); if (!b) return;
+  b.onclick = async () => {
+    const m = document.getElementById("mfaSetMsg"), box = document.getElementById("mfaBox");
+    m.className = "msg"; m.textContent = "Please wait…";
+    const { data: list } = await sb.auth.mfa.listFactors();
+    for (const old of ((list && list.all) || []).filter(x => x.status !== "verified")) await sb.auth.mfa.unenroll({ factorId: old.id });
+    const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Phone " + new Date().toISOString().slice(0, 10), issuer: "Kerala Watch" });
     if (error) { m.className = "msg err"; return m.textContent = "Error: " + error.message; }
-    f.pw1.value = f.pw2.value = ""; m.textContent = "✓ Password set. You can now log in on your phone with email + this password.";
+    m.textContent = "";
+    box.innerHTML = `
+      <p class="hint">1. In Google Authenticator tap <b>+</b> → <b>Scan a QR code</b>.</p>
+      <img src="${esc(data.totp.qr_code)}" alt="QR code" style="width:200px;height:200px;background:#fff;padding:8px;border-radius:10px">
+      <p class="hint">Can't scan? Enter this key: <b style="word-break:break-all">${esc(data.totp.secret)}</b></p>
+      <p class="hint">2. Type the 6-digit code the app shows:</p>
+      <label class="fld">6-digit code<input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"></label>
+      <button type="button" class="btn btn-gold sm-btn" id="mfaVerify">✅ Turn on</button>`;
+    document.getElementById("mfaVerify").onclick = async () => {
+      const code = document.getElementById("mfaCode").value.replace(/\D/g, "");
+      if (code.length !== 6) { m.className = "msg err"; return m.textContent = "Enter the 6-digit code"; }
+      m.className = "msg"; m.textContent = "Checking…";
+      const { error: e2 } = await sb.auth.mfa.challengeAndVerify({ factorId: data.id, code });
+      if (e2) { m.className = "msg err"; return m.textContent = "Wrong code. Wait for the next code and try again."; }
+      mfaOn = true; toast("Authenticator turned on ✓"); render();
+    };
   };
 }
 async function renderSettings() {
   await renderSettingsMain();
-  document.getElementById("pane").insertAdjacentHTML("afterbegin", pwBlock());
-  bindPw();
+  document.getElementById("pane").insertAdjacentHTML("afterbegin", mfaBlock() + pwBlock());
+  bindPw(); bindMfa();
 }
 async function renderSettingsMain() {
   const pane = document.getElementById("pane");
