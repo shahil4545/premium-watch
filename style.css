@@ -773,3 +773,17 @@ body.sm-open .wa-fab{display:none}
 .women-panel .badge{background:var(--gold);color:#111}
 .women-more .reel-more{background:linear-gradient(135deg,#f6d47e,#d4a84b 55%,#b8862f);color:#1a1317;animation:btnBeat 1.6s ease-in-out infinite,btnRingGold 1.6s ease-out infinite}
 .men-panel .card{border-radius:18px}
+
+/* Company circles: calm, clean version (no spinning, no glow) */
+.circ .ring::before{animation:none!important;background:#3a2b33;opacity:1}
+.circ:hover .ring::before{background:#8a6a35}
+.circ.on .ring::before{background:linear-gradient(135deg,#f1d28a,#c9963c)}
+.circ.on .ring{box-shadow:none}
+.circ:hover .ring{transform:translateY(-2px)}
+.circ .dot,.men-panel .circ .dot{background:#241b20;box-shadow:none;border:3px solid #1a1317}
+.circ .ini{font-size:21px}
+.circ .cname{font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:none;color:#e9dfd6}
+.circ.on .cname{color:#f1d28a;font-weight:700}
+.circ .cprice{padding:0;border:none;background:none;font-size:11.5px;font-weight:500;color:#9f8e96}
+.circ.on .cprice{background:none;color:#d4a84b}
+@media (max-width:900px){.circ .ini{font-size:18px}}
