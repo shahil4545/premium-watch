@@ -490,3 +490,10 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .reel-tabs button small{font-size:11px;opacity:.7}
 .reel-tabs button.on{background:#f5b301;border-color:#f5b301;color:#111}
 .reel-card[hidden]{display:none}
+
+/* Home: Women Watches section (below the reels) */
+#women{padding:28px 0 0}
+#women[hidden]{display:none}
+#women .head{margin-bottom:16px}
+.women-more{max-width:none}
+@media (max-width:700px){.women-grid .card:nth-child(n+3){display:none}}

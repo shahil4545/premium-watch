@@ -381,6 +381,7 @@ function renderProducts() {
             </div>
           </div>
           <div class="acts">
+            <button type="button" class="btn sm-btn ${(settings.women || []).includes(p.id) ? "btn-gold" : "btn-ghost"}" data-women="${esc(p.id)}" title="Show in the Women Watches section">👩 Women${(settings.women || []).includes(p.id) ? " ✓" : ""}</button>
             <a class="btn btn-ghost sm-btn" href="product.html?id=${encodeURIComponent(p.id)}" target="_blank">👁 View</a>
             <button class="btn btn-gold sm-btn" data-edit="${esc(p.id)}">✏️ Edit</button>
           </div>
@@ -389,6 +390,19 @@ function renderProducts() {
   document.getElementById("addP").onclick = () => editProduct(null);
   document.getElementById("impP").onclick = openImportExport;
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editProduct(allProducts.find(p => p.id === b.dataset.edit)));
+  /* 👩 Women: which watches show in the "Women Watches" section on the home page */
+  document.querySelectorAll("[data-women]").forEach(b => b.onclick = async () => {
+    if (settingsMissing) { toast("Open ⚙️ Settings for the one-time setup first"); return; }
+    const id = b.dataset.women, cur = Array.isArray(settings.women) ? settings.women : [];
+    const next = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id];
+    const data = { ...settings, women: next }; delete data._db;
+    b.disabled = true;
+    const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+    b.disabled = false;
+    if (error) { toast("Error: " + error.message); return; }
+    settings.women = next; toast(next.includes(id) ? "Added to Women Watches ✓" : "Removed from Women Watches");
+    renderProducts();
+  });
   document.querySelectorAll("[data-sd]").forEach(b => b.onclick = async () => {
     const box = b.closest("[data-stk]"), p = allProducts.find(x => x.id === box.dataset.stk);
     if (!p) return;
@@ -543,7 +557,8 @@ async function renderSettingsMain() {
       reel_products: settings.reel_products || {},
       reel_prices: settings.reel_prices || {},
       reel_companies: settings.reel_companies || {},
-      reel_brands: settings.reel_brands || []
+      reel_brands: settings.reel_brands || [],
+      women: settings.women || []
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";

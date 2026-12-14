@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Women Watches – Premium Watch Kerala</title>
+<meta name="description" content="Premium imported watches from Rs 799. Cash on Delivery across Kerala. Order online.">
+<link rel="preconnect" href="https://duqhkbfgcjtgehsfgthm.supabase.co" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<header>
+  <div class="wrap nav">
+    <a href="index.html" class="logo">Premium<span>Watch</span></a>
+    <ul>
+      <li><a href="index.html#collection">Collection</a></li>
+      <li><a href="index.html#how">How to Order</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+    </ul>
+    <a class="nav-back" href="index.html#collection" aria-label="Back to collection" onclick="if(document.referrer.startsWith(location.origin)&&history.length>1){history.back();return false}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:24px;padding-bottom:48px">
+  <div class="head"><h2>Women Watches</h2></div>
+  <div class="grid" id="womenAll"></div>
+  <p class="none" id="womenNone" hidden>No women watches right now.</p>
+</main>
+
+<footer>
+  <div class="wrap">by Kerala Watch</div>
+</footer>
+
+<script src="shop.js"></script>
+<script>
+loadCatalog().then(() => {
+  const list = womenWatches();
+  document.getElementById("womenAll").innerHTML = list.map(productCard).join("");
+  document.getElementById("womenNone").hidden = list.length > 0;
+  initCommon();
+});
+</script>
+</body>
+</html>

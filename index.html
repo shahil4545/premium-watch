@@ -30,6 +30,15 @@
   </div>
 </section>
 
+<!-- WOMEN WATCHES (tick 👩 Women on a watch in Admin → Watches) -->
+<section id="women" hidden>
+  <div class="wrap">
+    <div class="head"><h2>Women Watches</h2></div>
+    <div class="grid women-grid" id="womenGrid"></div>
+    <div class="reel-more-row women-more"><a class="reel-more" href="women.html">More collection →</a></div>
+  </div>
+</section>
+
 <!-- COLLECTION -->
 <section id="collection">
   <div class="wrap">
@@ -71,6 +80,11 @@ loadCatalog().then(() => {
     row.replaceChildren(...reels.slice(0, 2).map(u => makeReelCard(u, () => { location.href = "reels.html"; })));
     document.getElementById("reels").hidden = false;
     keepReelsPlaying(row);
+  }
+  const women = womenWatches();
+  if (women.length) {
+    document.getElementById("womenGrid").innerHTML = women.slice(0, 4).map(productCard).join("");
+    document.getElementById("women").hidden = false;
   }
   const renderGrid = list => document.getElementById("products").innerHTML = list.length ? list.map(p => `
     <a class="card" href="product.html?id=${p.id}">

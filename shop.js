@@ -480,6 +480,23 @@ function keepReelsPlaying(root) {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) play(); });
 }
 
+/* ====== WOMEN WATCHES (tick 👩 Women on a watch in Admin → Watches) ====== */
+function womenWatches() {
+  const ids = Array.isArray(S.women) ? S.women : null;
+  const list = ids && ids.length ? products.filter(p => ids.includes(p.id)) : products.filter(p => /wom[ae]?n|womwn|lady|ladies|girl/i.test(p.name || ""));
+  return list;
+}
+function productCard(p) {
+  return `
+    <a class="card" href="product.html?id=${p.id}">
+      <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0]}</div>
+      <div class="info">
+        <h3>${p.name}</h3>
+        <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
+      </div>
+    </a>`;
+}
+
 function initCommon() {
   document.querySelectorAll(".wa-link").forEach(a => {
     a.href = waUrl(a.dataset.msg); a.target = "_blank"; a.rel = "noopener";
