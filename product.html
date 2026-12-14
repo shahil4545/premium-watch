@@ -93,7 +93,7 @@ loadCatalog().then(() => {
           </ul>
         </div>
       </div>`;
-    /* Customer reviews: phone-screen-size cards (screenshots or looping videos), slide sideways on their own */
+    /* Customer reviews: phone-screen-size cards (screenshots or looping videos), moving sideways on a non-stop loop */
     const revs = (Array.isArray(S.reviews) ? S.reviews : []).filter(u => /^https:\/\//.test(u));
     const isVid = u => /\.(mp4|webm|mov|m4v|3gp|ogv|mkv)(\?|$)/i.test(u);
     const tr = root.querySelector(".details .assure-list");
@@ -103,26 +103,33 @@ loadCatalog().then(() => {
         <div class="rv-track" id="rvTrack">${revs.map((u, i) => `<button type="button" class="rv-card" data-rv="${i}" aria-label="Open review ${i + 1}">${isVid(u)
           ? `<video src="${h(u)}" muted loop playsinline autoplay preload="auto" disablepictureinpicture disableremoteplayback></video>`
           : `<img src="${h(u)}" alt="Customer review ${i + 1}" loading="lazy" decoding="async">`}</button>`).join("")}</div>
-        <div class="rv-dots" id="rvDots">${revs.length > 1 ? revs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : ""}</div>
       </section>`);
     const track = document.getElementById("rvTrack");
     if (track) {
+      /* Endless loop: the cards are repeated once and the row glides sideways non-stop;
+         when the first set has gone by it jumps back seamlessly. A touch pauses it for a moment. */
       const cards = [...track.children];
-      let at = 0, paused = false, resume;
-      const dots = [...document.querySelectorAll("#rvDots i")];
-      const mark = () => {
-        at = Math.round(track.scrollLeft / (cards[0].offsetWidth + 12));
-        dots.forEach((d, k) => d.classList.toggle("on", k === Math.min(at, dots.length - 1)));
-      };
-      track.addEventListener("scroll", () => { clearTimeout(track.t); track.t = setTimeout(mark, 80); }, { passive: true });
-      const hold = () => { paused = true; clearTimeout(resume); resume = setTimeout(() => paused = false, 6000); };
+      if (cards.length > 1) cards.forEach(c => { const k = c.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.tabIndex = -1; track.append(k); });
+      let pos = 0, paused = false, resume, last = 0;
+      const hold = () => { paused = true; clearTimeout(resume); resume = setTimeout(() => { pos = track.scrollLeft; paused = false; }, 2500); };
       ["touchstart", "pointerdown", "wheel"].forEach(ev => track.addEventListener(ev, hold, { passive: true }));
-      setInterval(() => {
-        if (paused || document.hidden || cards.length < 2) return;
-        const r = track.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-        const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-        track.scrollTo({ left: end ? 0 : cards[Math.min(at + 1, cards.length - 1)].offsetLeft - track.offsetLeft, behavior: "smooth" });
-      }, 3000);
+      const SPEED = 35; /* pixels per second */
+      const step = t => {
+        const dt = last ? Math.min(64, t - last) : 0; last = t;
+        if (!paused && !document.hidden && cards.length > 1) {
+          const half = track.scrollWidth / 2;
+          if (half > track.clientWidth) {
+            pos += SPEED * dt / 1000;
+            if (pos >= half) pos -= half;
+            track.scrollLeft = pos;
+          }
+        } else if (paused) {
+          const half = track.scrollWidth / 2;
+          if (track.scrollLeft >= half) track.scrollLeft -= half;
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
       /* videos play by themselves on a loop, like a GIF; only while they are on screen (saves data and battery) */
       track.querySelectorAll("video").forEach(v => {
         v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.playsInline = true;
