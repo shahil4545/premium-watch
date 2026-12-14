@@ -456,6 +456,7 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 #reels{padding:18px 0 0}
 #reels[hidden]{display:none}
 .reels{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:12px;justify-content:center}
+#reelRow{cursor:pointer}
 .reels.one{grid-template-columns:minmax(0,200px)}
 .reel{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;pointer-events:none;display:block}
 .reel::-webkit-media-controls,.reel::-webkit-media-controls-enclosure{display:none!important}

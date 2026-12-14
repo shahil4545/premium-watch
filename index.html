@@ -68,6 +68,8 @@ loadCatalog().then(() => {
     const row = document.getElementById("reelRow");
     row.classList.toggle("one", reels.length === 1);
     row.replaceChildren(...reels.slice(0, 2).map(makeReel));
+    /* Tapping a reel also opens the Videos page */
+    row.onclick = () => { location.href = "reels.html"; };
     document.getElementById("reels").hidden = false;
     keepReelsPlaying(row);
   }
