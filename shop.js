@@ -90,6 +90,14 @@ function applySettings() {
   const t = settingTexts();
   document.querySelectorAll("[data-s]").forEach(el => { if (t[el.dataset.s] != null) el.textContent = t[el.dataset.s]; });
   const tb = document.querySelector(".topbar"); if (tb) tb.hidden = !S.topbar;
+  /* top bar text slides sideways on a loop (the text is repeated so the loop is seamless) */
+  if (tb && S.topbar) {
+    const items = String(t.topbar).split(/\s*·\s*/).filter(Boolean);
+    const one = () => items.map(x => { const s = document.createElement("span"); s.textContent = x; return s; });
+    const track = document.createElement("div"); track.className = "tb-track";
+    for (let k = 0; k < 6; k++) track.append(...one());
+    tb.replaceChildren(track);
+  }
   const words = String(S.shop_name || "").trim().split(/\s+/);
   document.querySelectorAll("a.logo").forEach(a => {
     a.textContent = words[0] || ""; if (words.length > 1) { const sp = document.createElement("span"); sp.textContent = words.slice(1).join(" "); a.append(sp); }

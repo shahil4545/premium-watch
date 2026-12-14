@@ -633,17 +633,41 @@ body.women-page{
 @media (prefers-reduced-motion:reduce){.vid-sweep,.rec-dot{animation:none}}
 @media (max-width:700px){.vid-panel{border-radius:22px;padding:20px 12px 18px}}
 
-/* ===== One flat, full-width page (owner's request): no boxes, no side gaps, no background motion ===== */
-body:not(.women-page){--bg:#15120d;background:#15120d}
-body:not(.women-page) header{background:#15120d;backdrop-filter:none}
-/* Women Watches: full-width flat blush pink */
-#women{background:#ffe9f1;padding:28px 0 30px;margin-top:18px}
+/* ===== One flat, full-width page: harmonised palette =====
+   Dark sections: deep plum-mocha with gold (gents) · Women: dusty rose with plum + rose-gold (ladies).
+   Both share the same plum undertone so they sit together as one page. */
+body:not(.women-page){--bg:#1a1317;--card:#241b20;--line:#3a2b33;--muted:#b9a7af;background:#1a1317}
+body:not(.women-page) header{background:#1a1317;backdrop-filter:none;border-bottom-color:#3a2b33}
+body:not(.women-page) .search-box,body:not(.women-page) .search-res{background:#241b20;border-color:#3a2b33}
+/* Women Watches: full-width dusty rose */
+#women{background:#f2dce3;padding:28px 0 30px;margin-top:18px}
 .women-panel{background:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important;overflow:visible}
 .women-panel .wp-float,.sec-divider{display:none}
-.women-panel .women-title{animation:none;background:none;color:#b8336a;-webkit-text-fill-color:#b8336a}
-/* Videos + Our Collection: same single flat colour as the page */
+.women-panel .wp-kicker{color:#a8325e}
+.women-panel .women-title{animation:none;background:none;color:#7d2a4c;-webkit-text-fill-color:#7d2a4c}
+.women-panel .women-ic{border-color:#c2557f}
+.women-panel .card{border-color:#e6c3cf;box-shadow:0 8px 22px rgba(125,42,76,.12)}
+.women-panel .card:hover{border-color:#c2557f}
+.women-panel .card .img{background:#f8ecf0}
+.women-panel .card h3{color:#3a1f2c}
+.women-panel .card .price{color:#a8325e}
+.women-panel .badge{background:#a8325e;color:#fff}
+.women-panel .reel-more{background:linear-gradient(135deg,#c2557f,#8e2f56);color:#fff;box-shadow:0 6px 16px rgba(125,42,76,.3)}
+/* Videos + Our Collection: same flat plum-mocha as the page, gold accents */
 .vid-panel,.men-panel{background:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;overflow:visible}
 .vid-panel::before,.men-panel::before,.vid-sweep{display:none!important}
 .men-panel .head h2{animation:none;background:none;color:#f1d28a;-webkit-text-fill-color:#f1d28a}
+.men-panel .head p{color:#b9a7af}
+.men-panel .card{background:#241b20;border-color:#3a2b33}
+.men-panel .card .img{background:#1f171b}
+.men-panel .dot{background:#241b20;border-color:#1a1317}
+.vid-panel .reel{box-shadow:0 0 0 1.5px rgba(212,168,75,.4),0 10px 24px rgba(0,0,0,.5)}
 #reels{padding:26px 0 0}
 #collection{padding-top:34px}
+
+/* Top bar: Cash on Delivery · All India Delivery — moves sideways non-stop */
+.topbar{overflow:hidden;white-space:nowrap;padding:8px 0;background:linear-gradient(90deg,#c9a14a,#e6c47a,#c9a14a)}
+.tb-track{display:inline-flex;width:max-content;animation:tbScroll 22s linear infinite}
+.tb-track span{padding:0 28px}
+@keyframes tbScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.tb-track{animation:none}}
