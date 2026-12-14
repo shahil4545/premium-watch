@@ -22,6 +22,16 @@
   </div>
 </header>
 
+<!-- SEARCH -->
+<div class="wrap search-wrap">
+  <div class="search-box" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" id="q" placeholder="Search watches…" autocomplete="off" aria-label="Search watches">
+    <button type="button" id="qClear" aria-label="Clear search" hidden>✕</button>
+  </div>
+  <div class="search-res" id="qRes" hidden></div>
+</div>
+
 <!-- REELS (added from Admin → 🎬 Reels) -->
 <section id="reels" hidden>
   <div class="wrap">
@@ -89,6 +99,29 @@ loadCatalog().then(() => {
     document.getElementById("reels").hidden = false;
     keepReelsPlaying(row);
   }
+  /* Search bar under the header: type a watch or brand name → matching watches drop down */
+  const q = document.getElementById("q"), qRes = document.getElementById("qRes"), qClear = document.getElementById("qClear");
+  const compOf = id => (companies.find(c => c.id === id) || {}).name || "";
+  const esc = t => String(t).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+  const runSearch = () => {
+    const t = q.value.trim().toLowerCase(); qClear.hidden = !t;
+    if (!t) { qRes.hidden = true; qRes.innerHTML = ""; return; }
+    const words = t.split(/\s+/);
+    const hits = products.filter(p => { const hay = `${p.name} ${compOf(p.company)} ${p.badge || ""}`.toLowerCase(); return words.every(w => hay.includes(w)); });
+    qRes.innerHTML = hits.length ? hits.slice(0, 8).map(p => `
+      <a class="sr-item" href="product.html?id=${encodeURIComponent(p.id)}">
+        <span class="sr-img">${productViews(p)[0]}</span>
+        <span class="sr-txt"><b>${esc(p.name)}</b><small>${esc(compOf(p.company))}</small></span>
+        <span class="sr-price">${inr(p.price)}</span>
+      </a>`).join("") : `<p class="sr-none">No watches found for “${esc(q.value.trim())}”</p>`;
+    qRes.hidden = false;
+  };
+  q.addEventListener("input", runSearch);
+  q.addEventListener("focus", runSearch);
+  q.addEventListener("keydown", e => { if (e.key === "Escape") { q.value = ""; runSearch(); q.blur(); } });
+  qClear.onclick = () => { q.value = ""; runSearch(); q.focus(); };
+  document.addEventListener("click", e => { if (!e.target.closest(".search-wrap")) qRes.hidden = true; });
+
   const women = womenWatches();
   if (women.length) {
     document.getElementById("womenGrid").innerHTML = women.slice(0, 4).map(productCard).join("");
