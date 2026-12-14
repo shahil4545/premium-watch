@@ -445,3 +445,86 @@ function initCommon() {
   applySettings();
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); closeOrderForm(); } });
 }
+
+/* ===== Reels (Admin → Reels & Reviews) =====
+   A row of reel cards; tapping one opens a full-screen player where the customer
+   swipes up / down to the next reel, like Instagram Reels. */
+function mountReels(anchor, where = "afterend") {
+  const reels = (Array.isArray(S.reels) ? S.reels : []).filter(u => /^https:\/\//.test(u));
+  if (!reels.length || !anchor) return;
+  const h = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const sec = document.createElement("section");
+  sec.className = "reels";
+  sec.innerHTML = `
+      <div class="rl-head"><h2>🎬 Reels</h2><small>Tap to watch · swipe up for more</small></div>
+      <div class="rl-track">${reels.map((u, i) => `<button type="button" class="rl-card" data-reel="${i}" aria-label="Play reel ${i + 1}">
+        <video src="${h(u)}#t=0.1" muted loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video>
+        <span class="rl-play" aria-hidden="true">▶</span></button>`).join("")}</div>`;
+  anchor.insertAdjacentElement(where, sec);
+  const track = sec.querySelector(".rl-track");
+  /* small previews play silently only while on screen */
+  const prev = [...track.querySelectorAll("video")];
+  prev.forEach(v => { v.muted = true; v.setAttribute("muted", ""); });
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .5 });
+    prev.forEach(v => io.observe(v));
+  }
+
+  let ov = document.getElementById("reelView");
+  if (!ov) {
+    ov = document.createElement("div");
+    ov.id = "reelView"; ov.className = "rl-view"; ov.hidden = true;
+    ov.innerHTML = `<div class="rl-scroll"></div>
+      <button type="button" class="rl-x" aria-label="Close">✕</button>
+      <button type="button" class="rl-snd" aria-label="Sound on / off">🔇</button>
+      <div class="rl-hint">⬆️ Swipe up for next reel</div>`;
+    document.body.append(ov);
+  }
+  const scroller = ov.querySelector(".rl-scroll"), snd = ov.querySelector(".rl-snd");
+  let muted = true, io2 = null;
+  const vids = () => [...scroller.querySelectorAll("video")];
+  const setMuted = m => { muted = m; snd.textContent = m ? "🔇" : "🔊"; vids().forEach(v => v.muted = m); };
+  const close = () => {
+    if (io2) io2.disconnect();
+    vids().forEach(v => v.pause());
+    scroller.innerHTML = ""; ov.hidden = true; document.body.classList.remove("rl-open");
+    prev.forEach(v => v.play().catch(() => {}));
+  };
+  const open = start => {
+    prev.forEach(v => v.pause());
+    scroller.innerHTML = reels.map(u => `<div class="rl-slide"><video src="${h(u)}" loop playsinline preload="metadata" disablepictureinpicture disableremoteplayback></video><span class="rl-paused" aria-hidden="true">▶</span></div>`).join("");
+    ov.hidden = false; document.body.classList.add("rl-open");
+    const slides = [...scroller.children];
+    scroller.scrollTop = slides[start].offsetTop;
+    setMuted(muted);
+    io2 = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target.querySelector("video");
+      if (e.isIntersecting) { v.currentTime = 0; v.muted = muted; v.play().catch(() => { v.muted = true; setMuted(true); v.play().catch(() => {}); }); }
+      else v.pause();
+    }), { root: scroller, threshold: .6 });
+    slides.forEach(s => io2.observe(s));
+    const hint = ov.querySelector(".rl-hint");
+    hint.hidden = slides.length < 2; hint.classList.remove("gone");
+    setTimeout(() => hint.classList.add("gone"), 2500);
+  };
+  if (!ov.dataset.bound) {
+    ov.dataset.bound = "1";
+    ov.querySelector(".rl-x").onclick = close;
+    snd.onclick = () => setMuted(!muted);
+    scroller.addEventListener("click", e => {
+      const s = e.target.closest(".rl-slide"); if (!s) return;
+      const v = s.querySelector("video");
+      if (v.paused) { v.play().catch(() => {}); s.classList.remove("paused"); } else { v.pause(); s.classList.add("paused"); }
+    });
+    document.addEventListener("keydown", e => {
+      if (ov.hidden) return;
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); scroller.scrollBy({ top: (e.key === "ArrowDown" ? 1 : -1) * scroller.clientHeight, behavior: "smooth" }); }
+    });
+  }
+  track.addEventListener("click", e => {
+    const c = e.target.closest("[data-reel]"); if (!c) return;
+    setMuted(false); /* a tap is a user gesture, so sound is allowed */
+    open(+c.dataset.reel);
+  });
+}

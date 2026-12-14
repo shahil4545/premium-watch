@@ -277,7 +277,7 @@ function render() {
       <button class="tab ${tab === "orders" ? "on" : ""}" data-tab="orders">📦 Orders${pending ? `<span class="n">${pending}</span>` : ""}</button>
       <button class="tab ${tab === "products" ? "on" : ""}" data-tab="products">⌚ Watches (${allProducts.length})</button>
       <button class="tab ${tab === "companies" ? "on" : ""}" data-tab="companies">🏷️ Companies (${allCompanies.length})</button>
-      <button class="tab ${tab === "reviews" ? "on" : ""}" data-tab="reviews">⭐ Reviews (${Array.isArray(settings.reviews) ? settings.reviews.length : 0})</button>
+      <button class="tab ${tab === "reviews" ? "on" : ""}" data-tab="reviews">⭐ Reels &amp; Reviews</button>
       <button class="tab ${tab === "settings" ? "on" : ""}" data-tab="settings">⚙️ Settings</button>
     </nav>
     <div id="pane"></div>`;
@@ -523,7 +523,8 @@ async function renderSettingsMain() {
       c_phone: f.c_phone.value.replace(/\D/g, ""), c_whatsapp: f.c_whatsapp.value.replace(/\D/g, ""),
       c_email: f.c_email.value.trim(), c_instagram: f.c_instagram.value.trim(),
       c_facebook: f.c_facebook.value.trim(), c_address: f.c_address.value.trim(), c_hours: f.c_hours.value.trim(),
-      reviews: Array.isArray(settings.reviews) ? settings.reviews : []
+      reviews: Array.isArray(settings.reviews) ? settings.reviews : [],
+      reels: Array.isArray(settings.reels) ? settings.reels : []
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
@@ -562,12 +563,18 @@ function renderReviews() {
       </div>
       <p class="msg err" id="pushErr"></p>
     </div>
+    <div class="set" id="reelSet">
+      <h3>🎬 Reels</h3>
+      <p class="hint">Upload short vertical videos (Instagram / WhatsApp reels). They show on the home page and on every watch page above Customer Reviews. When a customer taps one it opens full screen, and they swipe <b>up / down</b> to the next reel, like Instagram. Use MP4, under 45 MB each.</p>
+      <div class="photos" id="reelPhs"></div>
+      <p class="msg err" id="reelErr"></p>
+    </div>
     <div class="set" id="revSet">
       <p class="hint">Upload real screenshots or short videos that customers sent you (WhatsApp, Instagram…). They show on every watch page under Cash on Delivery / Secure / Days and slide sideways on their own. Saved as soon as you add or remove one. Use MP4 for videos so they play on every phone.</p>
       <div class="photos" id="revPhs"></div>
       <p class="msg err" id="revErr"></p>
     </div>`;
-  bindReviews(); bindPush();
+  bindReviews(); bindReels(); bindPush();
   document.getElementById("revAdd").onclick = () => document.getElementById("revIn").click();
 }
 
@@ -647,6 +654,71 @@ function bindPush() {
   refresh().catch(() => {});
 }
 
+/* ===== Reels: vertical videos, stored in settings.reels ===== */
+function bindReels() {
+  const box = document.getElementById("reelPhs"), err = document.getElementById("reelErr");
+  const list = () => Array.isArray(settings.reels) ? settings.reels : [];
+  let pending = [];
+  box.insertAdjacentHTML("afterend", `
+    <div class="rv-bar" id="reelBar" hidden>
+      <span id="reelBarTxt"></span>
+      <button type="button" class="btn btn-ghost sm-btn" id="reelCancel">Cancel</button>
+      <button type="button" class="btn btn-gold sm-btn" id="reelSave">✅ Save Reels</button>
+    </div>`);
+  const vid = u => `<video src="${esc(u)}" muted loop playsinline autoplay preload="metadata"></video>`;
+  const draw = () => {
+    const all = list();
+    box.innerHTML = all.map((u, i) => `<div class="ph rv">${vid(u)}<span class="main">${i + 1}</span>${i ? `<button type="button" class="rv-ed" data-rlup="${i}" aria-label="Move earlier">⬅️</button>` : ""}<button type="button" data-rlrm="${i}" aria-label="Remove">✕</button></div>`).join("")
+      + pending.map((p, i) => `<div class="ph rv new">${vid(p.url)}<span class="main">NEW</span><button type="button" data-rlpend="${i}" aria-label="Remove">✕</button></div>`).join("")
+      + `<label class="ph rv add" title="Add reel">+<input type="file" accept="video/*" multiple hidden id="reelIn"></label>`;
+    document.getElementById("reelBar").hidden = !pending.length;
+    document.getElementById("reelBarTxt").textContent = `${pending.length} new reel${pending.length === 1 ? "" : "s"} not saved yet`;
+    document.getElementById("reelIn").onchange = e => {
+      const files = [...e.target.files].filter(f => /^video\//.test(f.type) || /\.(mp4|mov|m4v|webm|3gp)$/i.test(f.name)); if (!files.length) return;
+      err.textContent = "";
+      const big = files.filter(f => f.size > 45 * 1024 * 1024);
+      if (big.length) err.textContent = `${big.length} video${big.length === 1 ? " is" : "s are"} too big (over 45 MB) and ${big.length === 1 ? "was" : "were"} skipped. Send a shorter or smaller video.`;
+      pending.push(...files.filter(f => f.size <= 45 * 1024 * 1024).map(file => ({ file, url: URL.createObjectURL(file) })));
+      draw();
+    };
+  };
+  const save = async next => {
+    const data = { ...settings, reels: next }; delete data._db;
+    const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+    if (error) throw error;
+    settings.reels = next;
+  };
+  const clearPending = () => { pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; };
+  document.getElementById("reelCancel").onclick = () => { clearPending(); err.textContent = ""; draw(); };
+  document.getElementById("reelSave").onclick = async () => {
+    if (!pending.length) return;
+    const bar = document.getElementById("reelBar"), txt = document.getElementById("reelBarTxt");
+    bar.classList.add("busy"); box.classList.add("busy"); err.textContent = "";
+    const next = [...list()];
+    try {
+      for (let i = 0; i < pending.length; i++) { txt.textContent = `Uploading ${i + 1} of ${pending.length}…`; next.push(await uploadPhoto(pending[i].file, "reels")); }
+      await save(next);
+      const n = pending.length; clearPending();
+      toast(`${n} reel${n === 1 ? "" : "s"} saved ✓`);
+    } catch (x) { err.textContent = "Upload error: " + x.message + " — nothing was saved, try Save again."; }
+    bar.classList.remove("busy"); box.classList.remove("busy"); draw();
+  };
+  box.onclick = async e => {
+    const pb = e.target.closest("[data-rlpend]");
+    if (pb) { const [p] = pending.splice(+pb.dataset.rlpend, 1); URL.revokeObjectURL(p.url); draw(); return; }
+    const up = e.target.closest("[data-rlup]");
+    const rm = e.target.closest("[data-rlrm]");
+    if (!up && !rm) return;
+    let next = [...list()];
+    if (up) { const i = +up.dataset.rlup; [next[i - 1], next[i]] = [next[i], next[i - 1]]; }
+    else { if (!confirm("Remove this reel from the website?")) return; next = next.filter((_, i) => i !== +rm.dataset.rlrm); }
+    box.classList.add("busy");
+    try { await save(next); toast(up ? "Order changed" : "Removed"); } catch (x) { err.textContent = "Error: " + x.message; }
+    box.classList.remove("busy"); draw();
+  };
+  draw();
+}
+
 /* ===== Customer review screenshots (stored in settings.reviews) ===== */
 function bindReviews() {
   const box = document.getElementById("revPhs"), err = document.getElementById("revErr");
@@ -681,7 +753,6 @@ function bindReviews() {
     const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
     if (error) throw error;
     settings.reviews = next;
-    const tb = document.querySelector('[data-tab="reviews"]'); if (tb) tb.textContent = `⭐ Reviews (${next.length})`;
   };
   const clearPending = () => { pending.forEach(p => URL.revokeObjectURL(p.url)); pending = []; };
   document.getElementById("revCancel").onclick = () => { clearPending(); err.textContent = ""; draw(); };

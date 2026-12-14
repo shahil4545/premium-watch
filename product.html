@@ -105,6 +105,7 @@ loadCatalog().then(() => {
           : `<img src="${h(u)}" alt="Customer review ${i + 1}" loading="lazy" decoding="async">`}</button>`).join("")}</div>
         <div class="rv-dots" id="rvDots">${revs.length > 1 ? revs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : ""}</div>
       </section>`);
+    mountReels(root.querySelector(".details .assure-list"));
     const track = document.getElementById("rvTrack");
     if (track) {
       const cards = [...track.children];

@@ -94,6 +94,7 @@ loadCatalog().then(() => {
     showCompany(b.dataset.c);
     document.querySelector("#collection .head").scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  mountReels(document.getElementById("circles"), "beforebegin");
   showCompany(new URLSearchParams(location.search).get("company"));
   initCommon();
 });
