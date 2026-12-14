@@ -455,10 +455,9 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 /* Reels above Our Collection — 2 fit on a phone screen, loop on their own, no controls */
 #reels{padding:18px 0 0}
 #reels[hidden]{display:none}
-.reels{display:flex;gap:12px;max-width:412px;margin:0 auto;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-.reels::-webkit-scrollbar{display:none}
-.reels.one{justify-content:center}
-.reel{flex:0 0 calc((100% - 12px) / 2);scroll-snap-align:start;width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;pointer-events:none;display:block}
+.reels{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:12px;justify-content:center}
+.reels.one{grid-template-columns:minmax(0,200px)}
+.reel{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;background:#000;pointer-events:none;display:block}
 .reel::-webkit-media-controls,.reel::-webkit-media-controls-enclosure{display:none!important}
 .reel-more-row{display:flex;justify-content:flex-end;max-width:412px;margin:8px auto 0}
 .reel-more{color:var(--gold,#d4a53c);font-weight:700;font-size:14px;text-decoration:none;padding:6px 2px}

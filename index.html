@@ -67,22 +67,10 @@ loadCatalog().then(() => {
   if (reels.length) {
     const row = document.getElementById("reelRow");
     row.classList.toggle("one", reels.length === 1);
-    row.replaceChildren(...reels.map(makeReel));
+    row.replaceChildren(...reels.slice(0, 2).map(makeReel));
     document.getElementById("reelMore").hidden = reels.length <= 2;
     document.getElementById("reels").hidden = false;
     keepReelsPlaying(row);
-    /* Slide on their own: move one reel every 3 s, back to the start after the last */
-    if (reels.length > 2) {
-      let hold = 0;
-      const pauseAuto = () => { hold = Date.now() + 6000; };
-      ["touchstart", "pointerdown", "wheel"].forEach(ev => row.addEventListener(ev, pauseAuto, { passive: true }));
-      setInterval(() => {
-        if (document.hidden || Date.now() < hold) return;
-        const step = row.firstElementChild.getBoundingClientRect().width + 12;
-        const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
-        row.scrollTo({ left: atEnd ? 0 : row.scrollLeft + step, behavior: "smooth" });
-      }, 3000);
-    }
   }
   const renderGrid = list => document.getElementById("products").innerHTML = list.length ? list.map(p => `
     <a class="card" href="product.html?id=${p.id}">
