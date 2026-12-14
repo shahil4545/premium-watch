@@ -103,8 +103,8 @@ loadCatalog().then(() => {
       row.replaceChildren(...mainVids.map(u => { const c = document.createElement("div"); c.className = "reel-card"; const w = document.createElement("div"); w.className = "reel-vid main-vid"; w.append(makeReel(u)); c.append(w); return c; }));
     } else {
       row.classList.toggle("one", reels.length === 1);
-      /* Tapping a reel opens the Videos page */
-      row.replaceChildren(...reels.slice(0, 2).map(u => makeReelCard(u, () => { location.href = "reels.html"; })));
+      /* Tapping a reel opens the Videos page; home shows only the price (Order Now is on the Videos page) */
+      row.replaceChildren(...reels.slice(0, 2).map(u => makeReelCard(u, () => { location.href = "reels.html"; }, true)));
     }
     document.getElementById("reelMore").hidden = !reels.length;
     document.getElementById("reels").hidden = false;

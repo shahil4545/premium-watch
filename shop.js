@@ -466,7 +466,7 @@ const reelId = u => decodeURIComponent(String(u).split("?")[0].split("/").pop())
 const reelBrands = () => (Array.isArray(S.reel_brands) ? S.reel_brands : []).filter(Boolean);
 const reelCompany = u => (S.reel_companies || {})[u] || "";
 const reelProduct = u => { const m = S.reel_products || {}; return m[u] ? findProduct(m[u]) : null; };
-function makeReelCard(u, onVideoTap) {
+function makeReelCard(u, onVideoTap, priceOnly) {
   const card = document.createElement("div"); card.className = "reel-card";
   const vw = document.createElement("div"); vw.className = "reel-vid"; vw.append(makeReel(u));
   if (onVideoTap) vw.onclick = onVideoTap;
@@ -486,7 +486,7 @@ function makeReelCard(u, onVideoTap) {
   const foot = document.createElement("div"); foot.className = "reel-foot";
   const pr = document.createElement("div"); pr.className = "reel-price";
   pr.innerHTML = price ? `<b>${inr(price)}</b>${mrp ? `<s>${inr(mrp)}</s>` : ""}` : "";
-  foot.append(pr, wa);
+  if (priceOnly) foot.append(pr); else foot.append(pr, wa);
   card.append(foot);
   return card;
 }
