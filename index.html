@@ -32,6 +32,16 @@
   <div class="search-res" id="qRes" hidden></div>
 </div>
 
+<!-- TRUST STRIP -->
+<div class="wrap">
+  <div class="trust-strip" id="trustStrip">
+    <div class="ts-item"><span class="ts-ic">💵</span><b data-s="pay">Cash on Delivery</b><small>Pay only when it reaches you</small></div>
+    <div class="ts-item"><span class="ts-ic">🚚</span><b>All India Delivery</b><small id="tsDays">3–5 Days</small></div>
+    <div class="ts-item"><span class="ts-ic">🎥</span><b>Real Photos &amp; Videos</b><small>Every watch shot by us</small></div>
+    <div class="ts-item"><span class="ts-ic">💬</span><b>WhatsApp Support</b><small>Ask anything before you buy</small></div>
+  </div>
+</div>
+
 <!-- WOMEN WATCHES (tick 👩 Women on a watch in Admin → Watches) -->
 <section id="women" hidden>
   <div class="wrap">
@@ -68,6 +78,26 @@
       <p>Pick the watch you like and place your order</p>
     </div>
     <div class="grid" id="products"></div>
+    </div>
+  </div>
+</section>
+
+<!-- HAPPY CUSTOMERS (real screenshots/videos from Admin → ⭐ Reviews) -->
+<section id="happy" hidden>
+  <div class="wrap">
+    <div class="head"><h2>Happy Customers</h2><p>Real messages from people who bought from us</p></div>
+  </div>
+  <div class="hc-strip"><div class="hc-track" id="hcTrack"></div></div>
+</section>
+
+<!-- HOW TO ORDER -->
+<section id="how" class="how">
+  <div class="wrap">
+    <div class="head"><h2>How to Order</h2><p>Simple, safe and no advance payment</p></div>
+    <div class="how-steps">
+      <div class="how-step"><span class="how-n">1</span><b>Choose your watch</b><small>See the real photos and videos</small></div>
+      <div class="how-step"><span class="how-n">2</span><b>Order in 1 minute</b><small>Fill your address or message us on WhatsApp</small></div>
+      <div class="how-step"><span class="how-n">3</span><b>Pay at your door</b><small>Cash on Delivery — pay when the watch reaches you</small></div>
     </div>
   </div>
 </section>
@@ -132,6 +162,31 @@ loadCatalog().then(() => {
   q.addEventListener("keydown", e => { if (e.key === "Escape") { q.value = ""; runSearch(); q.blur(); } });
   qClear.onclick = () => { q.value = ""; runSearch(); q.focus(); };
   document.addEventListener("click", e => { if (!e.target.closest(".search-wrap")) qRes.hidden = true; });
+
+  /* Trust strip: delivery days from Admin → Settings */
+  document.getElementById("tsDays").textContent = S.delivery_days || "3–5 Days";
+
+  /* Happy Customers: the real review screenshots/videos from Admin → ⭐ Reviews, moving sideways on a loop */
+  const revs = (Array.isArray(S.reviews) ? S.reviews : []).filter(u => /^https:\/\//.test(u));
+  if (revs.length) {
+    const isVid = u => /\.(mp4|webm|mov|m4v|3gp|ogv|mkv)(\?|$)/i.test(u);
+    const card = u => { const b = document.createElement("a"); b.className = "hc-card"; b.href = u; b.target = "_blank"; b.rel = "noopener";
+      if (isVid(u)) { const v = document.createElement("video"); Object.assign(v, { src: u, muted: true, loop: true, autoplay: true, playsInline: true, preload: "metadata" }); v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); b.append(v); }
+      else { const i = document.createElement("img"); i.src = u; i.alt = "Customer review"; i.loading = "lazy"; i.decoding = "async"; b.append(i); }
+      return b; };
+    const track = document.getElementById("hcTrack");
+    const reps = Math.max(2, Math.ceil(8 / revs.length)) * 2; /* enough copies to fill the screen, even count for a seamless loop */
+    for (let k = 0; k < reps; k++) revs.forEach(u => track.append(card(u)));
+    track.style.animationDuration = (revs.length * reps * 2.5) + "s";
+    document.getElementById("happy").hidden = false;
+  }
+
+  /* Floating WhatsApp button */
+  const waFab = document.createElement("a");
+  waFab.className = "wa-fab"; waFab.target = "_blank"; waFab.rel = "noopener"; waFab.setAttribute("aria-label", "Chat on WhatsApp");
+  waFab.href = waUrl("Hi, I'd like to know more about your watches");
+  waFab.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>`;
+  document.body.append(waFab);
 
   const women = womenWatches();
   if (women.length) {
