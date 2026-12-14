@@ -22,6 +22,11 @@
   </div>
 </header>
 
+<!-- REELS (added from Admin → 🎬 Reels) -->
+<section id="reels" hidden>
+  <div class="wrap"><div class="reels" id="reelRow"></div></div>
+</section>
+
 <!-- COLLECTION -->
 <section id="collection">
   <div class="wrap">
@@ -55,6 +60,22 @@
 <script src="shop.js"></script>
 <script>
 loadCatalog().then(() => {
+  const reels = (Array.isArray(S.reels) ? S.reels : []).filter(u => /^https:\/\//.test(u));
+  if (reels.length) {
+    const row = document.getElementById("reelRow");
+    row.classList.toggle("one", reels.length === 1);
+    row.replaceChildren(...reels.map(u => {
+      const v = document.createElement("video");
+      Object.assign(v, { src: u, muted: true, loop: true, autoplay: true, playsInline: true, preload: "auto", disablePictureInPicture: true });
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+      v.className = "reel";
+      v.addEventListener("pause", () => { if (!document.hidden) v.play().catch(() => {}); });
+      return v;
+    }));
+    document.getElementById("reels").hidden = false;
+    row.querySelectorAll("video").forEach(v => v.play().catch(() => {}));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) row.querySelectorAll("video").forEach(v => v.play().catch(() => {})); });
+  }
   const renderGrid = list => document.getElementById("products").innerHTML = list.length ? list.map(p => `
     <a class="card" href="product.html?id=${p.id}">
       <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0]}</div>

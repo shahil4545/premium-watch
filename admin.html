@@ -277,11 +277,12 @@ function render() {
       <button class="tab ${tab === "orders" ? "on" : ""}" data-tab="orders">📦 Orders${pending ? `<span class="n">${pending}</span>` : ""}</button>
       <button class="tab ${tab === "products" ? "on" : ""}" data-tab="products">⌚ Watches (${allProducts.length})</button>
       <button class="tab ${tab === "companies" ? "on" : ""}" data-tab="companies">🏷️ Companies (${allCompanies.length})</button>
+      <button class="tab ${tab === "reels" ? "on" : ""}" data-tab="reels">🎬 Reels (${Array.isArray(settings.reels) ? settings.reels.length : 0})</button>
       <button class="tab ${tab === "reviews" ? "on" : ""}" data-tab="reviews">⭐ Reviews (${Array.isArray(settings.reviews) ? settings.reviews.length : 0})</button>
       <button class="tab ${tab === "settings" ? "on" : ""}" data-tab="settings">⚙️ Settings</button>
     </nav>
     <div id="pane"></div>`;
-  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, reviews: renderReviews, settings: renderSettings })[tab]();
+  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, reels: renderReels, reviews: renderReviews, settings: renderSettings })[tab]();
 }
 app.addEventListener("click", e => {
   const t = e.target.closest("[data-tab]");
@@ -523,7 +524,8 @@ async function renderSettingsMain() {
       c_phone: f.c_phone.value.replace(/\D/g, ""), c_whatsapp: f.c_whatsapp.value.replace(/\D/g, ""),
       c_email: f.c_email.value.trim(), c_instagram: f.c_instagram.value.trim(),
       c_facebook: f.c_facebook.value.trim(), c_address: f.c_address.value.trim(), c_hours: f.c_hours.value.trim(),
-      reviews: Array.isArray(settings.reviews) ? settings.reviews : []
+      reviews: Array.isArray(settings.reviews) ? settings.reviews : [],
+      reels: Array.isArray(settings.reels) ? settings.reels : []
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
@@ -569,6 +571,62 @@ function renderReviews() {
     </div>`;
   bindReviews(); bindPush();
   document.getElementById("revAdd").onclick = () => document.getElementById("revIn").click();
+}
+
+/* ===== Reels tab: videos shown above "Our Collection" on the home page (stored in settings.reels) ===== */
+function renderReels() {
+  const pane = document.getElementById("pane");
+  if (settingsMissing) { pane.innerHTML = `<p class="empty2">Reels need the settings table. Open ⚙️ Settings for the one-time setup.</p>`; return; }
+  pane.innerHTML = `
+    <div class="bar"><h2>Reels</h2><button type="button" class="btn btn-gold sm-btn" id="reelAdd">+ Add Reel</button></div>
+    <div class="set">
+      <p class="hint">Upload reel videos here. They show on the home page above <b>Our Collection</b> and play on a loop by themselves — no pause button, no sound. Use MP4 so they play on every phone. Up to 45 MB each.</p>
+      <div class="photos" id="reelPhs"></div>
+      <p class="hint" id="reelTxt"></p>
+      <p class="msg err" id="reelErr"></p>
+    </div>`;
+  const box = document.getElementById("reelPhs"), err = document.getElementById("reelErr"), txt = document.getElementById("reelTxt");
+  const list = () => Array.isArray(settings.reels) ? settings.reels : [];
+  const save = async next => {
+    const data = { ...settings, reels: next }; delete data._db;
+    const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+    if (error) throw error;
+    settings.reels = next;
+    const tb = document.querySelector('[data-tab="reels"]'); if (tb) tb.textContent = `🎬 Reels (${next.length})`;
+  };
+  const draw = () => {
+    box.innerHTML = list().map((u, i) => `<div class="ph rv"><video src="${esc(u)}" muted loop playsinline autoplay></video>`
+      + `${i ? `<button type="button" class="rv-ed" data-rlup="${i}" aria-label="Move left">◀</button>` : ""}`
+      + `<button type="button" data-rlrm="${i}" aria-label="Remove">✕</button></div>`).join("")
+      + `<label class="ph rv add" title="Add reel">+<input type="file" accept="video/*" multiple hidden id="reelIn"></label>`;
+    document.getElementById("reelIn").onchange = async e => {
+      const files = [...e.target.files]; if (!files.length) return;
+      err.textContent = "";
+      const ok = files.filter(f => /^video\//.test(f.type) && f.size <= 45 * 1024 * 1024);
+      if (ok.length < files.length) err.textContent = `${files.length - ok.length} file(s) skipped — only videos up to 45 MB.`;
+      if (!ok.length) return;
+      box.classList.add("busy");
+      const next = [...list()];
+      try {
+        for (let i = 0; i < ok.length; i++) { txt.textContent = `Uploading ${i + 1} of ${ok.length}… keep this page open`; next.push(await uploadPhoto(ok[i], "reels")); }
+        await save(next); toast(`${ok.length} reel${ok.length === 1 ? "" : "s"} added ✓`);
+      } catch (x) { err.textContent = "Upload error: " + x.message + " — try again."; }
+      txt.textContent = ""; box.classList.remove("busy"); draw();
+    };
+  };
+  box.onclick = async e => {
+    const up = e.target.closest("[data-rlup]");
+    const rm = e.target.closest("[data-rlrm]");
+    if (!up && !rm) return;
+    let next = [...list()];
+    if (up) { const i = +up.dataset.rlup; [next[i - 1], next[i]] = [next[i], next[i - 1]]; }
+    else { if (!confirm("Remove this reel from the website?")) return; next = next.filter((_, i) => i !== +rm.dataset.rlrm); }
+    box.classList.add("busy"); err.textContent = "";
+    try { await save(next); toast(up ? "Moved ✓" : "Removed"); } catch (x) { err.textContent = "Error: " + x.message; }
+    box.classList.remove("busy"); draw();
+  };
+  document.getElementById("reelAdd").onclick = () => document.getElementById("reelIn").click();
+  draw();
 }
 
 /* ===== New order notifications (Web Push) ===== */
