@@ -458,6 +458,7 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .reels{display:grid;grid-template-columns:repeat(2,minmax(0,200px));gap:12px;justify-content:center}
 .reel-card{display:flex;flex-direction:column;gap:6px;min-width:0}
 #reelRow .reel-vid{cursor:pointer}
+#reelRow .reel-vid.main-vid{cursor:default}
 .reel-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:34px}
 .reel-price{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0}
 .reel-price b{color:#f5b301;font-size:15px}

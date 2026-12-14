@@ -95,6 +95,11 @@
   .reel-item{display:flex;flex-direction:column;gap:4px;width:96px}
   .reel-item .ph.rv{width:96px;height:170px}
   .reel-pick{width:96px;font-size:11px;padding:4px;border-radius:6px;background:var(--card);color:var(--text);border:1px solid var(--line)}
+  .main-vids{border-color:var(--gold)}
+  .main-vids h3{margin:0}
+  .ph.rv.main-slot{width:110px;height:196px}
+  .ph.rv.add.main-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  .ph.rv.add.main-slot small{font-size:11px;font-weight:700}
   .reel-save{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:6px}
   .reel-save span{color:var(--gold2);font-weight:700;font-size:13px}
   .reel-save .pulse{box-shadow:0 0 0 3px rgba(212,165,60,.35)}
@@ -558,7 +563,8 @@ async function renderSettingsMain() {
       reel_prices: settings.reel_prices || {},
       reel_companies: settings.reel_companies || {},
       reel_brands: settings.reel_brands || [],
-      women: settings.women || []
+      women: settings.women || [],
+      home_videos: settings.home_videos || []
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
@@ -611,6 +617,13 @@ function renderReels() {
   const pane = document.getElementById("pane");
   if (settingsMissing) { pane.innerHTML = `<p class="empty2">Reels need the settings table. Open ⚙️ Settings for the one-time setup.</p>`; return; }
   pane.innerHTML = `
+    <div class="set main-vids">
+      <h3>⭐ Main videos — top of the home page (2 videos)</h3>
+      <p class="hint">These 2 videos are the first thing customers see on the home page — use them for trust videos (you on camera, real customers, packing…). They loop on their own with no pause button. Upload saves straight away. If this is empty, the first 2 reels below are shown there instead.</p>
+      <div class="photos" id="mainPhs"></div>
+      <p class="hint" id="mainTxt"></p>
+      <p class="msg err" id="mainErr"></p>
+    </div>
     <div class="bar"><h2>Reels</h2><button type="button" class="btn btn-gold sm-btn" id="reelAdd">+ Add Reel</button></div>
     <div class="set">
       <p class="hint">Upload reel videos here. They show on the home page above <b>Our Collection</b> and play on a loop by themselves — no pause button, no sound. Use MP4 so they play on every phone. Up to 45 MB each.</p>
@@ -626,6 +639,7 @@ function renderReels() {
       <p class="msg err" id="reelErr"></p>
       <div class="reel-save"><span id="reelDirty"></span><button type="button" class="btn btn-gold" id="reelSave">✅ Save</button></div>
     </div>`;
+  bindMainVideos();
   const box = document.getElementById("reelPhs"), err = document.getElementById("reelErr"), txt = document.getElementById("reelTxt");
   const list = () => Array.isArray(settings.reels) ? settings.reels : [];
   const links = () => settings.reel_products || {};
@@ -725,6 +739,46 @@ function renderReels() {
     box.classList.remove("busy"); draw();
   };
   document.getElementById("reelAdd").onclick = () => document.getElementById("reelIn").click();
+  draw();
+}
+
+/* ===== ⭐ Main videos: the 2 videos at the very top of the home page (stored in settings.home_videos) ===== */
+function bindMainVideos() {
+  const box = document.getElementById("mainPhs"), err = document.getElementById("mainErr"), txt = document.getElementById("mainTxt");
+  if (!box) return;
+  const list = () => (Array.isArray(settings.home_videos) ? settings.home_videos : []).slice(0, 2);
+  const save = async next => {
+    const data = { ...settings, home_videos: next }; delete data._db;
+    const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+    if (error) throw error;
+    settings.home_videos = next;
+  };
+  const draw = () => {
+    const l = list();
+    box.innerHTML = [0, 1].map(i => l[i]
+      ? `<div class="ph rv main-slot"><video src="${esc(l[i])}" muted loop playsinline autoplay></video><span class="main">${i + 1}</span><button type="button" data-mvrm="${i}" aria-label="Remove">✕</button></div>`
+      : `<label class="ph rv add main-slot" title="Upload video ${i + 1}">+<small>Video ${i + 1}</small><input type="file" accept="video/*" hidden data-mvin="${i}"></label>`).join("");
+  };
+  box.onchange = async e => {
+    const inp = e.target.closest("[data-mvin]"); if (!inp) return;
+    const f = inp.files[0]; if (!f) return;
+    err.textContent = "";
+    if (!/^video\//.test(f.type) || f.size > 45 * 1024 * 1024) { err.textContent = "Please choose a video up to 45 MB (MP4 is best)."; return; }
+    box.classList.add("busy"); txt.textContent = "Uploading… keep this page open";
+    try {
+      const url = await uploadPhoto(f, "home");
+      const next = list(); next[+inp.dataset.mvin] = url;
+      await save(next.filter(Boolean)); toast("Main video saved ✓");
+    } catch (x) { err.textContent = "Upload error: " + x.message + " — try again."; }
+    txt.textContent = ""; box.classList.remove("busy"); draw();
+  };
+  box.onclick = async e => {
+    const b = e.target.closest("[data-mvrm]"); if (!b) return;
+    if (!confirm("Remove this main video from the home page?")) return;
+    box.classList.add("busy"); err.textContent = "";
+    try { await save(list().filter((_, i) => i !== +b.dataset.mvrm)); toast("Removed"); } catch (x) { err.textContent = "Error: " + x.message; }
+    box.classList.remove("busy"); draw();
+  };
   draw();
 }
 
