@@ -593,24 +593,23 @@ body.women-page{
 .wp-float.in-panel i{animation-duration:11s}
 @media (max-width:700px){.women-panel{border-radius:22px;padding:20px 12px 18px}}
 
-/* Home: Our Collection in a sharp, gents-style panel (navy steel + carbon pattern + gold) */
-.men-panel{position:relative;overflow:hidden;border-radius:28px;padding:30px 18px 26px;border:1.5px solid #2b3b57;
+/* Home: Our Collection — same gold spotlight design as the videos panel */
+.men-panel{position:relative;overflow:hidden;border-radius:28px;padding:30px 18px 26px;border:1.5px solid #3a2f1c;
   background:
-    radial-gradient(90% 60% at 50% 0%,rgba(212,168,75,.16),transparent 60%),
-    repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 9px),
-    repeating-linear-gradient(-45deg,rgba(0,0,0,.25) 0 2px,transparent 2px 9px),
-    linear-gradient(160deg,#121b2c 0%,#0b111c 55%,#151d2b 100%);
-  box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)}
+    radial-gradient(60% 45% at 50% 0%,rgba(241,210,138,.22),transparent 70%),
+    radial-gradient(50% 40% at 0% 100%,rgba(180,60,40,.16),transparent 70%),
+    radial-gradient(50% 40% at 100% 100%,rgba(212,168,75,.12),transparent 70%),
+    linear-gradient(180deg,#1c1710 0%,#0f0d0a 60%,#14110c 100%);
+  box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
 .men-panel::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#d4a84b,#f1d28a,#d4a84b,transparent)}
-.men-panel .head h2{background:linear-gradient(90deg,#f1d28a,#d4a84b,#fff3cf,#d4a84b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wShine 7s linear infinite;letter-spacing:.01em}
-.men-panel .head p{color:#9fb0c8}
-.men-panel .card{background:linear-gradient(180deg,#18212f,#121925);border:1px solid #2b3b57;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.45);transition:transform .2s,border-color .2s,box-shadow .2s}
-.men-panel .card:hover{transform:translateY(-4px);border-color:#d4a84b;box-shadow:0 14px 30px rgba(212,168,75,.18)}
-.men-panel .card .img{background:#0e141f}
-.men-panel .card h3{color:#eef2f8}
+.men-panel > *:not(.vid-sweep){position:relative;z-index:1}
+.men-panel .head h2{background:linear-gradient(90deg,#f1d28a,#d4a84b,#fff3cf,#d4a84b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wShine 7s linear infinite}
+.men-panel .head p{color:#b9ab8f}
+.men-panel .card{background:linear-gradient(180deg,#1d1912,#15120d);border:1px solid #3a2f1c;border-radius:18px;box-shadow:0 10px 24px rgba(0,0,0,.5);transition:transform .2s,border-color .2s,box-shadow .2s}
+.men-panel .card:hover{transform:translateY(-4px);border-color:#d4a84b;box-shadow:0 14px 30px rgba(212,168,75,.2)}
+.men-panel .card .img{background:#120f0b}
 .men-panel .card .price{color:#f1d28a}
-.men-panel .card .price s{color:#6f7f96}
-.men-panel .dot{background:#141c2a;border-color:#0b111c}
+.men-panel .dot{background:#1a1510;border-color:#0f0d0a}
 @media (max-width:700px){.men-panel{border-radius:22px;padding:22px 12px 18px}}
 
 /* Home: videos in a cinematic spotlight panel */
