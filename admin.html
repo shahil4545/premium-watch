@@ -291,12 +291,13 @@ function render() {
       <button class="tab ${tab === "orders" ? "on" : ""}" data-tab="orders">📦 Orders${pending ? `<span class="n">${pending}</span>` : ""}</button>
       <button class="tab ${tab === "products" ? "on" : ""}" data-tab="products">⌚ Watches (${allProducts.length})</button>
       <button class="tab ${tab === "companies" ? "on" : ""}" data-tab="companies">🏷️ Companies (${allCompanies.length})</button>
+      <button class="tab ${tab === "women" ? "on" : ""}" data-tab="women">👩 Women Watches (${allProducts.filter(p => (settings.women || []).includes(p.id)).length})</button>
       <button class="tab ${tab === "reels" ? "on" : ""}" data-tab="reels">🎬 Reels (${Array.isArray(settings.reels) ? settings.reels.length : 0})</button>
       <button class="tab ${tab === "reviews" ? "on" : ""}" data-tab="reviews">⭐ Reviews (${Array.isArray(settings.reviews) ? settings.reviews.length : 0})</button>
       <button class="tab ${tab === "settings" ? "on" : ""}" data-tab="settings">⚙️ Settings</button>
     </nav>
     <div id="pane"></div>`;
-  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, reels: renderReels, reviews: renderReviews, settings: renderSettings })[tab]();
+  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, women: renderWomen, reels: renderReels, reviews: renderReviews, settings: renderSettings })[tab]();
 }
 app.addEventListener("click", e => {
   const t = e.target.closest("[data-tab]");
@@ -362,6 +363,43 @@ function productThumb(p) {
   return p.photos && p.photos.length ? `<img src="${esc(p.photos[0])}" alt="">` : watchSvg(p);
 }
 const stockTimers = {}, stockSaved = {};
+/* ===== 👩 Women Watches tab: watches listed in settings.women (shown in the Women Watches section of the website) ===== */
+function renderWomen() {
+  const ids = Array.isArray(settings.women) ? settings.women : [];
+  const list = allProducts.filter(p => ids.includes(p.id));
+  document.getElementById("pane").innerHTML = `
+    <div class="bar"><h2>Women Watches</h2><button class="btn btn-gold sm-btn" id="addW">+ Add Women Watch</button></div>
+    <p class="hint" style="margin:0 0 12px">Tap <b>+ Add Women Watch</b>, upload the photos, fill name and price, and save. It shows in the <b>Women Watches</b> section on the website.</p>
+    <div class="list">
+      ${list.length ? list.map(p => `
+        <div class="item">
+          <div class="th">${productThumb(p)}</div>
+          <div class="info">
+            <b>${esc(p.name)}${p.active ? "" : `<span class="pill off">Hidden</span>`}</b>
+            <small>${esc(compName(p.company))} · ${inr(p.price)} <s>${inr(p.mrp)}</s></small>
+          </div>
+          <div class="acts">
+            <button type="button" class="btn btn-ghost sm-btn" data-wout="${esc(p.id)}">Remove from Women</button>
+            <button class="btn btn-gold sm-btn" data-wedit="${esc(p.id)}">✏️ Edit</button>
+          </div>
+        </div>`).join("") : `<p class="empty2">No women watches yet. Tap "+ Add Women Watch".</p>`}
+    </div>`;
+  document.getElementById("addW").onclick = () => {
+    if (settingsMissing) { toast("Open ⚙️ Settings for the one-time setup first"); return; }
+    editProduct(null, { women: true });
+  };
+  document.querySelectorAll("[data-wedit]").forEach(b => b.onclick = () => editProduct(allProducts.find(p => p.id === b.dataset.wedit)));
+  document.querySelectorAll("[data-wout]").forEach(b => b.onclick = async () => {
+    if (!confirm("Remove this watch from Women Watches? (The watch itself is not deleted.)")) return;
+    const next = ids.filter(x => x !== b.dataset.wout);
+    const data = { ...settings, women: next }; delete data._db;
+    b.disabled = true;
+    const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+    if (error) { b.disabled = false; toast("Error: " + error.message); return; }
+    settings.women = next; toast("Removed from Women Watches"); render();
+  });
+}
+
 function renderProducts() {
   document.getElementById("pane").innerHTML = `
     <div class="bar"><h2>Watches</h2><div class="bar-btns"><button class="btn btn-ghost sm-btn" id="impP">⇅ Import / Export</button><button class="btn btn-gold sm-btn" id="addP">+ Add Watch</button></div></div>
@@ -1188,7 +1226,7 @@ async function uploadPhoto(file, folder) {
   return sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
 }
 
-function editProduct(p) {
+function editProduct(p, opts = {}) {
   const isNew = !p;
   p = p || { name: "", company: allCompanies[0] ? allCompanies[0].id : null, price: "", mrp: "", badge: "", description: "", photos: [], specs: [], active: true, dial: "#1b2a44", band: "#c9ccd1" };
   let photos = [...(p.photos || [])];
@@ -1204,7 +1242,7 @@ function editProduct(p) {
     + `<label class="ph add" title="Add photo">+<input type="file" accept="image/*" multiple hidden id="phIn"></label>`;
   const specHtml = () => specs.map((s, i) => `
       <div class="specrow"><input data-sk="${i}" value="${esc(s[0])}" placeholder="eg. Dial size"><input data-sv="${i}" value="${esc(s[1])}" placeholder="eg. 42 mm"><button type="button" data-srm="${i}">✕</button></div>`).join("");
-  openEditor(isNew ? "Add Watch" : "Edit Watch", `
+  openEditor(isNew ? (opts.women ? "Add Women Watch" : "Add Watch") : "Edit Watch", `
     <label class="fld">Watch name *<input name="name" value="${esc(p.name)}" required></label>
     <label class="fld">Company<select name="company"><option value="">— None —</option>${allCompanies.map(c => `<option value="${esc(c.id)}" ${p.company === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
     <div class="row2">
@@ -1239,6 +1277,12 @@ function editProduct(p) {
       while (allProducts.some(x => x.id === id)) id = `${slug(row.name)}-${n++}`;
       const { error } = await sb.from("products").insert({ ...row, id, dial: p.dial, band: p.band, sort: 0 });
       if (error) throw error;
+      if (opts.women && !settingsMissing) { /* added from the 👩 Women Watches tab: put it in that section too */
+        const women = [...(Array.isArray(settings.women) ? settings.women : []), id];
+        const data = { ...settings, women }; delete data._db;
+        const r = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+        if (r.error) throw new Error("Watch saved, but not added to Women Watches: " + r.error.message);
+      }
     } else {
       const { error } = await sb.from("products").update(row).eq("id", p.id);
       if (error) throw error;
