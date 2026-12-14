@@ -612,3 +612,24 @@ body.women-page{
 .men-panel .card .price s{color:#6f7f96}
 .men-panel .dot{background:#141c2a;border-color:#0b111c}
 @media (max-width:700px){.men-panel{border-radius:22px;padding:22px 12px 18px}}
+
+/* Home: videos in a cinematic spotlight panel */
+.vid-panel{position:relative;overflow:hidden;border-radius:28px;padding:26px 16px 22px;text-align:center;border:1.5px solid #3a2f1c;
+  background:
+    radial-gradient(60% 45% at 50% 0%,rgba(241,210,138,.22),transparent 70%),
+    radial-gradient(50% 40% at 0% 100%,rgba(180,60,40,.16),transparent 70%),
+    radial-gradient(50% 40% at 100% 100%,rgba(212,168,75,.12),transparent 70%),
+    linear-gradient(180deg,#1c1710 0%,#0f0d0a 60%,#14110c 100%);
+  box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.05)}
+.vid-panel::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#d4a84b,#f1d28a,#d4a84b,transparent)}
+.vid-panel > *:not(.vid-sweep){position:relative;z-index:1}
+.vid-sweep{position:absolute;top:-50%;left:-60%;width:40%;height:200%;background:linear-gradient(90deg,transparent,rgba(255,236,190,.07),transparent);transform:rotate(20deg);animation:vSweep 7s ease-in-out infinite;pointer-events:none}
+@keyframes vSweep{0%{left:-60%}55%,100%{left:130%}}
+.vid-kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 4px;color:#f1d28a;font-weight:800;letter-spacing:.2em;text-transform:uppercase;font-size:12px}
+.rec-dot{width:9px;height:9px;border-radius:50%;background:#ff3b3b;box-shadow:0 0 0 0 rgba(255,59,59,.6);animation:recPulse 1.4s ease-out infinite}
+@keyframes recPulse{0%{box-shadow:0 0 0 0 rgba(255,59,59,.6)}70%{box-shadow:0 0 0 8px rgba(255,59,59,0)}100%{box-shadow:0 0 0 0 rgba(255,59,59,0)}}
+.vid-title{font-size:clamp(26px,5.5vw,34px);margin:0;line-height:1.15;background:linear-gradient(90deg,#f1d28a,#d4a84b,#fff3cf,#d4a84b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:wShine 7s linear infinite}
+.vid-sub{color:#b9ab8f;font-size:14px;margin:6px 0 18px}
+.vid-panel .reel{box-shadow:0 0 0 1.5px rgba(212,168,75,.45),0 12px 28px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:reduce){.vid-sweep,.rec-dot{animation:none}}
+@media (max-width:700px){.vid-panel{border-radius:22px;padding:20px 12px 18px}}
