@@ -465,7 +465,7 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 /* reels.html — all videos */
 .reels-page{padding:24px 20px 48px}
 .reels-page h1{font-size:22px;margin:0 0 14px;text-align:center}
-.reels-all{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,200px));gap:12px;justify-content:center}
+.reels-all{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,200px));gap:12px;justify-content:center}
 
 /* "Edit Website" side tab — shown only to the logged-in owner */
 .edit-site{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:80;writing-mode:vertical-rl;background:var(--gold);color:#111;font-weight:700;font-size:13px;letter-spacing:.02em;padding:14px 8px;border-radius:12px 0 0 12px;box-shadow:0 4px 14px rgba(0,0,0,.4);text-decoration:none;display:flex;align-items:center;gap:6px}
