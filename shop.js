@@ -378,6 +378,46 @@ Delivery: ${v.delivery ? inr(v.delivery) : "Free"}
 let cartOrder = null;
 
 /* Cart drawer + header cart button — added automatically on every page */
+/* ====== SIDE MENU (☰): pages, How to Order, contact — on every page ====== */
+function mountMenu() {
+  const nav = document.querySelector(".nav"); if (!nav || document.getElementById("menuBtn")) return;
+  const btn = document.createElement("button");
+  btn.id = "menuBtn"; btn.className = "menu-btn"; btn.setAttribute("aria-label", "Menu");
+  btn.innerHTML = `<span></span><span></span><span></span>`;
+  nav.prepend(btn);
+  const wa = waUrl("Hi, I'd like to know more about your watches");
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="sm-bg" id="smBg"></div>
+    <aside class="side-menu" id="sideMenu" aria-label="Menu" aria-hidden="true">
+      <div class="sm-head"><b>Menu</b><button type="button" class="sm-x" id="smX" aria-label="Close">✕</button></div>
+      <nav class="sm-links">
+        <a href="index.html"><span>🏠</span>Home</a>
+        <a href="women.html"><span>👩</span>Women Watches</a>
+        <a href="reels.html"><span>🎥</span>Videos</a>
+        <a href="index.html#collection"><span>⌚</span>Our Collection</a>
+        <button type="button" class="sm-acc" id="smHow" aria-expanded="false"><span>📦</span>How to Order<i>›</i></button>
+        <div class="sm-how" id="smHowBox" hidden>
+          <div><b>1</b><p><strong>Choose your watch</strong>See the real photos and videos</p></div>
+          <div><b>2</b><p><strong>Order in 1 minute</strong>Fill your address or message us on WhatsApp</p></div>
+          <div><b>3</b><p><strong>Pay at your door</strong>Cash on Delivery — pay when the watch reaches you</p></div>
+        </div>
+        <a href="index.html#contact"><span>📞</span>Contact Us</a>
+        <a href="${wa}" target="_blank" rel="noopener" class="sm-wa"><span>💬</span>Chat on WhatsApp</a>
+      </nav>
+    </aside>`);
+  const menu = document.getElementById("sideMenu"), bg = document.getElementById("smBg");
+  const open = on => { menu.classList.toggle("open", on); bg.classList.toggle("open", on); menu.setAttribute("aria-hidden", !on); document.body.classList.toggle("sm-open", on); };
+  btn.onclick = () => open(true);
+  bg.onclick = () => open(false);
+  document.getElementById("smX").onclick = () => open(false);
+  menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => open(false)));
+  document.getElementById("smHow").onclick = e => {
+    const box = document.getElementById("smHowBox"), b = e.currentTarget;
+    box.hidden = !box.hidden; b.setAttribute("aria-expanded", !box.hidden);
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") open(false); });
+}
+
 function mountCart() {
   const nav = document.querySelector(".nav");
   const btn = document.createElement("button");
@@ -519,6 +559,7 @@ function initCommon() {
   });
   const yr = document.getElementById("yr"); if (yr) yr.textContent = new Date().getFullYear();
   mountCart();
+  mountMenu();
   mountOrderForm();
   applySettings();
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); closeOrderForm(); } });
