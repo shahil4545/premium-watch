@@ -722,9 +722,10 @@ body.rl-open .wa-fab{display:none}
 @media (prefers-reduced-motion:reduce){.hc-track,.wa-fab{animation:none}}
 
 /* Side menu (☰) */
-.menu-btn{display:flex;flex-direction:column;justify-content:center;gap:5px;width:42px;height:42px;margin-right:6px;padding:0 9px;background:none;border:1px solid var(--line);border-radius:12px;cursor:pointer;flex:0 0 auto}
-.menu-btn span{display:block;height:2px;border-radius:2px;background:#f1d28a}
-.women-page .menu-btn{border-color:#f0b7cc}.women-page .menu-btn span{background:#b8336a}
+.menu-btn{display:flex;align-items:center;justify-content:center;width:42px;height:42px;margin-right:6px;padding:0;background:none;border:1px solid var(--line);border-radius:50%;color:#f1d28a;cursor:pointer;flex:0 0 auto;transition:border-color .2s}
+.menu-btn:hover{border-color:var(--gold)}
+.menu-btn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.women-page .menu-btn{border-color:#f0b7cc;color:#b8336a}
 .sm-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:150;opacity:0;pointer-events:none;transition:opacity .25s}
 .sm-bg.open{opacity:1;pointer-events:auto}
 .side-menu{position:fixed;top:0;left:0;bottom:0;width:min(82vw,320px);z-index:160;background:#1f171c;border-right:1px solid #3a2b33;transform:translateX(-102%);transition:transform .28s ease;display:flex;flex-direction:column;overflow-y:auto;color:#f4efe9}

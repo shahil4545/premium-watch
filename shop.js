@@ -383,7 +383,7 @@ function mountMenu() {
   const nav = document.querySelector(".nav"); if (!nav || document.getElementById("menuBtn")) return;
   const btn = document.createElement("button");
   btn.id = "menuBtn"; btn.className = "menu-btn"; btn.setAttribute("aria-label", "Menu");
-  btn.innerHTML = `<span></span><span></span><span></span>`;
+  btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
   nav.prepend(btn);
   const wa = waUrl("Hi, I'd like to know more about your watches");
   document.body.insertAdjacentHTML("beforeend", `
