@@ -95,6 +95,7 @@
   .reel-item{display:flex;flex-direction:column;gap:4px;width:96px}
   .reel-item .ph.rv{width:96px;height:170px}
   .reel-pick{width:96px;font-size:11px;padding:4px;border-radius:6px;background:var(--card);color:var(--text);border:1px solid var(--line)}
+  input.reel-pick{font-size:13px;font-weight:700;padding:6px;border-color:var(--gold);color:var(--gold2)}
   .rv-ed{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.75);font-size:12px;line-height:1;padding:0}
   .ph .rv-ed{right:auto}
   .ie-ov{position:fixed;inset:0;z-index:200;background:#0b0b0d;display:flex;flex-direction:column}
@@ -586,7 +587,7 @@ function renderReels() {
     <div class="bar"><h2>Reels</h2><button type="button" class="btn btn-gold sm-btn" id="reelAdd">+ Add Reel</button></div>
     <div class="set">
       <p class="hint">Upload reel videos here. They show on the home page above <b>Our Collection</b> and play on a loop by themselves — no pause button, no sound. Use MP4 so they play on every phone. Up to 45 MB each.</p>
-      <p class="hint">Under each reel, pick the watch shown in it — its price shows under the video on the website, next to the WhatsApp button. Or just type a price in the box (it is used instead of the watch's price). Saved as soon as you pick or type.</p>
+      <p class="hint">Under each reel, pick the watch shown in it — its price shows under the video on the website, next to the <b>Order Now</b> button (which opens WhatsApp). Or just type the price in the <b>Price ₹</b> box. Saved as soon as you pick or type.</p>
       <div class="photos" id="reelPhs"></div>
       <p class="hint" id="reelTxt"></p>
       <p class="msg err" id="reelErr"></p>
