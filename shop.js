@@ -444,6 +444,7 @@ function initCommon() {
   mountOrderForm();
   applySettings();
   showEditButton();
+  applyCustomCode();
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); closeOrderForm(); } });
 }
 
@@ -456,4 +457,29 @@ function showEditButton() {
   a.id = "editSite"; a.className = "edit-site"; a.href = "admin.html";
   a.innerHTML = `<span aria-hidden="true">✏️</span> Edit Website`;
   document.body.append(a);
+}
+
+/* ===== Extra code from Admin → 💻 Website Code ===== */
+function applyCustomCode() {
+  if (document.body.dataset.code) return;
+  document.body.dataset.code = "1";
+  /* HTML put in with innerHTML does not run its <script> tags, so copy each one into a fresh element */
+  const place = (html, target, where) => {
+    if (!String(html || "").trim() || !target) return;
+    const tpl = document.createElement("template"); tpl.innerHTML = html;
+    tpl.content.querySelectorAll("script").forEach(old => {
+      const s = document.createElement("script");
+      [...old.attributes].forEach(a => s.setAttribute(a.name, a.value));
+      s.textContent = old.textContent; old.replaceWith(s);
+    });
+    const wrap = document.createElement("div"); wrap.className = "custom-code"; wrap.append(tpl.content);
+    if (target === document.head) [...wrap.childNodes].forEach(n => document.head.append(n));
+    else target.insertAdjacentElement(where, wrap);
+  };
+  try {
+    if (String(S.custom_css || "").trim()) { const st = document.createElement("style"); st.id = "customCss"; st.textContent = S.custom_css; document.head.append(st); }
+    place(S.custom_head, document.head);
+    place(S.custom_top, document.querySelector("header"), "afterend");
+    place(S.custom_bottom, document.querySelector("footer"), "beforebegin");
+  } catch (e) { console.warn("Website Code error", e); }
 }

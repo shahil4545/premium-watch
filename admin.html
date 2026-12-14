@@ -24,6 +24,8 @@
   .tabs{display:flex;gap:6px;padding:14px 0;overflow-x:auto}
   .tab{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:9px 16px;font-weight:700;white-space:nowrap}
   .tab.on{background:var(--gold);color:#111;border-color:var(--gold)}
+  .tab-site{text-decoration:none;border-color:var(--gold);color:var(--gold)}
+  .codebox{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace!important;min-height:150px;tab-size:2;white-space:pre}
   .tab .n{background:#e5484d;color:#fff;border-radius:10px;padding:0 7px;font-size:12px;margin-left:6px}
   .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 16px}
   .bar h2{font-size:22px;margin-right:auto}
@@ -280,9 +282,11 @@ function render() {
       <button class="tab ${tab === "reels" ? "on" : ""}" data-tab="reels">🎬 Reels (${Array.isArray(settings.reels) ? settings.reels.length : 0})</button>
       <button class="tab ${tab === "reviews" ? "on" : ""}" data-tab="reviews">⭐ Reviews (${Array.isArray(settings.reviews) ? settings.reviews.length : 0})</button>
       <button class="tab ${tab === "settings" ? "on" : ""}" data-tab="settings">⚙️ Settings</button>
+      <button class="tab ${tab === "code" ? "on" : ""}" data-tab="code">💻 Website Code</button>
+      <a class="tab tab-site" href="index.html" target="_blank" rel="noopener">🌐 Website ↗</a>
     </nav>
     <div id="pane"></div>`;
-  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, reels: renderReels, reviews: renderReviews, settings: renderSettings })[tab]();
+  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, reels: renderReels, reviews: renderReviews, settings: renderSettings, code: renderCode })[tab]();
 }
 app.addEventListener("click", e => {
   const t = e.target.closest("[data-tab]");
@@ -525,7 +529,9 @@ async function renderSettingsMain() {
       c_email: f.c_email.value.trim(), c_instagram: f.c_instagram.value.trim(),
       c_facebook: f.c_facebook.value.trim(), c_address: f.c_address.value.trim(), c_hours: f.c_hours.value.trim(),
       reviews: Array.isArray(settings.reviews) ? settings.reviews : [],
-      reels: Array.isArray(settings.reels) ? settings.reels : []
+      reels: Array.isArray(settings.reels) ? settings.reels : [],
+      custom_css: settings.custom_css || "", custom_head: settings.custom_head || "",
+      custom_top: settings.custom_top || "", custom_bottom: settings.custom_bottom || ""
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
@@ -571,6 +577,42 @@ function renderReviews() {
     </div>`;
   bindReviews(); bindPush();
   document.getElementById("revAdd").onclick = () => document.getElementById("revIn").click();
+}
+
+/* ===== Website Code tab: extra CSS / HTML / scripts added to every page of the shop (stored in settings) ===== */
+function renderCode() {
+  const pane = document.getElementById("pane");
+  if (settingsMissing) { pane.innerHTML = `<p class="empty2">This needs the settings table. Open ⚙️ Settings for the one-time setup.</p>`; return; }
+  const v = settings;
+  const box = (name, title, hint, rows) => `
+      <div class="set">
+        <h3>${title}</h3>
+        <p class="hint">${hint}</p>
+        <label class="fld"><textarea class="codebox" name="${name}" rows="${rows}" spellcheck="false" autocapitalize="off" autocomplete="off">${esc(v[name])}</textarea></label>
+      </div>`;
+  pane.innerHTML = `
+    <div class="bar"><h2>Website Code</h2><a class="btn btn-ghost sm-btn" href="index.html" target="_blank" rel="noopener">🌐 Open Website ↗</a></div>
+    <p class="hint" style="margin:0 0 14px">Code you put here is added to <b>every page</b> of the website (home page and watch pages). Leave a box empty if you don't need it. Only paste code you trust — wrong code can break the website. To undo, empty the box and save.</p>
+    <form id="codeForm">
+      ${box("custom_css", "🎨 CSS (colours, fonts, sizes)", "Plain CSS, without &lt;style&gt; tags. Example: <code>.topbar{background:#c00}</code>", 8)}
+      ${box("custom_head", "📊 Code in &lt;head&gt; (Meta Pixel, Google Analytics…)", "Paste tracking codes exactly as Facebook / Google gives them, &lt;script&gt; tags included.", 8)}
+      ${box("custom_top", "⬆️ HTML at the top of the page", "Shown just below the menu bar, above the reels. Example: an offer banner.", 6)}
+      ${box("custom_bottom", "⬇️ HTML at the bottom of the page", "Shown just above the footer.", 6)}
+      <p class="msg err" id="codeErr"></p>
+      <button type="submit" class="btn btn-gold" id="codeSave">💾 Save Code</button>
+    </form>`;
+  const f = document.getElementById("codeForm"), err = document.getElementById("codeErr");
+  f.onsubmit = async e => {
+    e.preventDefault(); err.textContent = "";
+    const vals = Object.fromEntries(["custom_css", "custom_head", "custom_top", "custom_bottom"].map(k => [k, f[k].value]));
+    const data = { ...settings, ...vals }; delete data._db;
+    const btn = document.getElementById("codeSave"); btn.disabled = true;
+    const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+    btn.disabled = false;
+    if (error) return err.textContent = "Error: " + error.message;
+    Object.assign(settings, vals);
+    toast("Saved ✓ — open the website to see it");
+  };
 }
 
 /* ===== Reels tab: videos shown above "Our Collection" on the home page (stored in settings.reels) ===== */
