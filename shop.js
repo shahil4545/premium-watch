@@ -222,7 +222,7 @@ function variantViews(p, name) {
   const v = variantOf(p, name);
   return v && v.photos && v.photos.length ? v.photos.map((src, i) => `<img src="${src}" alt="${p.name} – ${v.name}" decoding="async"${i ? ' loading="lazy"' : ""}>`) : productViews(p);
 }
-const itemName = i => i.v ? `${i.p.name} (${i.v})` : i.p.name;
+const itemName = i => (i.p.code ? `[${i.p.code}] ` : "") + (i.v ? `${i.p.name} (${i.v})` : i.p.name);
 const cartKey = i => i.id + "|" + (i.v || "");
 
 /* ====== CART (saved in the browser) ====== */
@@ -547,6 +547,7 @@ function productCard(p) {
     <a class="card" href="product.html?id=${p.id}">
       <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0].replace("<img ", '<img loading="lazy" ')}</div>
       <div class="info">
+        ${p.code ? `<span class="wcode">Code: ${p.code}</span>` : ""}
         <h3>${p.name}</h3>
         <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
       </div>

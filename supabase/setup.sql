@@ -118,3 +118,7 @@ alter table public.products add column if not exists variants jsonb not null def
 
 -- Stock count (added later; safe to re-run). null = not counted, 0 = out of stock
 alter table public.products add column if not exists stock int check (stock is null or stock >= 0);
+
+-- Watch code (added later; safe to re-run). Each watch gets its own code, eg. KW101
+alter table public.products add column if not exists code text;
+create unique index if not exists products_code_key on public.products (upper(code)) where code is not null and code <> '';

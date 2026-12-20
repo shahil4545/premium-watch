@@ -804,3 +804,9 @@ body.sm-open .wa-fab{display:none}
   .grid .card .dots span{width:9px;height:9px}
   .grid .card .dots small{font-size:10px}
 }
+
+/* Watch code (shown to customers) */
+.wcode{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--gold);border:1px dashed var(--gold);border-radius:6px;padding:1px 6px;margin-bottom:4px}
+.pdp-code{font-size:13px;padding:3px 10px;margin-bottom:8px}
+.pdp-code b{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
+@media (max-width:600px){.grid .card .wcode{font-size:9px;padding:0 4px;margin-bottom:2px}}
