@@ -151,67 +151,6 @@
   .ed .modal-foot{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
   .order .links .btn{min-height:42px}
   .order .who{flex:1}
-  /* 📱 Reels phone editor */
-  .pe-hint{margin-right:0}
-  .pe-wrap{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap;margin-bottom:24px}
-  .pe-phone{position:relative;width:390px;max-width:100%;border:10px solid #2b2b31;border-radius:44px;background:#1a1317;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden;display:flex;flex-direction:column;height:min(780px,calc(100vh - 130px));min-height:560px}
-  .pe-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:#2b2b31;border-radius:0 0 16px 16px;z-index:3}
-  .pe-screen{position:relative;flex:1;overflow-y:auto;padding:34px 12px 12px;scrollbar-width:thin}
-  .pe-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:#f1d28a;font-size:18px}
-  .pe-top b{font-size:15px;letter-spacing:.1em;text-transform:uppercase}
-  .pe-tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
-  .pe-tabs::-webkit-scrollbar{display:none}
-  .pe-tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:1.5px solid rgba(241,210,138,.35);background:linear-gradient(180deg,#2a2025,#1f171c);color:#f1d28a;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
-  span.pe-tab{padding:0 4px 0 0}
-  span.pe-tab>button:first-child{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:inherit;font:inherit;padding:8px 2px 8px 14px;text-transform:uppercase;letter-spacing:.05em}
-  .pe-tab small{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(241,210,138,.15);font-size:11px}
-  .pe-tab.on{background:#f5b301;border-color:#f5b301;color:#111}.pe-tab.on small{background:rgba(0,0,0,.15)}
-  .pe-x{border:0;background:rgba(0,0,0,.35);color:#fff;width:22px;height:22px;border-radius:50%;font-size:10px;padding:0;margin-left:2px}
-  .pe-new{border-style:dashed;background:transparent}
-  .pe-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .pe-card{display:flex;flex-direction:column;gap:6px;cursor:pointer;min-width:0}
-  .pe-vid{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#000}
-  .pe-vid video{width:100%;height:100%;object-fit:cover;display:block}
-  .pe-card:hover .pe-vid{outline:2px solid var(--gold)}
-  .pe-co{position:absolute;left:6px;top:6px;max-width:calc(100% - 44px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#f5b301;color:#111;font-size:11px;font-weight:800;border-radius:999px;padding:4px 9px}
-  .pe-co.none{background:rgba(0,0,0,.65);color:#fff;border:1px dashed #f5b301}
-  .pe-edit{position:absolute;right:6px;top:6px;width:30px;height:30px;display:grid;place-items:center;background:rgba(0,0,0,.6);border-radius:50%;font-size:13px}
-  .pe-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#f1d28a}
-  .pe-foot em{font-weight:600;font-size:12px;color:var(--muted)}
-  .pe-foot i{font-style:normal;background:#f5b301;color:#111;border-radius:8px;padding:5px 8px;font-size:11px;white-space:nowrap}
-  .pe-w{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .pe-add{aspect-ratio:9/16;border:2px dashed var(--line);border-radius:14px;align-items:center;justify-content:center;color:var(--gold2)}
-  .pe-add b{font-size:40px;line-height:1}.pe-add small{font-weight:700}
-  .pe-empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 10px;line-height:1.6}
-  .pe-msg:empty{display:none}.pe-msg{font-size:13px;margin:8px 0 0}
-  .pe-sheet{position:absolute;inset:0;z-index:4;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}
-  .pe-sh{width:100%;max-height:85%;overflow-y:auto;background:var(--card);border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 -10px 30px rgba(0,0,0,.4)}
-  .pe-sh-h{display:flex;justify-content:space-between;align-items:center}
-  .pe-sh-h b{font-size:17px}
-  .pe-done{border:0;background:var(--gold);color:#111;font-weight:800;border-radius:999px;padding:8px 16px}
-  .pe-sh label{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px}
-  .pe-sh select,.pe-sh input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
-  .pe-chips{display:flex;flex-wrap:wrap;gap:6px}
-  .pe-chip{border:1.5px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px}
-  .pe-chip.on{background:#f5b301;border-color:#f5b301;color:#111}
-  .pe-chip.pe-new{color:var(--gold2);border-color:var(--gold)}
-  .pe-sh-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .pe-save{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);background:#141014}
-  .pe-save span{color:var(--gold2);font-weight:700;font-size:13px}
-  .pe-save .btn{margin-left:auto}
-  .pe-save .pulse{box-shadow:0 0 0 3px rgba(212,165,60,.35)}
-  .pe-help{flex:1 1 260px;max-width:420px}
-  .pe-help h3{margin:0 0 8px}.pe-help ol{padding-left:20px;margin:0 0 12px;line-height:1.7}
-  @media (max-width:600px){
-    .pe-phone{width:100%;border:0;border-radius:0;box-shadow:none;height:auto;min-height:0;overflow:visible;background:transparent}
-    .pe-notch,.pe-top{display:none}
-    .pe-screen{overflow:visible;padding:0}
-    .pe-sheet{position:fixed;z-index:30}
-    .pe-sh{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
-    .pe-save{position:sticky;bottom:0;z-index:5;margin:0 -12px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
-    .pe-help{order:-1}.pe-help h3,.pe-help ol,.pe-help .hint{display:none}
-    .pe-wrap{gap:12px}
-  }
   .osel{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;margin:-8px 0 0 -8px;cursor:pointer}
   .osel input{width:24px;height:24px;accent-color:var(--gold);cursor:pointer}
   .order.picked{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
@@ -841,44 +780,31 @@ function renderReels() {
       <p class="hint" id="mainTxt"></p>
       <p class="msg err" id="mainErr"></p>
     </div>
-    <div class="bar"><h2>Reels</h2><span class="hint pe-hint">Edit it just like customers see it on the phone 📱</span></div>
-    <div class="pe-wrap">
-      <div class="pe-phone" id="pePhone">
-        <div class="pe-notch"></div>
-        <div class="pe-screen" id="peScreen">
-          <div class="pe-top"><span>‹</span><b>Videos</b><span>🛒</span></div>
-          <div class="pe-tabs" id="peTabs"></div>
-          <div class="pe-grid" id="reelPhs"></div>
-          <p class="pe-msg" id="reelTxt"></p>
-          <p class="msg err pe-msg" id="reelErr"></p>
-          <div class="pe-sheet" id="peSheet" hidden></div>
-        </div>
-        <div class="pe-save"><span id="reelDirty"></span><button type="button" class="btn btn-gold" id="reelSave">✅ Save</button></div>
+    <div class="bar"><h2>Reels</h2><button type="button" class="btn btn-gold sm-btn" id="reelAdd">+ Add Reel</button></div>
+    <div class="set">
+      <p class="hint">Upload reel videos here. They show on the home page above <b>Our Collection</b> and play on a loop by themselves — no pause button, no sound. Use MP4 so they play on every phone. Up to 45 MB each.</p>
+      <div class="reel-brands">
+        <h3>🏷️ Company names (top of the Videos page)</h3>
+        <p class="hint">Add the company names you want customers to tap on the Videos page — eg. Rolex, Tissot, Armani. Tapping one shows only that company's reels.</p>
+        <div class="rb-chips" id="rbChips"></div>
+        <div class="rb-add"><input id="rbIn" placeholder="Company name, eg. Rolex" maxlength="30"><button type="button" class="btn btn-ghost sm-btn" id="rbAdd">+ Add</button></div>
       </div>
-      <div class="pe-help">
-        <h3>How to edit</h3>
-        <ol>
-          <li><b>+ Company</b> (top row) — add a company name, eg. Rolex.</li>
-          <li><b>Tap a reel</b> — pick its company, the watch in it, and the price.</li>
-          <li>Tap a company on top to see only its reels — exactly what customers will see.</li>
-          <li>Press <b>✅ Save</b>.</li>
-        </ol>
-        <p class="hint">Reels play on the home page above <b>Our Collection</b> and on the Videos page. Use MP4, up to 45 MB each.</p>
-        <button type="button" class="btn btn-gold sm-btn" id="reelAdd">+ Add Reel</button>
-      </div>
+      <p class="hint">Under each reel, pick its <b>Company</b> from the names above, and pick the watch shown in it — its price shows under the video on the website, next to the <b>Order Now</b> button (which opens WhatsApp). Or just type the price in the <b>Price ₹</b> box. Then press <b>✅ Save</b> at the bottom.</p>
+      <div class="photos" id="reelPhs"></div>
+      <p class="hint" id="reelTxt"></p>
+      <p class="msg err" id="reelErr"></p>
+      <div class="reel-save"><span id="reelDirty"></span><button type="button" class="btn btn-gold" id="reelSave">✅ Save</button></div>
     </div>`;
   bindMainVideos();
   const box = document.getElementById("reelPhs"), err = document.getElementById("reelErr"), txt = document.getElementById("reelTxt");
-  const tabsEl = document.getElementById("peTabs"), sheet = document.getElementById("peSheet");
   const list = () => Array.isArray(settings.reels) ? settings.reels : [];
   const links = () => settings.reel_products || {};
   const prices = () => settings.reel_prices || {};
   const cos = () => settings.reel_companies || {};
   let pMap = { ...links() }, pPr = { ...prices() }, pCo = { ...cos() };
-  let pBr = Array.isArray(settings.reel_brands) ? [...settings.reel_brands] : [];   // company names for the Videos page; edits saved with ✅ Save
-  let curC = "all", openI = -1;
+  let pBr = Array.isArray(settings.reel_brands) ? [...settings.reel_brands] : [];   // company names for the Videos page   // watch / price / company edits, saved with ✅ Save
   const dirtyEl = document.getElementById("reelDirty");
-  const markDirty = on => { dirtyEl.textContent = on ? "Unsaved changes" : ""; document.getElementById("reelSave").classList.toggle("pulse", !!on); };
+  const markDirty = on => { dirtyEl.textContent = on ? "You have unsaved changes" : ""; document.getElementById("reelSave").classList.toggle("pulse", !!on); };
   const save = async (next, map = links(), pr = prices(), co = cos(), br = settings.reel_brands || []) => {
     const keep = {}, keepP = {}, keepC = {};
     next.forEach(u => { if (map[u]) keep[u] = map[u]; if (pr[u]) keepP[u] = pr[u]; if (co[u] && br.includes(co[u])) keepC[u] = co[u]; });
@@ -888,113 +814,87 @@ function renderReels() {
     settings.reels = next; settings.reel_products = keep; settings.reel_prices = keepP; settings.reel_companies = keepC; settings.reel_brands = br;
     const tb = document.querySelector('[data-tab="reels"]'); if (tb) tb.textContent = `🎬 Reels (${next.length})`;
   };
-  const priceOf = u => Number(pPr[u]) || Number((allProducts.find(p => p.id === pMap[u]) || {}).price) || 0;
-  const drawTabs = () => {
-    const l = list(), cnt = n => l.filter(u => pCo[u] === n).length;
-    if (curC !== "all" && !pBr.includes(curC)) curC = "all";
-    tabsEl.innerHTML = [`<button type="button" class="pe-tab${curC === "all" ? " on" : ""}" data-pc="all">All<small>${l.length}</small></button>`]
-      .concat(pBr.map((n, i) => `<span class="pe-tab${curC === n ? " on" : ""}"><button type="button" data-pc="${esc(n)}">${esc(n)}<small>${cnt(n)}</small></button><button type="button" class="pe-x" data-rbrm="${i}" aria-label="Remove ${esc(n)}">✕</button></span>`))
-      .concat(`<button type="button" class="pe-tab pe-new" id="peNewC">+ Company</button>`).join("");
+  const draw = () => {
+    const copts = sel => `<option value="">— Company —</option>` + pBr.map(n => `<option value="${esc(n)}"${n === sel ? " selected" : ""}>${esc(n)}</option>`).join("");
+    document.getElementById("rbChips").innerHTML = pBr.length ? pBr.map((n, i) => `<span class="rb-chip">${esc(n)}<button type="button" data-rbrm="${i}" aria-label="Remove ${esc(n)}">✕</button></span>`).join("") : `<span class="hint">No company names yet.</span>`;
+    const opts = sel => `<option value="">— Pick watch —</option>` + allProducts.map(p => `<option value="${esc(p.id)}"${p.id === sel ? " selected" : ""}>${esc(p.name)}</option>`).join("");
+    box.innerHTML = list().map((u, i) => `<div class="reel-item"><div class="ph rv"><video src="${esc(u)}" muted loop playsinline autoplay></video>`
+      + `${i ? `<button type="button" class="rv-ed" data-rlup="${i}" aria-label="Move left">◀</button>` : ""}`
+      + `<button type="button" data-rlrm="${i}" aria-label="Remove">✕</button></div>`
+      + `<select class="reel-pick" data-rlco="${i}" aria-label="Company of this reel">${copts(pCo[u])}</select>`
+      + `<select class="reel-pick" data-rlp="${i}" aria-label="Watch in this reel">${opts(pMap[u])}</select>`
+      + `<input class="reel-pick" data-rlpr="${i}" inputmode="numeric" placeholder="Price ₹" value="${esc(pPr[u] || "")}" aria-label="Price shown under this reel"></div>`).join("")
+      + `<label class="ph rv add" title="Add reel">+<input type="file" accept="video/*" multiple hidden id="reelIn"></label>`;
+    document.getElementById("reelIn").onchange = async e => {
+      const files = [...e.target.files]; if (!files.length) return;
+      err.textContent = "";
+      const ok = files.filter(f => /^video\//.test(f.type) && f.size <= 45 * 1024 * 1024);
+      if (ok.length < files.length) err.textContent = `${files.length - ok.length} file(s) skipped — only videos up to 45 MB.`;
+      if (!ok.length) return;
+      box.classList.add("busy");
+      const next = [...list()];
+      try {
+        for (let i = 0; i < ok.length; i++) { txt.textContent = `Uploading ${i + 1} of ${ok.length}… keep this page open`; next.push(await uploadPhoto(ok[i], "reels")); }
+        await save(next, pMap, pPr, pCo, pBr); markDirty(false); toast(`${ok.length} reel${ok.length === 1 ? "" : "s"} added ✓`);
+      } catch (x) { err.textContent = "Upload error: " + x.message + " — try again."; }
+      txt.textContent = ""; box.classList.remove("busy"); draw();
+    };
   };
-  const drawGrid = () => {
-    const l = list();
-    const cards = l.map((u, i) => {
-      if (curC !== "all" && pCo[u] !== curC) return "";
-      const p = allProducts.find(x => x.id === pMap[u]), pr = priceOf(u);
-      return `<div class="pe-card" data-ri="${i}">
-        <div class="pe-vid"><video src="${esc(u)}" muted loop playsinline autoplay></video>
-          <span class="pe-co${pCo[u] ? "" : " none"}">${pCo[u] ? "🏷️ " + esc(pCo[u]) : "🏷️ Set company"}</span>
-          <span class="pe-edit">✏️</span></div>
-        <div class="pe-foot"><span>${pr ? inr(pr) : `<em>Set price</em>`}</span><i>Order Now</i></div>
-        ${p ? `<small class="pe-w">${esc(p.name)}</small>` : ""}
-      </div>`;
-    }).join("");
-    box.innerHTML = cards + (curC === "all" ? `<label class="pe-card pe-add" title="Add reel"><b>+</b><small>Add reel</small><input type="file" accept="video/*" multiple hidden id="reelIn"></label>`
-      : (cards ? "" : `<p class="pe-empty">No reels for ${esc(curC)} yet.<br>Tap <b>All</b>, then tap a reel and pick <b>${esc(curC)}</b>.</p>`));
-    const inp = document.getElementById("reelIn"); if (inp) inp.onchange = upload;
-  };
-  const drawSheet = () => {
-    const u = list()[openI];
-    if (!u) { sheet.hidden = true; openI = -1; return; }
-    sheet.hidden = false;
-    sheet.innerHTML = `<div class="pe-sh">
-      <div class="pe-sh-h"><b>Reel ${openI + 1}</b><button type="button" class="pe-done" data-sh="close">Done</button></div>
-      <label>Company</label>
-      <div class="pe-chips">${pBr.map(n => `<button type="button" class="pe-chip${pCo[u] === n ? " on" : ""}" data-shco="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" class="pe-chip pe-new" data-sh="newc">+ New</button></div>
-      <label for="peW">Watch in this reel</label>
-      <select id="peW"><option value="">— Pick watch —</option>${allProducts.map(p => `<option value="${esc(p.id)}"${p.id === pMap[u] ? " selected" : ""}>${esc(p.name)} · ${inr(p.price)}</option>`).join("")}</select>
-      <label for="pePr">Price ₹ <span class="hint">(empty = watch price)</span></label>
-      <input id="pePr" inputmode="numeric" placeholder="eg. 1499" value="${esc(pPr[u] || "")}">
-      <div class="pe-sh-acts">
-        ${openI ? `<button type="button" class="btn btn-ghost sm-btn" data-sh="up">◀ Move earlier</button>` : ""}
-        <button type="button" class="btn sm-btn del-o" data-sh="rm">🗑 Remove reel</button>
-      </div></div>`;
-    document.getElementById("peW").onchange = e => { if (e.target.value) pMap[u] = e.target.value; else delete pMap[u]; markDirty(true); drawGrid(); };
-    document.getElementById("pePr").oninput = e => { const n = parseInt(e.target.value.replace(/\D/g, ""), 10) || 0; if (n) pPr[u] = n; else delete pPr[u]; markDirty(true); drawGrid(); };
-  };
-  const draw = () => { drawTabs(); drawGrid(); if (openI >= 0) drawSheet(); };
   const addBrand = () => {
-    const n = (prompt("Company name (eg. Rolex)") || "").trim().replace(/\s+/g, " ").slice(0, 30);
-    if (!n) return null;
-    const have = pBr.find(b => b.toLowerCase() === n.toLowerCase());
-    if (have) { toast("Already added"); return have; }
-    pBr.push(n); markDirty(true); return n;
+    const inp = document.getElementById("rbIn"), n = inp.value.trim().replace(/\s+/g, " ");
+    if (!n) return;
+    if (pBr.some(b => b.toLowerCase() === n.toLowerCase())) { toast("Already added"); return; }
+    pBr.push(n); inp.value = ""; markDirty(true); draw();
   };
-  const upload = async e => {
-    const files = [...e.target.files]; if (!files.length) return;
-    err.textContent = "";
-    const ok = files.filter(f => /^video\//.test(f.type) && f.size <= 45 * 1024 * 1024);
-    if (ok.length < files.length) err.textContent = `${files.length - ok.length} file(s) skipped — only videos up to 45 MB.`;
-    if (!ok.length) return;
-    box.classList.add("busy");
-    const next = [...list()];
-    try {
-      for (let i = 0; i < ok.length; i++) { txt.textContent = `Uploading ${i + 1} of ${ok.length}… keep this page open`; next.push(await uploadPhoto(ok[i], "reels")); }
-      await save(next, pMap, pPr, pCo, pBr); markDirty(false); toast(`${ok.length} reel${ok.length === 1 ? "" : "s"} added ✓`);
-    } catch (x) { err.textContent = "Upload error: " + x.message + " — try again."; }
-    txt.textContent = ""; box.classList.remove("busy"); draw();
+  document.getElementById("rbAdd").onclick = addBrand;
+  document.getElementById("rbIn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addBrand(); } };
+  document.getElementById("rbChips").onclick = e => {
+    const b = e.target.closest("[data-rbrm]"); if (!b) return;
+    const n = pBr[+b.dataset.rbrm]; pBr.splice(+b.dataset.rbrm, 1);
+    Object.keys(pCo).forEach(u => { if (pCo[u] === n) delete pCo[u]; });
+    markDirty(true); draw();
   };
-  tabsEl.onclick = e => {
-    const rm = e.target.closest("[data-rbrm]");
-    if (rm) {
-      const n = pBr[+rm.dataset.rbrm];
-      if (!confirm(`Remove "${n}" from the company list?`)) return;
-      pBr.splice(+rm.dataset.rbrm, 1);
-      Object.keys(pCo).forEach(u => { if (pCo[u] === n) delete pCo[u]; });
-      markDirty(true); draw(); return;
+  box.onchange = e => {
+    const pi = e.target.closest("[data-rlpr]");
+    if (pi) {
+      const u = list()[+pi.dataset.rlpr]; if (!u) return;
+      const n = parseInt(pi.value.replace(/\D/g, ""), 10) || 0;
+      if (n) pPr[u] = n; else delete pPr[u];
+      pi.value = n || ""; markDirty(true); return;
     }
-    if (e.target.closest("#peNewC")) { const n = addBrand(); if (n) { curC = n; draw(); } return; }
-    const t = e.target.closest("[data-pc]"); if (t) { curC = t.dataset.pc; draw(); }
+    const co = e.target.closest("[data-rlco]");
+    if (co) { const u = list()[+co.dataset.rlco]; if (!u) return; if (co.value) pCo[u] = co.value; else delete pCo[u]; markDirty(true); return; }
+    const s = e.target.closest("[data-rlp]"); if (!s) return;
+    const u = list()[+s.dataset.rlp]; if (!u) return;
+    if (s.value) pMap[u] = s.value; else delete pMap[u];
+    markDirty(true);
   };
-  box.onclick = e => {
-    const c = e.target.closest("[data-ri]"); if (!c) return;
-    openI = +c.dataset.ri; drawSheet();
-  };
-  sheet.onclick = async e => {
-    if (e.target === sheet) { openI = -1; sheet.hidden = true; return; }
-    const u = list()[openI]; if (!u) return;
-    const co = e.target.closest("[data-shco]");
-    if (co) { const n = co.dataset.shco; if (pCo[u] === n) delete pCo[u]; else pCo[u] = n; markDirty(true); draw(); return; }
-    const a = (e.target.closest("[data-sh]") || {}).dataset; if (!a) return;
-    if (a.sh === "close") { openI = -1; sheet.hidden = true; return; }
-    if (a.sh === "newc") { const n = addBrand(); if (n) pCo[u] = n; draw(); return; }
-    if (a.sh === "up" || a.sh === "rm") {
-      let next = [...list()];
-      if (a.sh === "up") { const i = openI; [next[i - 1], next[i]] = [next[i], next[i - 1]]; openI = i - 1; }
-      else { if (!confirm("Remove this reel from the website?")) return; next = next.filter((_, i) => i !== openI); openI = -1; sheet.hidden = true; }
-      box.classList.add("busy"); err.textContent = "";
-      try { await save(next, pMap, pPr, pCo, pBr); markDirty(false); toast(a.sh === "up" ? "Moved ✓" : "Removed"); } catch (x) { err.textContent = "Error: " + x.message; }
-      box.classList.remove("busy"); draw();
-    }
-  };
+  box.oninput = e => { if (e.target.closest("[data-rlpr]")) markDirty(true); };
   document.getElementById("reelSave").onclick = async () => {
+    const f = document.activeElement; if (f && f.matches && f.matches("[data-rlpr]")) f.blur();
+    box.querySelectorAll("[data-rlpr]").forEach(pi => {
+      const u = list()[+pi.dataset.rlpr]; if (!u) return;
+      const n = parseInt(pi.value.replace(/\D/g, ""), 10) || 0;
+      if (n) pPr[u] = n; else delete pPr[u];
+    });
     const btn = document.getElementById("reelSave");
     btn.disabled = true; box.classList.add("busy"); err.textContent = "";
     try { await save(list(), pMap, pPr, pCo, pBr); markDirty(false); toast("Saved ✓"); }
     catch (x) { err.textContent = "Error: " + x.message + " — nothing was saved, press Save again."; }
     btn.disabled = false; box.classList.remove("busy");
   };
-  document.getElementById("reelAdd").onclick = () => { curC = "all"; draw(); document.getElementById("reelIn").click(); };
+  box.onclick = async e => {
+    const up = e.target.closest("[data-rlup]");
+    const rm = e.target.closest("[data-rlrm]");
+    if (!up && !rm) return;
+    let next = [...list()];
+    if (up) { const i = +up.dataset.rlup; [next[i - 1], next[i]] = [next[i], next[i - 1]]; }
+    else { if (!confirm("Remove this reel from the website?")) return; next = next.filter((_, i) => i !== +rm.dataset.rlrm); }
+    box.classList.add("busy"); err.textContent = "";
+    try { await save(next, pMap, pPr, pCo, pBr); markDirty(false); toast(up ? "Moved ✓" : "Removed"); } catch (x) { err.textContent = "Error: " + x.message; }
+    box.classList.remove("busy"); draw();
+  };
+  document.getElementById("reelAdd").onclick = () => document.getElementById("reelIn").click();
   draw();
 }
 
