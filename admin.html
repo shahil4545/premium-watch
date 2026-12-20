@@ -383,6 +383,9 @@ function renderOrders() {
             <div class="links">
               <a class="btn btn-ghost sm-btn" href="tel:+91${esc(o.phone)}">📞 ${esc(o.phone)}</a>
               <a class="btn btn-wa sm-btn" target="_blank" rel="noopener" href="https://wa.me/91${esc(o.phone)}">💬</a>
+              ${(settings.shiprocket || {})[o.id]
+                ? `<a class="btn btn-ghost sm-btn sr-done" target="_blank" rel="noopener" href="https://app.shiprocket.in/seller/orders/new" title="Shiprocket order ${esc((settings.shiprocket[o.id] || {}).id)}">✓ Shiprocket</a>`
+                : `<button type="button" class="btn btn-gold sm-btn" data-ship="${o.id}">🚚 Shiprocket</button>`}
               <button class="btn sm-btn del-o" data-odel="${o.id}" aria-label="Delete order">🗑</button>
             </div>
           </div>
@@ -415,6 +418,22 @@ function renderOrders() {
   }
   document.getElementById("oFilter").onchange = e => { orderFilter = e.target.value; renderOrders(); };
   document.getElementById("refresh").onclick = async () => { await loadAll(); render(); toast("Refreshed"); };
+  /* 🚚 Send the order (name, address, pincode, phone, watches) to Shiprocket */
+  document.querySelectorAll("[data-ship]").forEach(b => b.onclick = async () => {
+    const o = orders.find(x => x.id == b.dataset.ship); if (!o) return;
+    if (!confirm(`Send order #${o.id} (${o.name}, ${o.pincode}) to Shiprocket?`)) return;
+    const old = b.textContent; b.disabled = true; b.textContent = "Sending…";
+    try {
+      const { data: { session } } = await sb.auth.getSession();
+      const r = await fetch("/api/shiprocket", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (session && session.access_token) }, body: JSON.stringify({ orderId: o.id }) });
+      const out = await r.json().catch(() => ({ error: "HTTP " + r.status }));
+      if (!r.ok || !out.ok) throw new Error(out.error || "HTTP " + r.status);
+      const data = { ...settings, shiprocket: { ...(settings.shiprocket || {}), [o.id]: { id: out.sr_order_id, shipment: out.shipment_id, at: new Date().toISOString() } } }; delete data._db;
+      await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+      settings.shiprocket = data.shiprocket;
+      render(); toast(`Sent to Shiprocket ✓ (${out.city || ""}${out.state ? ", " + out.state : ""}) — choose the courier there`);
+    } catch (x) { b.disabled = false; b.textContent = old; alert("Shiprocket: " + (x.message || x)); }
+  });
   document.querySelectorAll("[data-odel]").forEach(b => b.onclick = async () => {
     const o = orders.find(x => x.id == b.dataset.odel);
     if (!confirm(`Order #${o.id} (${o.name}) — delete this? This cannot be undone.`)) return;
@@ -763,7 +782,8 @@ async function renderSettingsMain() {
       reel_brands: settings.reel_brands || [],
       women: settings.women || [],
       home_videos: settings.home_videos || [],
-      codes: settings.codes || {}
+      codes: settings.codes || {},
+      shiprocket: settings.shiprocket || {}
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
