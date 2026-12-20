@@ -47,7 +47,7 @@
   .wgrid .stk{flex-wrap:wrap}
   .wcode{display:inline-block;font:800 11px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;border:1px dashed #d4a84a;color:#e8c46a;border-radius:6px;padding:1px 6px;margin-bottom:2px}
   .wcode.none{border-color:#ff8a8d;color:#ff8a8d}
-  .wsearch{width:100%;margin:0 0 12px;padding:10px 12px;border-radius:10px;border:1px solid #3a3a3a;background:#1c1c1e;color:inherit;font:inherit}
+  .wsearch{width:190px;min-width:0;flex:0 1 190px;margin:0;padding:8px 12px;border-radius:10px;border:1px solid #3a3a3a;background:#1c1c1e;color:inherit;font:inherit}
   .wgrid .item .acts{margin-top:auto;justify-content:stretch;gap:6px}
   .wgrid .item .acts .btn{flex:1 1 auto;justify-content:center;padding:7px 8px;font-size:12px;min-height:34px}
   .item .info b{display:block}
@@ -185,6 +185,8 @@
     .wgrid .item .info b .pill{font-size:9px;padding:1px 4px}
     .wgrid .item .info small{font-size:10px}
     .wgrid .wcode{font-size:9px;padding:0 4px}
+    .bar{flex-wrap:wrap;gap:8px}.bar-btns{flex-wrap:wrap}
+    .wsearch{flex:1 1 100%;width:100%;order:-1}
     .wgrid .stk{gap:3px;font-size:10px}
     .wgrid .stk>span,.wgrid .stk em{display:none}
     .wgrid .stk.low em,.wgrid .stk.out em{display:inline;flex-basis:100%}
@@ -550,8 +552,7 @@ function productThumb(p) {
 const stockTimers = {}, stockSaved = {};
 function renderProducts() {
   document.getElementById("pane").innerHTML = `
-    <div class="bar"><h2>Watches</h2><div class="bar-btns"><button class="btn btn-ghost sm-btn" id="impP">⇅ Import / Export</button><button class="btn btn-gold sm-btn" id="addP">+ Add Watch</button></div></div>
-    ${allProducts.length ? `<input type="search" class="wsearch" id="wSearch" placeholder="🔍 Search by watch code or name" autocomplete="off">` : ""}
+    <div class="bar"><h2>Watches</h2><div class="bar-btns">${allProducts.length ? `<input type="search" class="wsearch" id="wSearch" placeholder="🔍 Watch code" autocomplete="off" autocapitalize="characters">` : ""}<button class="btn btn-ghost sm-btn" id="impP">⇅ Import / Export</button><button class="btn btn-gold sm-btn" id="addP">+ Add Watch</button></div></div>
     ${!hasCode() ? `<p class="hint" style="margin:-4px 0 12px;color:#ffc46b">Watch codes need a one-time database setup (run the "Watch code" lines of supabase/setup.sql in Supabase → SQL Editor).</p>` : allProducts.some(p => !p.code) ? `<p class="hint" style="margin:-4px 0 12px;color:#ff8a8d">${allProducts.filter(p => !p.code).length} watch(es) have no code yet. Tap ✏️ Edit to add one.</p>` : ""}
     <div class="list wgrid">
       ${allProducts.length ? allProducts.map(p => `

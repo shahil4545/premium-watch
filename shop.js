@@ -547,8 +547,8 @@ function productCard(p) {
     <a class="card" href="product.html?id=${p.id}">
       <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0].replace("<img ", '<img loading="lazy" ')}</div>
       <div class="info">
-        ${p.code ? `<span class="wcode">Code: ${p.code}</span>` : ""}
         <h3>${p.name}</h3>
+        ${p.code ? `<span class="wcode">Code: ${p.code}</span>` : ""}
         <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
       </div>
     </a>`;

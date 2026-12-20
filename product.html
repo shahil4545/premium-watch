@@ -72,8 +72,8 @@ loadCatalog().then(() => {
           <div class="thumbs" id="thumbs">${thumbsHtml()}</div>
         </div>
         <div class="details">
-          ${p.code ? `<div class="wcode pdp-code">Watch Code: <b>${p.code}</b></div>` : ""}
           <h1>${p.name}</h1>
+          ${p.code ? `<div class="wcode pdp-code">Watch Code: <b>${p.code}</b></div>` : ""}
           ${stars}
           <div class="pdp-price">${inr(p.price)} ${p.mrp > p.price ? `<s>${inr(p.mrp)}</s> <span class="off">${off}% OFF</span>` : ""}
             ${sold ? `<span class="pill out">Out of Stock</span>` : p.stock != null && p.stock <= 3 ? `<span class="pill low">Only ${p.stock} left</span>` : `<span class="pill in">In Stock</span>`}</div>
