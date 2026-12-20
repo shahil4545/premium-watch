@@ -150,6 +150,14 @@
   .ed .modal{width:100%;max-width:560px}
   .ed .modal-foot{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
   .order .links .btn{min-height:42px}
+  .order .who{flex:1}
+  .osel{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;margin:-8px 0 0 -8px;cursor:pointer}
+  .osel input{width:24px;height:24px;accent-color:var(--gold);cursor:pointer}
+  .order.picked{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+  .selbar{position:sticky;bottom:0;z-index:9;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px -4px 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(14,14,16,.96);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px 14px 0 0}
+  .selbar b{margin-right:auto;font-size:15px}
+  .selbar select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px}
+  .selbar .btn[disabled]{opacity:.45;pointer-events:none}
   @media (max-width:600px){
     #who{display:none}
     .a-head .wrap{gap:8px}
@@ -324,8 +332,9 @@ function renderOrders() {
         const d = new Date(o.created_at);
         const items = Array.isArray(o.items) ? o.items : [];
         return `
-        <div class="item order">
+        <div class="item order${selOrders.has(String(o.id)) ? " picked" : ""}">
           <div class="top">
+            <label class="osel" title="Select for PDF"><input type="checkbox" data-osel="${o.id}" aria-label="Select order ${o.id}" ${selOrders.has(String(o.id)) ? "checked" : ""}></label>
             <div class="who"><b>${esc(o.name)}</b>${o.payment ? `<span class="pill pay ${o.payment === "UPI" ? "upi" : ""}">${esc(o.payment)}</span>` : ""}<small>#${o.id} · ${d.toLocaleDateString("en-IN")} ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</small></div>
             <select class="st" data-id="${o.id}" data-s="${esc(o.status)}">${STATUSES.map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
           </div>
@@ -341,7 +350,31 @@ function renderOrders() {
           </div>
         </div>`;
       }).join("") : `<p class="empty2">No orders yet.</p>`}
-    </div>`;
+    </div>
+    ${list.length ? `<div class="selbar">
+      <b id="selN"></b>
+      <button type="button" class="btn btn-ghost sm-btn" id="selAll">☑ All</button>
+      <button type="button" class="btn btn-ghost sm-btn" id="selClr">✕ Clear</button>
+      <select id="pdfSize" aria-label="Page size">${["A4", "A5", "A6"].map(z => `<option ${pdfSize === z ? "selected" : ""}>${z}</option>`).join("")}</select>
+      <button type="button" class="btn btn-gold sm-btn" id="selPdf">📄 PDF Share</button>
+    </div>` : ""}`;
+  /* Select orders → one PDF, one address per page → share to WhatsApp / print */
+  const selUi = () => {
+    const n = selOrders.size, el = document.getElementById("selN"); if (!el) return;
+    el.textContent = n ? `${n} selected` : "Select orders for PDF";
+    document.getElementById("selPdf").disabled = !n; document.getElementById("selClr").disabled = !n;
+  };
+  document.querySelectorAll("[data-osel]").forEach(c => c.onchange = () => {
+    c.checked ? selOrders.add(c.dataset.osel) : selOrders.delete(c.dataset.osel);
+    c.closest(".order").classList.toggle("picked", c.checked); selUi();
+  });
+  if (list.length) {
+    document.getElementById("selAll").onclick = () => { list.forEach(o => selOrders.add(String(o.id))); renderOrders(); };
+    document.getElementById("selClr").onclick = () => { selOrders.clear(); renderOrders(); };
+    document.getElementById("pdfSize").onchange = e => { pdfSize = e.target.value; try { localStorage.setItem("pdfSize", pdfSize); } catch (x) {} };
+    document.getElementById("selPdf").onclick = e => shareAddressPdf(orders.filter(o => selOrders.has(String(o.id))), e.currentTarget);
+    selUi();
+  }
   document.getElementById("oFilter").onchange = e => { orderFilter = e.target.value; renderOrders(); };
   document.getElementById("refresh").onclick = async () => { await loadAll(); render(); toast("Refreshed"); };
   document.querySelectorAll("[data-odel]").forEach(b => b.onclick = async () => {
@@ -360,6 +393,129 @@ function renderOrders() {
     const n = document.querySelector('[data-tab="orders"]');
     n.innerHTML = `📦 Orders${pending ? `<span class="n">${pending}</span>` : ""}`;
   });
+}
+
+/* ===== Address PDF: one order per page, like a book. Built in the browser (no library),
+   each page drawn on a canvas so Malayalam text prints right. ===== */
+const selOrders = new Set();
+let pdfSize = (() => { try { return localStorage.getItem("pdfSize") || "A4"; } catch (x) { return "A4"; } })();
+const PDF_PT = { A4: [595.28, 841.89], A5: [419.53, 595.28], A6: [297.64, 419.53] };
+function wrapLines(ctx, text, maxW) {
+  const out = [];
+  String(text || "").split(/\n/).forEach(par => {
+    let line = "";
+    par.split(/\s+/).filter(Boolean).forEach(w => {
+      const t = line ? line + " " + w : w;
+      if (!line || ctx.measureText(t).width <= maxW) line = t; else { out.push(line); line = w; }
+    });
+    if (line) out.push(line);
+  });
+  return out;
+}
+function drawAddressPage(o, n, total) {
+  const W = 1240, H = 1754, M = 90, IW = W - 2 * M;
+  const shop = (typeof settings !== "undefined" && settings.shop_name) || S.shop_name || "Premium Watch";
+  const wa = String((typeof settings !== "undefined" && settings.whatsapp) || S.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  const F = (sz, b) => `${b ? "700 " : ""}${sz}px system-ui,"Noto Sans Malayalam","Noto Sans",Arial,sans-serif`;
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.fillStyle = "#111"; x.textBaseline = "top";
+  /* header */
+  const d = new Date(o.created_at);
+  x.font = F(36, true); x.fillText(shop, M, M);
+  x.font = F(32); x.textAlign = "right"; x.fillText(`Order #${o.id}  ·  ${d.toLocaleDateString("en-IN")}`, W - M, M + 3); x.textAlign = "left";
+  x.fillRect(M, M + 62, IW, 3);
+  /* TO box — text shrinks to fit long addresses */
+  const top = M + 100, pad = 44, tw = IW - 2 * pad, maxH = 860;
+  let sz = 66, rows;
+  for (; sz >= 30; sz -= 3) {
+    rows = [];
+    x.font = F(Math.round(sz * 1.2), true); wrapLines(x, o.name, tw).forEach(t => rows.push([t, Math.round(sz * 1.2), true]));
+    rows.push(["", Math.round(sz * .35)]);
+    x.font = F(sz); wrapLines(x, o.address, tw).forEach(t => rows.push([t, sz]));
+    rows.push(["", Math.round(sz * .35)]);
+    rows.push([`PIN: ${o.pincode || ""}`, Math.round(sz * 1.1), true]);
+    rows.push([`Ph: ${o.phone || ""}`, Math.round(sz * 1.1), true]);
+    if (rows.reduce((h, r) => h + r[1] * 1.28, 0) <= maxH - 80) break;
+  }
+  let y = top + pad;
+  x.font = F(30, true); x.fillStyle = "#666"; x.fillText("TO", M + pad, y); x.fillStyle = "#111"; y += 54;
+  rows.forEach(([t, s, b]) => { if (t) { x.font = F(s, b); x.fillText(t, M + pad, y); } y += s * 1.28; });
+  const bottom = Math.max(y + pad - 20, top + 420);
+  x.lineWidth = 5; x.beginPath();
+  if (x.roundRect) x.roundRect(M, top, IW, bottom - top, 24); else x.rect(M, top, IW, bottom - top);
+  x.stroke();
+  /* items */
+  y = bottom + 50;
+  const items = Array.isArray(o.items) ? o.items : [];
+  if (items.length) {
+    x.font = F(30, true); x.fillStyle = "#666"; x.fillText("ITEMS", M, y); x.fillStyle = "#111"; y += 48;
+    x.font = F(36);
+    for (const i of items) {
+      for (const t of wrapLines(x, `• ${i.name} × ${Number(i.qty) || 1}`, IW)) { if (y > H - M - 420) break; x.fillText(t, M, y); y += 48; }
+    }
+  }
+  /* amount band */
+  y = Math.max(y + 30, H - M - 360);
+  const cod = String(o.payment || "COD").toUpperCase() !== "UPI";
+  x.fillStyle = "#111"; x.fillRect(M, y, IW, 110); x.fillStyle = "#fff"; x.font = F(54, true); x.textAlign = "center";
+  x.fillText(cod ? `CASH ON DELIVERY  ₹${(Number(o.total) || 0).toLocaleString("en-IN")}` : "PAID (UPI)", W / 2, y + 26);
+  x.textAlign = "left"; x.fillStyle = "#111";
+  /* from */
+  y += 160;
+  x.font = F(30, true); x.fillStyle = "#666"; x.fillText("FROM", M, y); x.fillStyle = "#111";
+  x.font = F(36, true); x.fillText(shop, M + 110, y - 4);
+  if (wa) { x.font = F(34); x.fillText(`WhatsApp: +91 ${wa}`, M + 110, y + 46); }
+  /* page number */
+  x.font = F(30); x.fillStyle = "#888"; x.textAlign = "center"; x.fillText(`${n} / ${total}`, W / 2, H - M - 10);
+  return c;
+}
+function makePdf(pages, pw, ph) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = v => { const b = typeof v === "string" ? enc.encode(v) : v; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); body(); push("\nendobj\n"); };
+  push("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+  const N = pages.length;
+  obj(1, () => push("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2, () => push(`<< /Type /Pages /Count ${N} /Kids [${pages.map((_, i) => `${3 + 3 * i} 0 R`).join(" ")}] >>`));
+  pages.forEach((p, i) => {
+    const a = 3 + 3 * i, cs = `q ${pw} 0 0 ${ph} 0 0 cm /Im${i} Do Q`;
+    obj(a, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im${i} ${a + 2} 0 R >> >> /Contents ${a + 1} 0 R >>`));
+    obj(a + 1, () => push(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(a + 2, () => { push(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`); push(p.jpg); push("\nendstream"); });
+  });
+  const size = 3 + 3 * N, xref = len;
+  push(`xref\n0 ${size}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join("")
+    + `trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+async function shareAddressPdf(list, btn) {
+  if (!list.length) return toast("Select orders first");
+  const old = btn.textContent; btn.disabled = true; btn.textContent = "Making PDF…";
+  let file;
+  try {
+    const pages = [];
+    for (let i = 0; i < list.length; i++) {
+      const c = drawAddressPage(list[i], i + 1, list.length);
+      const b = await new Promise(r => c.toBlob(r, "image/jpeg", .88));
+      pages.push({ jpg: new Uint8Array(await b.arrayBuffer()), w: c.width, h: c.height });
+    }
+    const [pw, ph] = PDF_PT[pdfSize] || PDF_PT.A4;
+    const stamp = new Date().toISOString().slice(0, 10);
+    file = new File([makePdf(pages, pw, ph)], `addresses-${stamp}-${list.length}.pdf`, { type: "application/pdf" });
+  } catch (e) { btn.disabled = false; btn.textContent = old; return toast("PDF error: " + e.message); }
+  btn.disabled = false; btn.textContent = old;
+  const download = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+  const share = async () => {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: file.name }); return true; }
+      catch (e) { if (e.name === "AbortError") return true; if (e.name !== "NotAllowedError") { toast("Share error: " + e.message); } return false; }
+    }
+    download(); toast("PDF downloaded — send it on WhatsApp"); return true;
+  };
+  if (await share()) return;
+  /* phone took too long to allow sharing → one more tap */
+  btn.textContent = "📤 Tap to Share"; btn.onclick = async () => { btn.textContent = old; btn.onclick = () => shareAddressPdf(orders.filter(o => selOrders.has(String(o.id))), btn); await share(); };
 }
 
 const compName = id => (allCompanies.find(c => c.id === id) || {}).name || "—";
