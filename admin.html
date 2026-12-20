@@ -321,6 +321,17 @@ async function loadAll() {
   settings = { ...S, ...((st.data && st.data.data) || {}) }; delete settings._db;
   if (o.error || p.error || c.error) toast("Load error: " + (o.error || p.error || c.error).message);
   orders = o.data || []; allProducts = p.data || []; allCompanies = c.data || [];
+  /* Watch codes live in the products.code column when it exists, otherwise in settings.codes { watchId: code } */
+  codeCol = allProducts.some(x => "code" in x);
+  const codes = settings.codes || {};
+  allProducts.forEach(x => { if (!x.code && codes[x.id]) x.code = codes[x.id]; });
+}
+let codeCol = false;
+async function saveCodes(map) { /* map: { watchId: code } — used when there is no code column */
+  const data = { ...settings, codes: { ...(settings.codes || {}), ...map } }; delete data._db;
+  const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+  if (error) throw new Error("The watch was saved, but the code was not: " + error.message);
+  settings.codes = data.codes;
 }
 
 /* ===== Render ===== */
@@ -553,7 +564,7 @@ const stockTimers = {}, stockSaved = {};
 function renderProducts() {
   document.getElementById("pane").innerHTML = `
     <div class="bar"><h2>Watches</h2><div class="bar-btns">${allProducts.length ? `<input type="search" class="wsearch" id="wSearch" placeholder="🔍 Watch code" autocomplete="off" autocapitalize="characters">` : ""}<button class="btn btn-ghost sm-btn" id="impP">⇅ Import / Export</button><button class="btn btn-gold sm-btn" id="addP">+ Add Watch</button></div></div>
-    ${!hasCode() ? `<p class="hint" style="margin:-4px 0 12px;color:#ffc46b">Watch codes need a one-time database setup (run the "Watch code" lines of supabase/setup.sql in Supabase → SQL Editor).</p>` : allProducts.some(p => !p.code) ? `<p class="hint" style="margin:-4px 0 12px;color:#ff8a8d">${allProducts.filter(p => !p.code).length} watch(es) have no code yet. Tap ✏️ Edit to add one.</p>` : ""}
+    ${!hasCode() ? `<p class="hint" style="margin:-4px 0 12px;color:#ffc46b">Watch codes need the settings table. Open ⚙️ Settings for the one-time setup first.</p>` : allProducts.some(p => !p.code) ? `<p class="hint" style="margin:-4px 0 12px;color:#ff8a8d">${allProducts.filter(p => !p.code).length} watch(es) have no code yet. Tap ✏️ Edit to add one.</p>` : ""}
     <div class="list wgrid">
       ${allProducts.length ? allProducts.map(p => `
         <div class="item" data-find="${esc(((p.code || "") + " " + p.name).toLowerCase())}">
@@ -751,7 +762,8 @@ async function renderSettingsMain() {
       reel_companies: settings.reel_companies || {},
       reel_brands: settings.reel_brands || [],
       women: settings.women || [],
-      home_videos: settings.home_videos || []
+      home_videos: settings.home_videos || [],
+      codes: settings.codes || {}
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";
@@ -1381,12 +1393,15 @@ function openImportExport() {
       }
     }
     if (!rows.length) throw new Error("No watches found to import");
+    const newCodes = {};
     for (let i = 0; i < rows.length; i++) {
       prog(`Saving watch ${i + 1} of ${rows.length}…`);
-      const r = rows[i];
-      const { error } = await sb.from("products").insert({ ...r, id: newProductId(r.name, taken), dial: "#1b2a44", band: "#c9ccd1", sort: 0 });
+      const r = { ...rows[i] }, id = newProductId(r.name, taken);
+      if (!codeCol && r.code) { newCodes[id] = r.code; delete r.code; }
+      const { error } = await sb.from("products").insert({ ...r, id, dial: "#1b2a44", band: "#c9ccd1", sort: 0 });
       if (error) throw new Error(`Watch ${i + 1} (${r.name}): ${codeErr(error).message}`);
     }
+    if (Object.keys(newCodes).length) await saveCodes(newCodes);
     await loadAll(); toast(`${rows.length} watch${rows.length === 1 ? "" : "es"} added ✓`);
   });
   const count = () => {
@@ -1432,7 +1447,7 @@ async function uploadPhoto(file, folder) {
 }
 
 /* true once the "code" column exists in Supabase (select * returns it on every row) */
-const hasCode = () => !allProducts.length || allProducts.some(p => "code" in p);
+const hasCode = () => codeCol || !settingsMissing;
 const codeErr = e => {
   const m = String(e && e.message || e);
   if (/column.*code|code.*column|schema cache/i.test(m)) return new Error("Watch code needs a one-time database setup: run the 'Watch code' lines from supabase/setup.sql in Supabase → SQL Editor");
@@ -1456,7 +1471,7 @@ function editProduct(p) {
   const specHtml = () => specs.map((s, i) => `
       <div class="specrow"><input data-sk="${i}" value="${esc(s[0])}" placeholder="eg. Dial size"><input data-sv="${i}" value="${esc(s[1])}" placeholder="eg. 42 mm"><button type="button" data-srm="${i}">✕</button></div>`).join("");
   openEditor(isNew ? "Add Watch" : "Edit Watch", `
-    <label class="fld">Watch code *<input name="code" ${hasCode() ? "" : "disabled"} value="${esc(p.code || "")}" placeholder="eg. KW101" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:1px"><small class="hint" style="display:block;margin-top:4px">${hasCode() ? "Each watch needs its own code. Letters, numbers and - only." : "Needs a one-time database setup first (see the note on the Watches page)."}</small></label>
+    <label class="fld">Watch code *<input name="code" ${hasCode() ? "" : "disabled"} value="${esc(p.code || "")}" placeholder="eg. KW101" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:1px"><small class="hint" style="display:block;margin-top:4px">${hasCode() ? "Each watch needs its own code. Letters, numbers and - only." : "Open ⚙️ Settings for the one-time setup first."}</small></label>
     <label class="fld">Watch name *<input name="name" value="${esc(p.name)}" required></label>
     <label class="fld">Company<select name="company"><option value="">— None —</option>${allCompanies.map(c => `<option value="${esc(c.id)}" ${p.company === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
     <div class="row2">
@@ -1485,12 +1500,13 @@ function editProduct(p) {
       active: f.active.checked, variants: vs,
       stock: f.stock.value.trim() === "" ? null : Math.max(0, parseInt(f.stock.value, 10) || 0)
     };
-    if (!hasCode()) delete row.code;
-    else {
-    if (!row.code) throw new Error("Please enter the watch code");
-    if (!/^[A-Z0-9-]+$/.test(row.code)) throw new Error("Watch code can only have letters, numbers and -");
-    const dup = allProducts.find(x => x.id !== p.id && (x.code || "").toUpperCase() === row.code);
-    if (dup) throw new Error(`Code ${row.code} is already used by "${dup.name}"`);
+    const code = row.code;
+    if (!codeCol) delete row.code;
+    if (hasCode()) {
+    if (!code) throw new Error("Please enter the watch code");
+    if (!/^[A-Z0-9-]+$/.test(code)) throw new Error("Watch code can only have letters, numbers and -");
+    const dup = allProducts.find(x => x.id !== p.id && (x.code || "").toUpperCase() === code);
+    if (dup) throw new Error(`Code ${code} is already used by "${dup.name}"`);
     }
     if (!row.name) throw new Error("Please enter the watch name");
     if (!(row.price >= 0) || !(row.mrp >= 0)) throw new Error("Please enter the price and MRP");
@@ -1499,9 +1515,11 @@ function editProduct(p) {
       while (allProducts.some(x => x.id === id)) id = `${slug(row.name)}-${n++}`;
       const { error } = await sb.from("products").insert({ ...row, id, dial: p.dial, band: p.band, sort: 0 });
       if (error) throw codeErr(error);
+      if (!codeCol && hasCode()) await saveCodes({ [id]: code });
     } else {
       const { error } = await sb.from("products").update(row).eq("id", p.id);
       if (error) throw codeErr(error);
+      if (!codeCol && hasCode() && code !== (settings.codes || {})[p.id]) await saveCodes({ [p.id]: code });
     }
     await loadAll(); toast("Saved ✓");
   });
