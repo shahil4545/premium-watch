@@ -1430,6 +1430,12 @@ function openImportExport() {
       }
     }
     if (!rows.length) throw new Error("No watches found to import");
+    const seen = new Map(allProducts.filter(x => x.code).map(x => [x.code.toLowerCase(), x.name]));
+    for (const r of rows) if (r.code) {
+      const k = r.code.toLowerCase();
+      if (seen.has(k)) throw new Error(`Code "${r.code}" is used twice ("${seen.get(k)}" and "${r.name}"). Each watch needs a different code. Nothing was imported.`);
+      seen.set(k, r.name);
+    }
     const newCodes = {};
     for (let i = 0; i < rows.length; i++) {
       prog(`Saving watch ${i + 1} of ${rows.length}…`);
@@ -1508,7 +1514,7 @@ function editProduct(p) {
   const specHtml = () => specs.map((s, i) => `
       <div class="specrow"><input data-sk="${i}" value="${esc(s[0])}" placeholder="eg. Dial size"><input data-sv="${i}" value="${esc(s[1])}" placeholder="eg. 42 mm"><button type="button" data-srm="${i}">✕</button></div>`).join("");
   openEditor(isNew ? "Add Watch" : "Edit Watch", `
-    <label class="fld">Watch code<input name="code" ${hasCode() ? "" : "disabled"} value="${esc(p.code || "")}" placeholder="Type any code you like (eg. KW101)" maxlength="30" autocomplete="off" style="letter-spacing:.5px"><small class="hint" style="display:block;margin-top:4px">${hasCode() ? "Type it any way you like, or leave it empty." : "Open ⚙️ Settings for the one-time setup first."}</small></label>
+    <label class="fld">Watch code<input name="code" ${hasCode() ? "" : "disabled"} value="${esc(p.code || "")}" placeholder="Type any code you like (eg. KW101)" maxlength="30" autocomplete="off" style="letter-spacing:.5px"><small class="hint" style="display:block;margin-top:4px">${hasCode() ? "Type it any way you like, or leave it empty. Two watches can't have the same code." : "Open ⚙️ Settings for the one-time setup first."}</small></label>
     <label class="fld">Watch name *<input name="name" value="${esc(p.name)}" required></label>
     <label class="fld">Company<select name="company"><option value="">— None —</option>${allCompanies.map(c => `<option value="${esc(c.id)}" ${p.company === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
     <div class="row2">
@@ -1541,7 +1547,7 @@ function editProduct(p) {
     if (!codeCol) delete row.code;
     if (hasCode()) {
     const dup = code && allProducts.find(x => x.id !== p.id && (x.code || "").toLowerCase() === code.toLowerCase());
-    if (dup && !confirm(`Code ${code} is already on "${dup.name}". Save anyway?`)) throw new Error("Not saved. Change the code and try again.");
+    if (dup) throw new Error(`Code "${code}" is already used by "${dup.name}". Each watch needs a different code.`);
     }
     if (!row.name) throw new Error("Please enter the watch name");
     if (!(row.mrp >= 0)) row.mrp = row.price; // MRP left empty → same as price
