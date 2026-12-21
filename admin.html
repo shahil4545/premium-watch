@@ -354,9 +354,10 @@ function render() {
       <button class="tab ${tab === "reels" ? "on" : ""}" data-tab="reels">🎬 Reels (${Array.isArray(settings.reels) ? settings.reels.length : 0})</button>
       <button class="tab ${tab === "reviews" ? "on" : ""}" data-tab="reviews">⭐ Reviews (${Array.isArray(settings.reviews) ? settings.reviews.length : 0})</button>
       <button class="tab ${tab === "settings" ? "on" : ""}" data-tab="settings">⚙️ Settings</button>
+      <button class="tab ${tab === "website" ? "on" : ""}" data-tab="website">🌐 Website</button>
     </nav>
     <div id="pane"></div>`;
-  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, reels: renderReels, reviews: renderReviews, settings: renderSettings })[tab]();
+  ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, reels: renderReels, reviews: renderReviews, settings: renderSettings, website: renderWebsite })[tab]();
 }
 app.addEventListener("click", e => {
   const t = e.target.closest("[data-tab]");
@@ -700,6 +701,88 @@ function bindPw() {
     f.pw1.value = f.pw2.value = ""; m.textContent = "✓ Password set. You can now log in on your phone with email + this password.";
   };
 }
+/* ===== 🌐 Website: change the texts customers see, without touching code (stored in settings.web) =====
+   Each key matches data-w="key" (or data-w-ph for a placeholder) on the website. Empty = the original text. */
+const WEB_TEXTS = [
+  ["🏠 Home page", [
+    ["nav_collection", "Menu link: Collection", "Collection"],
+    ["nav_contact", "Menu link: Contact", "Contact"],
+    ["search_ph", "Search box hint", "Search watches…"],
+    ["women_kicker", "Women section: small line", "For Her ✦"],
+    ["women_title", "Women section: heading", "Women Watches"],
+    ["women_more", "Women section: button", "More collection →"],
+    ["videos_more", "Videos: button", "More videos →"],
+    ["coll_title", "Collection: heading", "Our Collection"],
+    ["coll_sub", "Collection: line under heading", "Pick the watch you like and place your order"],
+    ["happy_title", "Reviews: heading", "Happy Customers"],
+    ["happy_sub", "Reviews: line under heading", "Real messages from people who bought from us"],
+    ["contact_title", "Contact: heading", "Contact Us"],
+    ["contact_sub", "Contact: line under heading", "Questions about a watch or your order? Reach us any way you like."],
+    ["footer", "Bottom line (footer)", "by Kerala Watch"]
+  ]],
+  ["⌚ Watch page", [
+    ["btn_cart", "Button: Add to Cart", "Add to Cart"],
+    ["btn_buy", "Button: Buy Now", "Buy Now"],
+    ["btn_out", "Button when out of stock", "Out of Stock"]
+  ]],
+  ["🛒 Cart & order form", [
+    ["cart_title", "Cart heading", "Your Cart"],
+    ["order_title", "Order form heading", "Delivery Address"],
+    ["order_btn", "Order form button", "Confirm Order"],
+    ["done_title", "After ordering: heading", "Almost done!"],
+    ["done_wa", "After ordering: WhatsApp button", "💬 Send Order on WhatsApp"]
+  ]],
+  ["👩 Women page", [
+    ["women_sub", "Line under the heading", "Elegant, graceful watches picked just for you — Cash on Delivery across Kerala 💕"]
+  ]]
+];
+function renderWebsite() {
+  const pane = document.getElementById("pane");
+  if (settingsMissing) { pane.innerHTML = `<div class="set"><h3>🌐 Website</h3><p class="hint">Open ⚙️ Settings first and do the one-time setup there.</p></div>`; return; }
+  const w = settings.web || {};
+  pane.innerHTML = `
+    <div class="bar"><h2>Website</h2><div class="bar-btns"><a class="btn btn-ghost sm-btn" href="index.html" target="_blank" rel="noopener">🔗 Open website</a></div></div>
+    <p class="hint" style="margin:-6px 0 14px">Change any text customers see. Leave a box empty to keep the original text. Tap 💾 Save at the bottom.</p>
+    <form id="webForm" novalidate>
+      <div class="set">
+        <h3>🏪 Top of the website</h3>
+        <label class="fld">Shop name (logo)<input name="shop_name" value="${esc(settings.shop_name || "")}" maxlength="40"></label>
+        <label class="fld">Moving banner at the very top (split items with · ; empty = hidden)<input name="topbar" value="${esc(settings.topbar || "")}" maxlength="200"></label>
+      </div>
+      ${WEB_TEXTS.map(([title, list]) => `
+      <div class="set">
+        <h3>${title}</h3>
+        ${list.map(([k, label, def]) => `<label class="fld">${esc(label)}<input data-web="${k}" value="${esc(w[k] || "")}" placeholder="${esc(def)}" maxlength="200"></label>`).join("")}
+      </div>`).join("")}
+      <p class="msg err" id="webErr"></p>
+      <div class="ie-btns" style="position:sticky;bottom:10px;z-index:2">
+        <button type="submit" class="btn btn-gold" id="webSave">💾 Save website texts</button>
+        <button type="button" class="btn btn-ghost sm-btn" id="webReset">↺ Use all original texts</button>
+      </div>
+    </form>`;
+  const f = document.getElementById("webForm"), err = document.getElementById("webErr");
+  const save = async (web, top) => {
+    const data = { ...settings, ...top, web }; delete data._db;
+    f.classList.add("busy"); err.textContent = "";
+    const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+    f.classList.remove("busy");
+    if (error) { err.textContent = "Error: " + error.message; return false; }
+    Object.assign(settings, top); settings.web = web;
+    try { localStorage.removeItem("pw_catalog_v1"); } catch (e) {}
+    return true;
+  };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const web = {};
+    f.querySelectorAll("[data-web]").forEach(i => { const v = i.value.trim().replace(/[<>]/g, ""); if (v) web[i.dataset.web] = v; });
+    const top = { shop_name: f.shop_name.value.trim() || settings.shop_name, topbar: f.topbar.value.trim() };
+    if (await save(web, top)) toast("Website saved ✓ — open the website to see it");
+  };
+  document.getElementById("webReset").onclick = async () => {
+    if (!confirm("Put back all the original texts on the website? (Shop name and top banner stay as they are.)")) return;
+    if (await save({}, {})) { toast("Original texts back ✓"); renderWebsite(); }
+  };
+}
 async function renderSettings() {
   await renderSettingsMain();
   document.getElementById("pane").insertAdjacentHTML("afterbegin", pwBlock());
@@ -800,7 +883,8 @@ async function renderSettingsMain() {
       women: settings.women || [],
       home_videos: settings.home_videos || [],
       codes: settings.codes || {},
-      shiprocket: settings.shiprocket || {}
+      shiprocket: settings.shiprocket || {},
+      web: settings.web || {}
     };
     const oldNum = String(settings.whatsapp || "").replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
     if (num !== oldNum && !/^[6-9]\d{9}$/.test(num)) return err.textContent = "Please enter a valid 10-digit WhatsApp number";

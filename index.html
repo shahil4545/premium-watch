@@ -16,8 +16,8 @@
   <div class="wrap nav">
     <a href="index.html" class="logo">Premium<span>Watch</span></a>
     <ul>
-      <li><a href="#collection">Collection</a></li>
-      <li><a href="#contact">Contact</a></li>
+      <li><a href="#collection"><span data-w="nav_collection">Collection</span></a></li>
+      <li><a href="#contact"><span data-w="nav_contact">Contact</span></a></li>
     </ul>
   </div>
 </header>
@@ -26,7 +26,7 @@
 <div class="wrap search-wrap">
   <div class="search-box" role="search">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input type="search" id="q" placeholder="Search watches…" autocomplete="off" aria-label="Search watches">
+    <input type="search" id="q" placeholder="Search watches…" data-w-ph="search_ph" autocomplete="off" aria-label="Search watches">
     <button type="button" id="qClear" aria-label="Clear search" hidden>✕</button>
   </div>
   <div class="search-res" id="qRes" hidden></div>
@@ -37,10 +37,10 @@
   <div class="wrap">
     <div class="women-panel">
     <div class="wp-float in-panel" aria-hidden="true"><i>♥</i><i>✿</i><i>✦</i><i>♥</i><i>❀</i><i>✦</i></div>
-    <p class="wp-kicker">For Her ✦</p>
-    <div class="head"><h2 class="women-title"><span class="women-ic" aria-hidden="true"><img src="img/women-icon.png" alt="" width="80" height="80"><i class="w-spark s1">✦</i><i class="w-spark s2">✦</i></span>Women Watches</h2></div>
+    <p class="wp-kicker" data-w="women_kicker">For Her ✦</p>
+    <div class="head"><h2 class="women-title"><span class="women-ic" aria-hidden="true"><img src="img/women-icon.png" alt="" width="80" height="80"><i class="w-spark s1">✦</i><i class="w-spark s2">✦</i></span><span data-w="women_title">Women Watches</span></h2></div>
     <div class="grid women-grid" id="womenGrid"></div>
-    <div class="reel-more-row women-more"><a class="reel-more" href="women.html">More collection →</a></div>
+    <div class="reel-more-row women-more"><a class="reel-more" href="women.html" data-w="women_more">More collection →</a></div>
     </div>
     <div class="sec-divider" aria-hidden="true"></div>
   </div>
@@ -52,7 +52,7 @@
     <div class="vid-panel">
       <div class="vid-sweep" aria-hidden="true"></div>
       <div class="reels" id="reelRow"></div>
-      <div class="reel-more-row"><a class="reel-more" id="reelMore" href="reels.html">More videos →</a></div>
+      <div class="reel-more-row"><a class="reel-more" id="reelMore" href="reels.html" data-w="videos_more">More videos →</a></div>
     </div>
   </div>
 </section>
@@ -64,8 +64,8 @@
     <div class="vid-sweep" aria-hidden="true"></div>
     <div class="circles" id="circles" aria-label="Quick view"></div>
     <div class="head">
-      <h2>Our Collection</h2>
-      <p>Pick the watch you like and place your order</p>
+      <h2 data-w="coll_title">Our Collection</h2>
+      <p data-w="coll_sub">Pick the watch you like and place your order</p>
     </div>
     <div class="grid" id="products"></div>
     </div>
@@ -75,7 +75,7 @@
 <!-- HAPPY CUSTOMERS (real screenshots/videos from Admin → ⭐ Reviews) -->
 <section id="happy" hidden>
   <div class="wrap">
-    <div class="head"><h2>Happy Customers</h2><p>Real messages from people who bought from us</p></div>
+    <div class="head"><h2 data-w="happy_title">Happy Customers</h2><p data-w="happy_sub">Real messages from people who bought from us</p></div>
   </div>
   <div class="hc-strip"><div class="hc-track" id="hcTrack"></div></div>
 </section>
@@ -85,8 +85,8 @@
   <div class="wrap">
     <div id="contactBox" hidden>
       <div class="head">
-        <h2>Contact Us</h2>
-        <p>Questions about a watch or your order? Reach us any way you like.</p>
+        <h2 data-w="contact_title">Contact Us</h2>
+        <p data-w="contact_sub">Questions about a watch or your order? Reach us any way you like.</p>
       </div>
       <div class="contact-grid" id="contactGrid"></div>
     </div>
@@ -94,7 +94,7 @@
 </section>
 
 <footer>
-  <div class="wrap">by Kerala Watch</div>
+  <div class="wrap" data-w="footer">by Kerala Watch</div>
 </footer>
 
 

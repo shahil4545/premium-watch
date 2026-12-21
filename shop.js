@@ -86,7 +86,32 @@ function settingTexts() {
     topbar: S.topbar
   };
 }
+/* Website texts edited in Admin → 🌐 Website (stored in settings.web).
+   An element with data-w="key" shows S.web[key] (or its own text when that is empty);
+   data-w-ph="key" does the same for an input's placeholder. Works for parts drawn later too. */
+function applyWeb(root) {
+  const w = (S && S.web) || {};
+  const val = (k, def) => { const v = w[k]; return v != null && String(v).trim() !== "" ? String(v) : def; };
+  (root || document).querySelectorAll("[data-w]").forEach(el => {
+    if (el.dataset.wDef == null) el.dataset.wDef = el.textContent;
+    const t = val(el.dataset.w, el.dataset.wDef);
+    if (el.textContent !== t) el.textContent = t;
+  });
+  (root || document).querySelectorAll("[data-w-ph]").forEach(el => {
+    if (el.dataset.wDef == null) el.dataset.wDef = el.placeholder;
+    const t = val(el.dataset.wPh, el.dataset.wDef);
+    if (el.placeholder !== t) el.placeholder = t;
+  });
+}
+let webObs = null;
+function watchWeb() {
+  if (webObs || !window.MutationObserver || !document.body) return;
+  let queued = false;
+  webObs = new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; applyWeb(); }); });
+  webObs.observe(document.body, { childList: true, subtree: true });
+}
 function applySettings() {
+  applyWeb(); watchWeb();
   const t = settingTexts();
   document.querySelectorAll("[data-s]").forEach(el => { if (t[el.dataset.s] != null) el.textContent = t[el.dataset.s]; });
   const tb = document.querySelector(".topbar"); if (tb) tb.hidden = !S.topbar;
@@ -150,6 +175,7 @@ function applyCatalog(c) {
     const codes = S.codes || {};
     products = c.ps.map(p => ({ ...p, code: String(p.code || codes[p.id] || "").replace(/[<>"'&`]/g, "").slice(0, 30), desc: p.description, photos: p.photos || [], specs: p.specs || [], variants: Array.isArray(p.variants) ? p.variants.filter(v => v && v.name) : [] }));
   }
+  if (document.body) { applyWeb(); watchWeb(); }
 }
 async function fetchCatalog() {
   const [st, cs, ps] = await Promise.all([
@@ -263,7 +289,7 @@ function mountOrderForm() {
     <div class="modal-bg" id="orderModal" aria-hidden="true">
       <form class="modal" id="orderForm" novalidate>
         <div class="sheet-grip" aria-hidden="true"></div>
-        <div class="modal-head"><h3>Delivery Address</h3><button type="button" class="x" id="orderClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="modal-head"><h3 data-w="order_title">Delivery Address</h3><button type="button" class="x" id="orderClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="modal-body">
           <div class="order-sum" id="orderSum"></div>
           <label>Full Name *<span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><input name="name" autocomplete="name" placeholder="Your name" required></span></label>
@@ -274,14 +300,14 @@ function mountOrderForm() {
           <p class="form-err" id="formErr" role="alert"></p>
         </div>
         <div class="modal-foot">
-          <button class="btn btn-confirm" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Confirm Order</button>
+          <button class="btn btn-confirm" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-w="order_btn">Confirm Order</span></button>
         </div>
         <div class="done" id="orderDone">
           <div class="tick">✓</div>
-          <h3>Almost done!</h3>
+          <h3 data-w="done_title">Almost done!</h3>
           <p>WhatsApp is opening with your order — tap <b>Send</b> there to complete your order.</p>
           <div class="upi-pay" id="doneUpi"></div>
-          <a class="btn btn-wa" id="doneWa" target="_blank" rel="noopener">💬 Send Order on WhatsApp</a>
+          <a class="btn btn-wa" id="doneWa" target="_blank" rel="noopener" data-w="done_wa">💬 Send Order on WhatsApp</a>
           <button type="button" class="btn btn-ghost" id="doneClose">Close</button>
         </div>
       </form>
@@ -431,7 +457,7 @@ function mountCart() {
   document.body.insertAdjacentHTML("beforeend", `
     <div class="drawer-bg" id="drawerBg"></div>
     <aside class="drawer" id="drawer" aria-label="Cart">
-      <div class="drawer-head"><h3>Your Cart</h3><button class="x" id="drawerClose" aria-label="Close">✕</button></div>
+      <div class="drawer-head"><h3 data-w="cart_title">Your Cart</h3><button class="x" id="drawerClose" aria-label="Close">✕</button></div>
       <div class="drawer-items" id="drawerItems"></div>
       <div class="drawer-foot" id="drawerFoot">
         <div class="drawer-total"><span>Total</span><b id="drawerTotal"></b></div>
