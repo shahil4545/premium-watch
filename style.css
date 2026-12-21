@@ -811,19 +811,19 @@ body.sm-open .wa-fab{display:none}
 .pdp-code b{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
 @media (max-width:600px){.grid .card .wcode{font-size:9px;padding:0 4px;margin-bottom:2px}}
 
-/* Company circles: colourful (one colour for every circle) */
-.circ{--face:linear-gradient(135deg,#ff512f,#dd2476)}
-.circ .ring::before{background:conic-gradient(from 0deg,#ffb199,#ff512f,#dd2476,#ff512f,#ffb199)!important;opacity:.95!important;animation:none!important}
+/* Company circles: colourful (one colour for every circle: orange) */
+.circ{--face:linear-gradient(135deg,#ffa23a,#ff6a00)}
+.circ .ring::before{background:conic-gradient(from 0deg,#ffd29a,#ff9a1f,#ff5e00,#ff9a1f,#ffd29a)!important;opacity:.95!important;animation:none!important}
 .circ.on .ring::before{animation:ringSpin 3s linear infinite!important}
 .circ .dot,.men-panel .circ .dot{position:relative;background:var(--face)!important;border:3px solid #1a1317;box-shadow:inset 0 -6px 14px rgba(0,0,0,.25)!important}
 .circ .dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.45),rgba(255,255,255,0) 45%);pointer-events:none}
 .circ .ini{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff;color:#fff;font-size:24px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.35)}
 .circ:first-child .ini{font-size:20px}
 .circ:hover .ring{transform:translateY(-3px) scale(1.05)}
-.circ.on .ring{transform:scale(1.06);box-shadow:0 0 0 3px rgba(255,255,255,.08),0 0 26px rgba(221,36,118,.55)!important}
+.circ.on .ring{transform:scale(1.06);box-shadow:0 0 0 3px rgba(255,255,255,.08),0 0 26px rgba(255,120,0,.55)!important}
 .circ .cname{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#f3ebe4}
-.circ.on .cname{color:#ff8a9a}
+.circ.on .cname{color:#ffb066}
 .circ .cprice{display:inline-block;margin-top:2px;padding:2px 9px!important;border-radius:999px;font-size:11px!important;font-weight:700!important;color:#e9dfd6!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important}
-.circ.on .cprice{background:linear-gradient(135deg,#ff512f,#dd2476)!important;color:#fff!important;border-color:transparent!important}
+.circ.on .cprice{background:linear-gradient(135deg,#ffa23a,#ff6a00)!important;color:#fff!important;border-color:transparent!important}
 @media (max-width:900px){.circ .ini{font-size:20px}.circ:first-child .ini{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.circ.on .ring::before{animation:none!important}}
