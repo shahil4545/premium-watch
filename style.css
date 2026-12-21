@@ -810,3 +810,27 @@ body.sm-open .wa-fab{display:none}
 .pdp-code{font-size:13px;padding:3px 10px;margin-bottom:8px}
 .pdp-code b{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
 @media (max-width:600px){.grid .card .wcode{font-size:9px;padding:0 4px;margin-bottom:2px}}
+
+/* Company circles: colourful (each brand its own colour, story-style ring) */
+.circ{--face:linear-gradient(135deg,#ff512f,#dd2476)}
+.circ:nth-child(6n+2){--face:linear-gradient(135deg,#ff512f,#dd2476)}
+.circ:nth-child(6n+3){--face:linear-gradient(135deg,#4776e6,#8e54e9)}
+.circ:nth-child(6n+4){--face:linear-gradient(135deg,#11998e,#38ef7d)}
+.circ:nth-child(6n+5){--face:linear-gradient(135deg,#f7971e,#ff5e62)}
+.circ:nth-child(6n+6){--face:linear-gradient(135deg,#00b4db,#0083b0)}
+.circ:nth-child(6n+7){--face:linear-gradient(135deg,#c471f5,#fa71cd)}
+.circ:first-child{--face:linear-gradient(135deg,#fff1b8,#f1d28a 45%,#c9963c)}
+.circ .ring::before{background:conic-gradient(from 0deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75)!important;opacity:.95!important;animation:none!important}
+.circ.on .ring::before{animation:ringSpin 3s linear infinite!important}
+.circ .dot,.men-panel .circ .dot{position:relative;background:var(--face)!important;border:3px solid #1a1317;box-shadow:inset 0 -6px 14px rgba(0,0,0,.25)!important}
+.circ .dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.45),rgba(255,255,255,0) 45%);pointer-events:none}
+.circ .ini{background:none!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;-webkit-text-fill-color:#fff;color:#fff;font-size:24px;font-weight:900;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+.circ:first-child .ini{-webkit-text-fill-color:#2a1d10;color:#2a1d10;text-shadow:none;font-size:20px}
+.circ:hover .ring{transform:translateY(-3px) scale(1.05)}
+.circ.on .ring{transform:scale(1.06);box-shadow:0 0 0 3px rgba(255,255,255,.08),0 0 26px rgba(250,126,30,.55)!important}
+.circ .cname{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#f3ebe4}
+.circ.on .cname{color:#ffd37a}
+.circ .cprice{display:inline-block;margin-top:2px;padding:2px 9px!important;border-radius:999px;font-size:11px!important;font-weight:700!important;color:#e9dfd6!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important}
+.circ.on .cprice{background:linear-gradient(135deg,#fa7e1e,#d62976)!important;color:#fff!important;border-color:transparent!important}
+@media (max-width:900px){.circ .ini{font-size:20px}.circ:first-child .ini{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.circ.on .ring::before{animation:none!important}}
