@@ -80,8 +80,10 @@ loadCatalog().then(() => {
           ${tags ? `<div class="tags">${tags}</div>` : ""}
           ${p.desc ? `<p class="sub">${p.desc}</p>` : ""}
           ${vars.length ? `<div class="colors">
-            <div class="lbl">Colour: <b id="selName">${h(sel)}</b></div>
-            <div class="swatches">${vars.map(v => `<button type="button" class="sw${v.name === sel ? " on" : ""}" data-v="${h(v.name)}" title="${h(v.name)}" aria-label="${h(v.name)}"><span style="background:${swatch(v)}"></span></button>`).join("")}</div>
+            <div class="lbl">Select Color <small>(Tap Watch Photo to Change)</small></div>
+            <div class="sw-row">${vars.map(v => `<button type="button" class="sw${v.name === sel ? " on" : ""}" data-v="${h(v.name)}" aria-pressed="${v.name === sel}">
+              <span class="sw-ph">${v.photos && v.photos.length ? `<img src="${h(v.photos[0])}" alt="" loading="lazy" decoding="async">` : `<i style="background:${swatch(v)}"></i>`}</span>
+              <span class="sw-nm">${h(v.name)}</span></button>`).join("")}</div>
           </div>` : ""}
           <div class="buy-btns">${sold ? `<button class="btn b-out" disabled data-w="btn_out">Out of Stock</button>` : `
             <button class="btn b-cart add-cart" data-w="btn_cart">Add to Cart</button>
@@ -209,8 +211,8 @@ loadCatalog().then(() => {
       const sw = e.target.closest(".sw");
       if (sw) {
         sel = sw.dataset.v; views = variantViews(p, sel);
-        document.querySelectorAll(".sw").forEach(x => x.classList.toggle("on", x === sw));
-        document.getElementById("selName").textContent = sel;
+        document.querySelectorAll(".sw").forEach(x => { x.classList.toggle("on", x === sw); x.setAttribute("aria-pressed", x === sw); });
+        sw.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
         slides.innerHTML = slidesHtml(); slides.scrollLeft = 0;
         document.getElementById("thumbs").innerHTML = thumbsHtml();
         document.getElementById("gDots").innerHTML = dotsHtml();

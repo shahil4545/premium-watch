@@ -164,12 +164,18 @@ button.btn:not(.btn-ghost){border:none}
 .card .dots span{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 .card .dots small{color:var(--muted);font-size:12px;margin-left:4px}
 .colors{margin-bottom:20px}
-.colors .lbl{color:var(--muted);font-weight:600;margin-bottom:10px}
-.colors .lbl b{color:var(--text,#f4f1ea)}
-.swatches{display:flex;flex-wrap:wrap;gap:10px}
-.sw{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);padding:3px;background:none;cursor:pointer}
-.sw span{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
-.sw.on,.sw:hover{border-color:var(--gold)}
+.colors .lbl{color:var(--text,#f4f1ea);font-weight:600;margin-bottom:10px}
+.colors .lbl small{font-size:13px;font-weight:400;color:var(--muted)}
+/* colour picker: one photo card per colour, slides sideways when there are many */
+.sw-row{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.sw-row::-webkit-scrollbar{display:none}
+.sw{flex:none;width:88px;padding:0;background:none;border:none;cursor:pointer;text-align:center}
+.sw-ph{position:relative;display:block;width:88px;height:88px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.sw-ph img,.sw-ph i{display:block;width:100%;height:100%;object-fit:cover}
+.sw-nm{display:block;margin-top:6px;font-size:13px;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
+.sw:hover .sw-ph,.sw.on .sw-ph{border-color:var(--gold)}
+.sw.on .sw-nm{color:var(--text,#f4f1ea);font-weight:600}
+.sw.on .sw-ph::after{content:"✓";position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1a1300;font-size:12px;font-weight:800;line-height:20px}
 .trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
 .trust-row div{background:var(--card);border:1px solid var(--line);border-radius:12px;text-align:center;padding:12px 6px;font-size:20px}
 .trust-row small{display:block;font-size:12px;color:var(--muted)}
@@ -379,50 +385,80 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 
 /* ===== Order form — light bottom sheet ===== */
 #orderModal{background:rgba(15,23,42,.45)}
-#orderForm{background:#fff;border:none;color:#1E293B;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
-#orderForm .sheet-grip{width:44px;height:5px;border-radius:3px;background:#CBD5E1;margin:10px auto 0;flex:none}
-#orderForm .modal-head{padding:10px 20px 12px;border-bottom:1px solid #EEF2F6}
-#orderForm .modal-head h3{font-size:20px;font-weight:700;color:#1E293B;letter-spacing:-.01em}
-#orderForm .x{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#475569;border-radius:50%}
-#orderForm .x:hover{background:#F1F5F9}
-#orderForm .x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-#orderForm .modal-body{padding:14px 20px;gap:12px}
-#orderForm .order-sum{background:#FFFDF2;border:1px solid #E6D5A7;border-radius:14px;padding:12px 14px;color:#1E293B;font-size:15px}
-#orderForm .order-sum b{color:#1E293B}
-#orderForm .sum-item{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:12px;padding:4px 0}
-#orderForm .sum-th{width:52px;height:52px;border-radius:10px;border:1px solid #E6D5A7;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center}
+#orderModal{align-items:center;padding:6px}
+#orderForm{max-width:382px;max-height:98vh;max-height:98dvh;border:none;border-radius:18px;overflow:hidden;color:#0F1B3D;background:linear-gradient(180deg,#fff 30%,#EEF2FF);box-shadow:0 12px 40px rgba(15,27,61,.3)}
+#orderForm .sheet-grip{display:none}
+#orderForm .modal-head{padding:18px 18px 20px;gap:8px;border-bottom:1px solid #DBE2FA}
+.of-head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+#orderForm .of-head h3{font-size:18px;font-weight:700;line-height:1.2;color:#0F1B3D;letter-spacing:-.01em}
+.of-fast{padding:3px 8px;border-radius:99px;font-size:11px;font-weight:500;white-space:nowrap;color:#1D4FD8;background:#E3EAFF}
+.of-head p{flex-basis:100%;font-size:13.5px;color:#475A80}
+.is-done .of-head{display:none}
+.is-done #orderForm .modal-head{border-bottom:none}
+#orderForm .x{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;color:#26365F;background:#fff;border:1px solid #C3CFF5;border-radius:50%}
+#orderForm .x:hover{background:#EEF2FF}
+#orderForm .x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#orderForm .modal-body{padding:18px;gap:16px}
+#orderForm .modal-body>*{flex:none}
+#orderForm .paybox[hidden]{display:none}
+#orderForm .order-sum{padding:13px;font-size:15px;color:#0F1B3D;background:#fff;border:1px solid #D8E0FA;border-radius:14px;box-shadow:0 3px 10px rgba(37,70,160,.1)}
+#orderForm .order-sum b{color:#0F1B3D}
+#orderForm .sum-item{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;padding:3px 0}
+#orderForm .sum-th{width:48px;height:48px;padding:0;border-radius:9px;overflow:hidden;display:flex;align-items:center;justify-content:center}
 #orderForm .sum-th img{width:100%;height:100%;object-fit:cover}
 #orderForm .sum-th svg{width:80%;height:80%}
-#orderForm .sum-nm{line-height:1.3}
-#orderForm .sum-tot{display:flex;justify-content:space-between;align-items:flex-start;border-top:1px solid #E6D5A7;margin:6px 0 0 64px;padding-top:8px;font-weight:700}
-#orderForm .sum-tv{display:flex;flex-direction:column;align-items:flex-end}
-#orderForm .sum-tv b{font-size:17px}
-#orderForm .sum-tv small{font-weight:400;font-size:13px;color:#64748B}
-#orderForm label{color:#334155;font-size:14px;font-weight:600;gap:6px}
+#orderForm .sum-nm{line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+#orderForm .sum-tot{display:flex;align-items:center;gap:5px;margin-top:8px;padding:8px 0 0;border-top:1px solid #DBE2FA;font-weight:700}
+#orderForm .sum-ok{white-space:nowrap;margin-right:auto;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:500;color:#1D4FD8;background:#E3EAFF}
+/* one watch in the order: big photo on the left, name / price / total beside it */
+#orderForm .order-sum.one{display:grid;grid-template-columns:72px 1fr;column-gap:13px}
+#orderForm .one .sum-item{display:contents}
+#orderForm .one .sum-th{grid-row:1/4;width:72px;height:72px}
+#orderForm .one .sum-nm,#orderForm .one .sum-item>b,#orderForm .one .sum-tot{grid-column:2}
+#orderForm .one .sum-item>b{font-weight:400;color:#475A80}
+#orderForm .one .sum-tot{margin-top:6px}
+#orderForm label{color:#0F1B3D;font-size:13.5px;font-weight:500;gap:7px}
+#orderForm .req{font-style:normal;color:#DC3B1E}
 #orderForm .fi{position:relative;display:block}
-#orderForm .fi svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:#94A3B8;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:stroke .15s}
-#orderForm .fi.ta svg{top:14px;transform:none}
-#orderForm input,#orderForm textarea{background:#fff;color:#1E293B;border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px 12px 44px;font-size:16px;transition:border-color .15s,box-shadow .15s}
-#orderForm textarea{resize:none;min-height:64px}
-#orderForm input::placeholder,#orderForm textarea::placeholder{color:#A0AEC0}
-#orderForm input:focus,#orderForm textarea:focus{border-color:#D4AF37;box-shadow:0 0 0 4px rgba(212,175,55,.18)}
-#orderForm .fi:focus-within svg{stroke:#B8941F}
-#orderForm .bad{border-color:#e5484d;box-shadow:0 0 0 3px rgba(229,72,77,.12)}
+#orderForm .fi svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:20px;height:20px;fill:none;stroke:#2B5FE3;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#orderForm .fi.ta svg{top:12px;transform:none}
+#orderForm .fi input,#orderForm .fi textarea{display:block;height:43px;padding:8px 12px 8px 44px;font-size:16px;font-weight:400;color:#0F1B3D;background:#fff;border:1px solid #B9C6EE;border-radius:9px;transition:border-color .15s,box-shadow .15s}
+#orderForm .fi textarea{height:85px;min-height:60px;padding-top:10px;line-height:1.35;resize:vertical}
+#orderForm .fi input::placeholder,#orderForm .fi textarea::placeholder{color:#6B7894;opacity:1}
+#orderForm .fi input:focus,#orderForm .fi textarea:focus{border-color:#2B5FE3;box-shadow:0 0 0 3px rgba(43,95,227,.18)}
+#orderForm .fi .bad,#orderForm .fi .bad.bad:focus{border-color:#E5484D;box-shadow:0 0 0 3px rgba(229,72,77,.14)}
 #orderForm .form-err{color:#DC2626}
-#orderForm .paybox .pay-lbl{color:#334155}
-#orderForm label.pay-opt{background:#fff;border-color:#E2E8F0;color:#1E293B}
-#orderForm label.pay-opt:has(input:checked){border-color:#D4AF37;background:#FFFDF2}
-#orderForm .pay-opt input{padding:0;accent-color:#B8941F}
-#orderForm .modal-foot{border-top:1px solid #EEF2F6;padding:12px 20px calc(14px + env(safe-area-inset-bottom))}
-#orderForm .btn-confirm{background:#059669;color:#fff;border-radius:14px;height:54px;font-size:17px;font-weight:700;box-shadow:0 6px 16px rgba(5,150,105,.28)}
-#orderForm .btn-confirm:hover{background:#047857}
-#orderForm .btn-confirm svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-#orderForm .done p,#orderForm .upi-pay small{color:#64748B}
-#orderForm .done h3{color:#1E293B}
+#orderForm .paybox .pay-lbl{color:#0F1B3D}
+#orderForm label.pay-opt{background:#fff;border-color:#B9C6EE;color:#0F1B3D;gap:10px}
+#orderForm label.pay-opt:has(input:checked){border-color:#2B5FE3;background:#EEF2FF}
+#orderForm .pay-opt input{padding:0;accent-color:#2B5FE3}
+#orderForm .modal-foot{border-top:none;gap:10px;padding:10px 18px calc(16px + env(safe-area-inset-bottom))}
+#orderForm .btn-confirm{height:46px;padding:0 14px;border-radius:10px;font-size:17px;font-weight:600;color:#fff;background:linear-gradient(100deg,#2F68F0,#1D4BD8);box-shadow:0 6px 16px rgba(37,84,220,.3)}
+#orderForm .btn-confirm:hover{background:#1D4BD8}
+#orderForm .btn-confirm svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.of-safe{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;color:#5B6885}
+.of-safe svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#orderForm .done p,#orderForm .upi-pay small{color:#5B6885}
+#orderForm .done h3{color:#0F1B3D}
 #orderForm .done .tick{background:#059669;color:#fff}
-#orderForm .done .btn-ghost{color:#1E293B;border-color:#CBD5E1}
-#orderForm .upi-pay .upi-id{color:#B8941F}
-@media (min-width:521px){ #orderForm .sheet-grip{display:none} #orderForm .modal-head{padding-top:16px} }
+#orderForm .done .btn-ghost{color:#0F1B3D;border-color:#B9C6EE}
+#orderForm .upi-pay .upi-id{color:#1D4FD8}
+/* shorter phones: same design, tighter, so the whole form fits on one screen */
+@media (max-height:770px){
+  #orderForm .modal-head{padding:11px 16px}
+  #orderForm .modal-body{gap:8px;padding:10px 16px 6px}
+  #orderForm .order-sum{padding:9px 11px}
+  #orderForm label{gap:3px}
+  #orderForm .fi input{height:40px}
+  #orderForm .fi textarea{height:68px}
+  #orderForm .modal-foot{gap:6px;padding:8px 16px calc(10px + env(safe-area-inset-bottom))}
+}
+@media (max-width:374px){
+  #orderForm .of-head{column-gap:6px}
+  #orderForm .of-head h3{font-size:16.5px}
+  .of-fast{padding:3px 7px;font-size:10px}
+  .of-head p{font-size:12.5px}
+}
 .pdp .pdp-price .off{background:rgba(245,179,1,.15);color:#f5b301;border:1px solid rgba(245,179,1,.35);border-radius:7px;font-size:14px;font-weight:700;padding:3px 9px}
 .pdp .pdp-price{flex-wrap:wrap;row-gap:8px}
 
