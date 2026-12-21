@@ -351,16 +351,17 @@ function submitOrder(e) {
   v.delivery = deliveryFor(sub, v.payment, countOf(items));
   const total = sub + v.delivery;
   const isUpi = v.payment === "UPI";
-  /* one watch photo (first item, chosen colour) — WhatsApp shows the first link as a picture preview */
-  const first = items[0], fv = first && variantOf(first.p, first.v);
-  const photo = (fv && fv.photos && fv.photos[0]) || (first && first.p.photos && first.p.photos[0]) || "";
+  /* WhatsApp message: order type, product link, count × price, payment, then the address */
+  const link = i => `${location.origin}/product.html?id=${encodeURIComponent(i.p.id)}`;
+  const one = items.length === 1 ? items[0] : null;
+  const showTotal = !one || total !== one.p.price * one.qty;
   const msg =
-`🛍️ *New Order (${isUpi ? "UPI" : "COD"})*
-${photo ? `\n📸 ${photo}\n` : ""}
-${items.map(i => `• ${itemName(i)} × ${i.qty} = ${inr(i.p.price * i.qty)}`).join("\n")}
-Delivery: ${v.delivery ? inr(v.delivery) : "Free"}
-*Total: ${inr(total)}*
-*Payment:* ${isUpi ? `UPI (${S.upi_id})` : "Cash on Delivery"}
+`🛍️ *New Order (${isUpi ? "Prepaid" : "COD"})*
+
+${items.map(i => `${link(i)}
+${i.p.code ? `Code: ${i.p.code}${i.v ? ` (${i.v})` : ""}\n` : i.v ? `Colour: ${i.v}\n` : ""}${i.qty} × ${inr(i.p.price)}${i.qty > 1 ? ` = ${inr(i.p.price * i.qty)}` : ""}`).join("\n\n")}
+${showTotal ? `\n*Total: ${inr(total)}*` : ""}
+*Payment:* ${isUpi ? "Prepaid" : "Cash on Delivery"}
 
 *Name:* ${v.name}
 *Address:* ${v.address}
