@@ -1513,7 +1513,7 @@ function editProduct(p) {
     <label class="fld">Company<select name="company"><option value="">— None —</option>${allCompanies.map(c => `<option value="${esc(c.id)}" ${p.company === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
     <div class="row2">
       <label class="fld">Price (₹) *<input name="price" type="number" inputmode="numeric" min="0" value="${p.price}"></label>
-      <label class="fld">Old price / MRP (₹) *<input name="mrp" type="number" inputmode="numeric" min="0" value="${p.mrp}"></label>
+      <label class="fld">Old price / MRP (₹)<input name="mrp" type="number" inputmode="numeric" min="0" value="${p.mrp}"></label>
     </div>
     <label class="fld">Badge (optional)<input name="badge" value="${esc(p.badge)}" placeholder="Best Seller / New / Hot / Limited"></label>
     <label class="fld">Stock (pieces in hand)<input name="stock" type="number" inputmode="numeric" min="0" value="${p.stock ?? ""}" placeholder="Leave empty if you don't count"></label>
@@ -1544,7 +1544,8 @@ function editProduct(p) {
     if (dup && !confirm(`Code ${code} is already on "${dup.name}". Save anyway?`)) throw new Error("Not saved. Change the code and try again.");
     }
     if (!row.name) throw new Error("Please enter the watch name");
-    if (!(row.price >= 0) || !(row.mrp >= 0)) throw new Error("Please enter the price and MRP");
+    if (!(row.mrp >= 0)) row.mrp = row.price; // MRP left empty → same as price
+    if (!(row.price >= 0)) throw new Error("Please enter the price");
     if (isNew) {
       let id = slug(row.name), n = 2;
       while (allProducts.some(x => x.id === id)) id = `${slug(row.name)}-${n++}`;
