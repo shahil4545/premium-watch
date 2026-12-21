@@ -1417,7 +1417,7 @@ function openImportExport() {
         for (const u of ph) copied.push(u.includes(".supabase.co/storage/") ? u : await copyPhotoUrl(u));
         const num = v => parseInt(String(v ?? "").replace(/[^0-9]/g, ""), 10);
         const stk = String(r.stock ?? "").trim();
-        const cd = String(r.code ?? "").trim().toUpperCase().replace(/\s+/g, "");
+        const cd = String(r.code ?? "").trim().replace(/[<>"'`]/g, "").slice(0, 30);
         rows.push({
           ...(cd && hasCode() ? { code: cd } : {}),
           name: String(r.name).trim(), company: findCompany(r.company) ?? (allCompanies.some(c => c.id === r.company) ? r.company : null),
@@ -1508,7 +1508,7 @@ function editProduct(p) {
   const specHtml = () => specs.map((s, i) => `
       <div class="specrow"><input data-sk="${i}" value="${esc(s[0])}" placeholder="eg. Dial size"><input data-sv="${i}" value="${esc(s[1])}" placeholder="eg. 42 mm"><button type="button" data-srm="${i}">✕</button></div>`).join("");
   openEditor(isNew ? "Add Watch" : "Edit Watch", `
-    <label class="fld">Watch code *<input name="code" ${hasCode() ? "" : "disabled"} value="${esc(p.code || "")}" placeholder="eg. KW101" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:1px"><small class="hint" style="display:block;margin-top:4px">${hasCode() ? "Each watch needs its own code. Letters, numbers and - only." : "Open ⚙️ Settings for the one-time setup first."}</small></label>
+    <label class="fld">Watch code<input name="code" ${hasCode() ? "" : "disabled"} value="${esc(p.code || "")}" placeholder="Type any code you like (eg. KW101)" maxlength="30" autocomplete="off" style="letter-spacing:.5px"><small class="hint" style="display:block;margin-top:4px">${hasCode() ? "Type it any way you like, or leave it empty." : "Open ⚙️ Settings for the one-time setup first."}</small></label>
     <label class="fld">Watch name *<input name="name" value="${esc(p.name)}" required></label>
     <label class="fld">Company<select name="company"><option value="">— None —</option>${allCompanies.map(c => `<option value="${esc(c.id)}" ${p.company === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
     <div class="row2">
@@ -1529,7 +1529,7 @@ function editProduct(p) {
     const vs = variants.map(v => ({ name: v.name.trim(), color: v.color, photos: v.photos })).filter(v => v.name);
     if (new Set(vs.map(v => v.name.toLowerCase())).size !== vs.length) throw new Error("Two colours have the same name");
     const row = {
-      code: f.code.value.trim().toUpperCase().replace(/\s+/g, ""),
+      code: f.code.value.trim().replace(/[<>"'`]/g, "").slice(0, 30),
       name: f.name.value.trim(), company: f.company.value || null,
       price: parseInt(f.price.value, 10), mrp: parseInt(f.mrp.value, 10),
       badge: f.badge.value.trim(), description: f.description.value.trim(),
@@ -1540,10 +1540,8 @@ function editProduct(p) {
     const code = row.code;
     if (!codeCol) delete row.code;
     if (hasCode()) {
-    if (!code) throw new Error("Please enter the watch code");
-    if (!/^[A-Z0-9-]+$/.test(code)) throw new Error("Watch code can only have letters, numbers and -");
-    const dup = allProducts.find(x => x.id !== p.id && (x.code || "").toUpperCase() === code);
-    if (dup) throw new Error(`Code ${code} is already used by "${dup.name}"`);
+    const dup = code && allProducts.find(x => x.id !== p.id && (x.code || "").toLowerCase() === code.toLowerCase());
+    if (dup && !confirm(`Code ${code} is already on "${dup.name}". Save anyway?`)) throw new Error("Not saved. Change the code and try again.");
     }
     if (!row.name) throw new Error("Please enter the watch name");
     if (!(row.price >= 0) || !(row.mrp >= 0)) throw new Error("Please enter the price and MRP");

@@ -83,7 +83,7 @@ module.exports = async (req, res) => {
     const nameParts = String(o.name || "").trim().split(/\s+/);
     const items = (Array.isArray(o.items) ? o.items : []).map((it, i) => {
       const nm = String(it.name || "Watch");
-      const code = (nm.match(/^\[([A-Za-z0-9-]+)\]/) || [])[1];
+      const code = ((nm.match(/^\[([^\]]{1,30})\]/) || [])[1] || "").replace(/[^A-Za-z0-9-]+/g, "-").replace(/^-|-$/g, "");
       return {
         name: nm.slice(0, 100),
         sku: (code || it.id || `item-${i + 1}`) + (it.color ? "-" + String(it.color).replace(/\W+/g, "").slice(0, 12) : ""),

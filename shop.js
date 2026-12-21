@@ -148,7 +148,7 @@ function applyCatalog(c) {
   if (c.cs && c.ps) {
     companies = c.cs;
     const codes = S.codes || {};
-    products = c.ps.map(p => ({ ...p, code: p.code || codes[p.id] || "", desc: p.description, photos: p.photos || [], specs: p.specs || [], variants: Array.isArray(p.variants) ? p.variants.filter(v => v && v.name) : [] }));
+    products = c.ps.map(p => ({ ...p, code: String(p.code || codes[p.id] || "").replace(/[<>"'&`]/g, "").slice(0, 30), desc: p.description, photos: p.photos || [], specs: p.specs || [], variants: Array.isArray(p.variants) ? p.variants.filter(v => v && v.name) : [] }));
   }
 }
 async function fetchCatalog() {
