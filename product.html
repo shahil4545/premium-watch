@@ -52,7 +52,7 @@ loadCatalog().then(() => {
     let views = variantViews(p, sel);
     const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const swatch = v => /^#[0-9a-f]{3,8}$/i.test(v.color || "") ? v.color : "#888";
-    const thumbsHtml = () => vars.length && views.length < 2 ? "" : views.map((v, i) => `<button class="thumb${i ? "" : " on"}" data-i="${i}" aria-label="Photo ${i + 1}">${v}</button>`).join("");
+    const thumbsHtml = () => vars.length ? "" : views.map((v, i) => `<button class="thumb${i ? "" : " on"}" data-i="${i}" aria-label="Photo ${i + 1}">${v}</button>`).join("");
     const slidesHtml = () => views.map(v => `<div class="slide"><div class="zoom">${v}</div></div>`).join("");
     const dotsHtml = () => views.length > 1 ? views.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : "";
     const sold = isSoldOut(p);
