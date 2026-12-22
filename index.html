@@ -214,36 +214,6 @@ loadCatalog().then(() => {
       c.logo ? `<img src="${c.logo}" alt="${c.name}">` : `<span class="ini">${initials(c.name)}</span>`,
       mainWatches.filter(p => p.company === c.id).length)).join("");
 
-  /* The brand circles glide sideways non-stop; a touch, swipe or mouse-over pauses them for a moment */
-  (() => {
-    const row = document.getElementById("circles"), first = [...row.children];
-    if (first.length < 2 || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-    row.classList.add("moving");
-    let setW = 0, pos = 0, last = 0, paused = false, over = false, resume;
-    const addSet = () => first.forEach(c => { const k = c.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.tabIndex = -1; row.append(k); });
-    const fill = () => { /* enough copies to cover any screen width, plus one spare on each side */
-      if (row.children.length === first.length) addSet();
-      setW = row.children[first.length].offsetLeft - first[0].offsetLeft;
-      while (setW > 0 && row.children.length / first.length < Math.ceil(row.clientWidth / setW) + 2) addSet();
-      const on = first.find(b => b.classList.contains("on"));
-      if (on) row.querySelectorAll(".circ").forEach(b => b.classList.toggle("on", b.dataset.c === on.dataset.c));
-    };
-    const wrap = v => setW > 0 ? setW * .5 + ((v - setW * .5) % setW + setW) % setW : v;
-    const hold = ms => { paused = true; clearTimeout(resume); resume = setTimeout(() => { pos = row.scrollLeft; paused = false; }, ms); };
-    ["touchstart", "touchmove", "pointerdown", "wheel"].forEach(ev => row.addEventListener(ev, () => hold(2500), { passive: true }));
-    row.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") over = true; });
-    row.addEventListener("pointerleave", () => { over = false; pos = row.scrollLeft; });
-    addEventListener("resize", fill);
-    fill(); pos = wrap(0); row.scrollLeft = pos;
-    const SPEED = 38; /* pixels per second */
-    const step = t => {
-      const dt = last ? Math.min(64, t - last) : 0; last = t;
-      if (!paused && !over && setW > 0) { pos = wrap(pos + SPEED * dt / 1000); row.scrollLeft = pos; }
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  })();
-
   function showCompany(id) {
     const c = companies.find(x => x.id === id);
     const list = c ? mainWatches.filter(p => p.company === c.id) : mainWatches;
