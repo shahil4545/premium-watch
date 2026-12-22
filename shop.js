@@ -601,4 +601,14 @@ function initCommon() {
   mountOrderForm();
   applySettings();
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); closeOrderForm(); } });
+  mountAdminView();
+}
+
+/* 💻/📱 preview bar: only where an admin login is saved (admin-view.js then checks it with the database) */
+function mountAdminView() {
+  try {
+    if (window.top !== window) return; /* not inside the preview itself */
+    if (!localStorage.getItem(`sb-${new URL(SB_URL).hostname.split(".")[0]}-auth-token`)) return;
+    const s = document.createElement("script"); s.src = "admin-view.js"; document.body.append(s);
+  } catch (e) {}
 }
