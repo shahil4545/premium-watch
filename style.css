@@ -903,3 +903,13 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 /* Brand circles that glide sideways (index.html) */
 .circles.moving{justify-content:flex-start;scroll-snap-type:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
 .circles.moving .circ{scroll-snap-align:none}
+
+/* Brands: only the name, in a neat square-cornered box (no round icon, no count) */
+.circles{gap:12px;padding-top:8px}
+.circles .circ{width:auto;min-width:112px;height:58px;padding:0 22px;justify-content:center;border:1.5px solid #ff9a1f;border-radius:10px;background:linear-gradient(180deg,#2d2227,#1f171b);box-shadow:0 6px 16px rgba(0,0,0,.35);transition:border-color .2s,background .2s}
+.circles .circ .ring,.circles .circ .cprice{display:none}
+.circles .circ .cname{margin:0;font-size:16px;font-weight:800;letter-spacing:.08em;line-height:1;white-space:nowrap;color:#fff}
+.circles .circ:hover{border-color:#ffd29a}
+.circles .circ.on{background:linear-gradient(135deg,#ffa23a,#ff6a00);border-color:#ffd29a}
+.circles .circ.on .cname{color:#1a1317}
+@media (max-width:700px){.circles{gap:10px}.circles .circ{min-width:96px;height:52px;padding:0 16px}.circles .circ .cname{font-size:14px}}
