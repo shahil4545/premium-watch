@@ -880,3 +880,22 @@ body.sm-open .wa-fab{display:none}
 header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;border:1px solid var(--line);border-radius:50%;color:#f1d28a}
 .women-page header .nav-back{border-color:#f0b7cc;color:#b8336a}
 .women-page header .nav-back svg{stroke:#b8336a}
+
+/* Women's watch product page + cart: same pink look */
+.women-page .pdp .main-img{background:#fdeef4;box-shadow:0 10px 30px rgba(214,69,127,.15)}
+.women-page .pdp button.b-cart{border-color:#d6457f;color:#b8336a;background:#fff}
+.women-page .pdp .b-buy{background:linear-gradient(135deg,#e85a94,#b8336a);color:#fff}
+.women-page .pdp .b-out{background:#f3dfe7;color:#8c6a7c}
+.women-page .pdp .g-dots i.on{background:#ff7eb3}
+.women-page .pdp .thumb.on{border-color:#d6457f}
+.women-page .pdp .pill.in{background:#d9f5e4;color:#0b7a3b}
+.women-page .sw.on .sw-ph{border-color:#12b455;box-shadow:0 0 0 2px rgba(18,180,85,.3),0 0 14px rgba(18,180,85,.5)}
+.women-page .sw.on .sw-ph::after{background:#12b455;color:#fff}
+.women-page .sw.on .sw-nm{color:#0b7a3b}
+.women-page .drawer{background:#fff5f8;color:#3b2233}
+.women-page .pdp .pill.low{background:#ffecd1;color:#9a5a00}
+.women-page .pdp .pill.out{background:#ffe0de;color:#b3261e}
+.women-page .pdp .rating,.women-page .pdp .pdp-price .off{background:#ffe1ec;color:#b8336a;border-color:#f0b7cc}
+.women-page .tag-pill{background:#fff}
+.women-page .assure-list svg{stroke:#d6457f}
+.women-page .g-badge,.women-page .toast{background:#b8336a;color:#fff}

@@ -580,6 +580,7 @@ function keepReelsPlaying(root) {
 function womenWatches() {
   const ids = Array.isArray(S.women) ? S.women : null;
   const list = ids && ids.length ? products.filter(p => ids.includes(p.id)) : products.filter(p => /wom[ae]?n|womwn|lady|ladies|girl/i.test(p.name || ""));
+  try { sessionStorage.setItem("kw_women", JSON.stringify(list.map(p => p.id))); } catch (e) {} /* lets the product page open in pink straight away */
   return list;
 }
 function productCard(p) {

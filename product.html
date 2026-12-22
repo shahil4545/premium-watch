@@ -9,6 +9,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<script>
+/* A women's watch opens in the same pink look as the Women Watches page */
+try { if ((JSON.parse(sessionStorage.getItem("kw_women")) || []).includes(new URLSearchParams(location.search).get("id"))) document.body.classList.add("women-page"); } catch (e) {}
+</script>
 
 
 <header>
@@ -39,6 +43,7 @@ loadCatalog().then(() => {
   const id = new URLSearchParams(location.search).get("id");
   const p = findProduct(id);
   const root = document.getElementById("pdp");
+  document.body.classList.toggle("women-page", !!p && womenWatches().some(w => w.id === p.id));
   let qty = 1;
 
   if (!p) {
