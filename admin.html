@@ -773,7 +773,7 @@ function renderWebsite() {
   if (settingsMissing) { pane.innerHTML = `<div class="set"><h3>🌐 Website</h3><p class="hint">Open ⚙️ Settings first and do the one-time setup there.</p></div>`; return; }
   const w = settings.web || {};
   pane.innerHTML = `
-    <div class="bar"><h2>Website</h2><div class="bar-btns"><a class="btn btn-ghost sm-btn" href="index.html" target="_blank" rel="noopener">🔗 Open website</a></div></div>
+    <div class="bar"><h2>Website</h2><div class="bar-btns"><a class="btn btn-ghost sm-btn" href="index.html">🔗 Open website</a></div></div>
     <p class="hint" style="margin:-6px 0 14px">Change any text customers see. Leave a box empty to keep the original text. Tap 💾 Save at the bottom.</p>
     <form id="webForm" novalidate>
       <div class="set">
