@@ -207,6 +207,10 @@
 .varhead input[data-vn]{min-width:0}
 .vstk{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
 .vstk[hidden]{display:none}
+.codedup{display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px 10px;border:1px solid #ff8a8d;border-radius:10px;color:#ff8a8d;font-size:13px}
+.codedup[hidden]{display:none}
+.codedup img{width:48px;height:48px;object-fit:cover;border-radius:8px;flex:none}
+.fld input.bad{border-color:#ff8a8d}
 .phrow{display:flex;align-items:center;gap:8px}
 .phrow .photos{flex:1;min-width:0}
 .split{font-size:12px;padding:6px 0 0}
@@ -346,10 +350,28 @@ const gridCols = () => {
   return gridColsMem;
 };
 async function saveCodes(map) { /* map: { watchId: code } — used when there is no code column */
-  const data = { ...settings, codes: { ...(settings.codes || {}), ...map } }; delete data._db;
+  /* start from the newest saved settings, so codes typed on another phone or computer are kept */
+  const cur = await sb.from("settings").select("data").eq("id", 1).maybeSingle();
+  if (cur.error) throw new Error("The watch was saved, but the code was not: " + cur.error.message);
+  const now = (cur.data && cur.data.data) || {};
+  const data = { ...settings, ...now, codes: { ...(now.codes || {}), ...map } }; delete data._db;
   const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
   if (error) throw new Error("The watch was saved, but the code was not: " + error.message);
   settings.codes = data.codes;
+}
+
+/* One code = one watch. Capital letters and spaces don't make a code different. */
+const codeKey = c => String(c || "").toLowerCase().replace(/\s+/g, "");
+const codeOwner = (code, selfId, list = allProducts) => codeKey(code) ? list.find(x => x.id !== selfId && codeKey(x.code) === codeKey(code)) : null;
+/* The newest list of watches and codes from the database (another phone may have added some) */
+async function freshCodeList() {
+  const [ps, st] = await Promise.all([
+    sb.from("products").select("*"),
+    codeCol ? { data: null } : sb.from("settings").select("data").eq("id", 1).maybeSingle()
+  ]);
+  if (ps.error || st.error) throw new Error("Could not check the watch code: " + (ps.error || st.error).message + " — try Save again");
+  const codes = (st.data && st.data.data && st.data.data.codes) || {};
+  return (ps.data || []).map(x => ({ ...x, code: x.code || codes[x.id] || "" }));
 }
 
 /* ===== Render ===== */
@@ -1524,9 +1546,9 @@ function openImportExport() {
       }
     }
     if (!rows.length) throw new Error("No watches found to import");
-    const seen = new Map(allProducts.filter(x => x.code).map(x => [x.code.toLowerCase(), x.name]));
+    const seen = new Map((rows.some(r => r.code) ? await freshCodeList() : []).filter(x => x.code).map(x => [codeKey(x.code), x.name]));
     for (const r of rows) if (r.code) {
-      const k = r.code.toLowerCase();
+      const k = codeKey(r.code);
       if (seen.has(k)) throw new Error(`Code "${r.code}" is used twice ("${seen.get(k)}" and "${r.name}"). Each watch needs a different code. Nothing was imported.`);
       seen.set(k, r.name);
     }
@@ -1609,7 +1631,7 @@ function editProduct(p) {
   const specHtml = () => specs.map((s, i) => `
       <div class="specrow"><input data-sk="${i}" value="${esc(s[0])}" placeholder="eg. Dial size"><input data-sv="${i}" value="${esc(s[1])}" placeholder="eg. 42 mm"><button type="button" data-srm="${i}">✕</button></div>`).join("");
   openEditor(isNew ? "Add Watch" : "Edit Watch", `
-    <label class="fld">Watch code<input name="code" ${hasCode() ? "" : "disabled"} value="${esc(p.code || "")}" placeholder="Type any code you like (eg. KW101)" maxlength="30" autocomplete="off" style="letter-spacing:.5px"><small class="hint" style="display:block;margin-top:4px">${hasCode() ? "Type it any way you like, or leave it empty. Two watches can't have the same code." : "Open ⚙️ Settings for the one-time setup first."}</small></label>
+    <label class="fld">Watch code<input name="code" ${hasCode() ? "" : "disabled"} value="${esc(p.code || "")}" placeholder="Type any code you like (eg. KW101)" maxlength="30" autocomplete="off" style="letter-spacing:.5px"><span class="codedup" id="codeDup" role="alert" hidden></span><small class="hint" style="display:block;margin-top:4px">${hasCode() ? "Type it any way you like, or leave it empty. Two watches can't have the same code." : "Open ⚙️ Settings for the one-time setup first."}</small></label>
     <label class="fld">Watch name *<input name="name" value="${esc(p.name)}" required></label>
     <label class="fld">Company<select name="company"><option value="">— None —</option>${allCompanies.map(c => `<option value="${esc(c.id)}" ${p.company === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>
     <div class="row2">
@@ -1651,8 +1673,8 @@ function editProduct(p) {
     const code = row.code;
     if (!codeCol) delete row.code;
     if (hasCode()) {
-    const dup = code && allProducts.find(x => x.id !== p.id && (x.code || "").toLowerCase() === code.toLowerCase());
-    if (dup) throw new Error(`Code "${code}" is already used by "${dup.name}". Each watch needs a different code.`);
+    const dup = code && codeOwner(code, p.id, await freshCodeList());
+    if (dup) { showCodeDup(dup); f.code.focus(); throw new Error(`Not saved — code "${code}" is already used by another watch (${dup.name}, ${inr(dup.price)}). Type a different code.`); }
     }
     if (!row.name) throw new Error("Please enter the watch name");
     if (!(row.mrp >= 0)) row.mrp = row.price; // MRP left empty → same as price
@@ -1670,6 +1692,12 @@ function editProduct(p) {
     }
     await loadAll(); toast("Saved ✓");
   });
+  // Warn while typing when another watch already has this code
+  const showCodeDup = d => {
+    const box = document.getElementById("codeDup"); box.hidden = !d; edForm.code.classList.toggle("bad", !!d);
+    box.innerHTML = d ? `${d.photos && d.photos[0] ? `<img src="${esc(d.photos[0])}" alt="">` : ""}<span>⚠️ This code is already used by this watch: <b>${esc(d.name)} · ${inr(d.price)}</b>. Type a different code.</span>` : "";
+  };
+  edForm.code.oninput = () => showCodeDup(codeOwner(edForm.code.value.replace(/[<>"'`]/g, ""), p.id));
   const syncSpecs = () => {
     document.querySelectorAll("[data-sk]").forEach(i => specs[i.dataset.sk][0] = i.value);
     document.querySelectorAll("[data-sv]").forEach(i => specs[i.dataset.sv][1] = i.value);
