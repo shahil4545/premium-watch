@@ -205,9 +205,13 @@
 .varhead button{background:none;border:none;color:var(--gold2);font-weight:700}
 .varhead button{flex:none}
 .varhead input[data-vn]{min-width:0}
-.vstk{display:flex;align-items:center;gap:4px;flex:none}
-.varhead .vstk button{width:32px;height:36px;border-radius:8px;border:1px solid var(--line);background:#1f1f24;color:#fff;font-size:17px;line-height:1;padding:0;cursor:pointer}
-.varhead .vstk input[data-vs]{flex:none;width:46px;padding:8px 2px;text-align:center;font-weight:700;-moz-appearance:textfield;appearance:textfield}
+.vstk{display:flex;align-items:center;gap:4px;flex:none;margin-left:auto}
+.vstk[hidden]{display:none}
+.phrow{display:flex;align-items:center;gap:8px}
+.phrow .photos{flex:1;min-width:0}
+.split{font-size:12px;padding:6px 0 0}
+.vstk button{width:36px;height:40px;border-radius:8px;border:1px solid var(--line);background:#1f1f24;color:#fff;font-size:17px;line-height:1;padding:0;cursor:pointer}
+.vstk input,label .vstk input{flex:none;width:52px;height:40px;margin:0;font:inherit;font-size:16px;color:var(--text);background:#1f1f24;border:1px solid var(--line);border-radius:10px;padding:8px 2px;text-align:center;font-weight:700;-moz-appearance:textfield;appearance:textfield}
 .vstk input::-webkit-outer-spin-button,.vstk input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #vars.busy{opacity:.5;pointer-events:none}
 </style>
@@ -1595,8 +1599,9 @@ function editProduct(p) {
   let variants = (Array.isArray(p.variants) ? p.variants : []).map(v => ({ name: v.name || "", color: v.color || "#888888", photos: [...(v.photos || [])], stock: v.stock ?? null }));
   const varHtml = () => variants.map((v, i) => `
       <div class="varrow">
-        <div class="varhead"><input type="color" data-vc="${i}" value="${esc(v.color)}" aria-label="Colour"><input data-vn="${i}" value="${esc(v.name)}" placeholder="Colour name, eg. Black"><span class="vstk"><button type="button" data-vsd="${i}:-1" aria-label="One less">−</button><input data-vs="${i}" type="number" inputmode="numeric" min="0" value="${v.stock ?? ""}" placeholder="Qty" aria-label="Pieces in this colour"><button type="button" data-vsd="${i}:1" aria-label="One more">+</button></span><button type="button" data-vrm="${i}" aria-label="Remove colour">✕</button></div>
-        <div class="photos">${v.photos.map((u, j) => `<div class="ph"><img src="${esc(u)}" alt=""><button type="button" data-vprm="${i}:${j}" aria-label="Remove">✕</button></div>`).join("")}<label class="ph add" title="Add photo">+<input type="file" accept="image/*" multiple hidden data-vin="${i}"></label></div>
+        <div class="varhead"><input type="color" data-vc="${i}" value="${esc(v.color)}" aria-label="Colour"><input data-vn="${i}" value="${esc(v.name)}" placeholder="Colour name, eg. Black"><button type="button" data-vrm="${i}" aria-label="Remove colour">✕</button></div>
+        <div class="phrow"><div class="photos">${v.photos.map((u, j) => `<div class="ph"><img src="${esc(u)}" alt=""><button type="button" data-vprm="${i}:${j}" aria-label="Remove">✕</button></div>`).join("")}<label class="ph add" title="Add photo">+<input type="file" accept="image/*" multiple hidden data-vin="${i}"></label></div><span class="vstk"><button type="button" data-vsd="${i}:-1" aria-label="One less">−</button><input data-vs="${i}" type="number" inputmode="numeric" min="0" value="${v.stock ?? ""}" placeholder="Qty" aria-label="Pieces in this colour"><button type="button" data-vsd="${i}:1" aria-label="One more">+</button></span></div>
+        ${v.photos.length > 1 ? `<button type="button" class="link-btn split" data-split="${i}">Different colours? Make each photo its own colour</button>` : ""}
       </div>`).join("");
   const photoHtml = () => photos.map((u, i) => `
       <div class="ph"><img src="${esc(u)}" alt="">${i === 0 ? `<span class="main">MAIN</span>` : ""}<button type="button" data-rm="${i}" aria-label="Remove">✕</button></div>`).join("")
@@ -1613,7 +1618,7 @@ function editProduct(p) {
     </div>
     <label class="fld">Badge (optional)<input name="badge" value="${esc(p.badge)}" placeholder="Best Seller / New / Hot / Limited"></label>
     <label class="fld">Stock (pieces in hand)<input name="stock" type="number" inputmode="numeric" min="0" value="${p.stock ?? ""}" placeholder="Leave empty if you don't count"><small class="hint" id="stkNote" hidden>Total of all colours — change it in each colour below</small></label>
-    <div class="fld">Photos (the first photo is the main photo)<div class="photos" id="phs">${photoHtml()}</div></div>
+    <div class="fld">Photos (the first photo is the main photo)<div class="phrow"><div class="photos" id="phs">${photoHtml()}</div><span class="vstk" id="mainStk"><button type="button" data-msd="-1" aria-label="One less">−</button><input id="mainQty" type="number" inputmode="numeric" min="0" placeholder="Qty" aria-label="Pieces of the watch in the main photo"><button type="button" data-msd="1" aria-label="One more">+</button></span></div><button type="button" class="link-btn split" data-split="main" id="splitMain" hidden>Different colours? Make each photo its own colour</button></div>
     <div class="fld">Colour variants (optional)<small class="hint" style="display:block;margin:2px 0 6px">Add each colour with its own photos and set how many pieces you have with − / +. They show under the big photo on the watch page — customers tap one to see it big and order it.</small><div id="vars">${varHtml()}</div><button type="button" class="link-btn" id="addVar">+ Add colour</button></div>
     <label class="fld">Description<textarea name="description" rows="3">${esc(p.description)}</textarea></label>
     <div class="fld">Specs (optional)<div id="specs">${specHtml()}</div><button type="button" class="link-btn" id="addSpec">+ Add spec</button></div>
@@ -1682,7 +1687,21 @@ function editProduct(p) {
     inp.readOnly = all; inp.style.opacity = all ? .6 : "";
     if (all) inp.value = variants.reduce((t, v) => t + v.stock, 0);
     document.getElementById("stkNote").hidden = !all;
+    const src = mainQtyFrom();
+    document.getElementById("mainStk").hidden = !src;
+    if (src && document.activeElement !== mainQty()) mainQty().value = src.value;
+    document.getElementById("splitMain").hidden = !(photos.length > 1 && photos.some(u => !inColour(u)));
   };
+  // The count beside the main photo is the same number as that photo's colour, or the watch's stock when there are no colours
+  const inColour = u => variants.some(v => v.photos.includes(u));
+  const mainQty = () => document.getElementById("mainQty");
+  const mainQtyFrom = () => {
+    if (!variants.length) return edForm.stock;
+    const i = photos.length ? variants.findIndex(v => v.photos.includes(photos[0])) : -1;
+    return i < 0 ? null : document.querySelector(`[data-vs="${i}"]`);
+  };
+  mainQty().oninput = () => { const t = mainQtyFrom(); if (t) { t.value = mainQty().value; showTotal(); } };
+  edForm.stock.oninput = () => showTotal();
   const bindVars = () => {
     document.querySelectorAll("[data-vs]").forEach(i => i.oninput = showTotal);
     showTotal();
@@ -1698,6 +1717,7 @@ function editProduct(p) {
   bindVars();
   const body = document.getElementById("edBody");
   const bindPhotos = () => {
+    showTotal();
     document.getElementById("phIn").onchange = async e => {
       const files = [...e.target.files]; if (!files.length) return;
       const box = document.getElementById("phs"); box.classList.add("busy");
@@ -1758,12 +1778,25 @@ function editProduct(p) {
       const [i, d] = vsd.dataset.vsd.split(":").map(Number), inp = document.querySelector(`[data-vs="${i}"]`);
       if (inp.value !== "" || d > 0) { inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + d); showTotal(); }
     }
+    const msd = e.target.closest("[data-msd]");
+    if (msd) {
+      const t = mainQtyFrom(), d = +msd.dataset.msd;
+      if (t && (t.value !== "" || d > 0)) { t.value = Math.max(0, (parseInt(t.value, 10) || 0) + d); showTotal(); }
+    }
+    const split = e.target.closest("[data-split]");
+    if (split) {
+      syncVars();
+      const one = u => ({ name: "", color: "#888888", photos: [u], stock: null });
+      if (split.dataset.split === "main") variants.push(...photos.filter(u => !inColour(u)).map(one));
+      else { const i = +split.dataset.split, v = variants[i]; variants.splice(i, 1, { ...v, photos: [v.photos[0]] }, ...v.photos.slice(1).map(one)); }
+      drawVars();
+    }
     const vprm = e.target.closest("[data-vprm]");
     if (vprm) { syncVars(); const [i, j] = vprm.dataset.vprm.split(":").map(Number); variants[i].photos.splice(j, 1); drawVars(); }
     if (e.target.id === "addVar") {
       syncVars();
       // First colour added: start with the watch's own photo as a colour too, so customers can pick it
-      if (!variants.length && photos.length) variants.push({ name: "", color: "#888888", photos: [...photos], stock: null });
+      if (!variants.length && photos.length) variants.push({ name: "", color: "#888888", photos: [...photos], stock: edForm.stock.value.trim() === "" ? null : Math.max(0, parseInt(edForm.stock.value, 10) || 0) });
       variants.push({ name: "", color: "#888888", photos: [], stock: null }); drawVars(); }
     if (e.target.id === "addSpec") { syncSpecs(); specs.push(["", ""]); document.getElementById("specs").innerHTML = specHtml(); }
     if (e.target.id === "delP") {
