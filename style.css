@@ -173,9 +173,10 @@ button.btn:not(.btn-ghost){border:none}
 .sw-ph{position:relative;display:block;width:88px;height:88px;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
 .sw-ph img,.sw-ph i{display:block;width:100%;height:100%;object-fit:cover}
 .sw-nm{display:block;margin-top:6px;font-size:13px;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
-.sw:hover .sw-ph,.sw.on .sw-ph{border-color:var(--gold)}
+.sw:hover .sw-ph{border-color:var(--gold)}
+.sw.on .sw-ph{border-color:#22c55e}
 .sw.on .sw-nm{color:var(--text,#f4f1ea);font-weight:600}
-.sw.on .sw-ph::after{content:"✓";position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1a1300;font-size:12px;font-weight:800;line-height:20px}
+.sw.on .sw-ph::after{content:"✓";position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:#22c55e;color:#06210f;font-size:12px;font-weight:800;line-height:20px}
 .trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
 .trust-row div{background:var(--card);border:1px solid var(--line);border-radius:12px;text-align:center;padding:12px 6px;font-size:20px}
 .trust-row small{display:block;font-size:12px;color:var(--muted)}
