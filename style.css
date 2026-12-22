@@ -913,3 +913,15 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 .circles .circ.on{background:linear-gradient(135deg,#ffa23a,#ff6a00);border-color:#ffd29a}
 .circles .circ.on .cname{color:#1a1317}
 @media (max-width:700px){.circles{gap:10px}.circles .circ{min-width:96px;height:52px;padding:0 16px}.circles .circ .cname{font-size:14px}}
+
+/* Women Watches page on phones: 2 watches in a row, a little bigger */
+@media (max-width:700px){
+  #womenAll{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #womenAll .card{border-radius:16px}
+  #womenAll .card .info{padding:10px 11px 12px;gap:3px}
+  #womenAll .card h3{font-size:15px}
+  #womenAll .card .wcode{font-size:11px;padding:1px 6px}
+  #womenAll .card .price{font-size:17px}
+  #womenAll .card .price s{font-size:12px}
+  #womenAll .card .badge{font-size:11px;padding:3px 7px;top:8px;left:8px}
+}
