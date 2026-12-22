@@ -418,6 +418,9 @@ let cartOrder = null;
 /* ====== SIDE MENU (☰): pages, How to Order, contact — on every page ====== */
 function mountMenu() {
   const nav = document.querySelector(".nav"); if (!nav || document.getElementById("menuBtn")) return;
+  /* The ☰ menu is only on the home page. Every other page has the back button in its place. */
+  const back = document.querySelector(".nav-back, .reels-back");
+  if (back) { if (back.classList.contains("nav-back")) nav.prepend(back); return; }
   const btn = document.createElement("button");
   btn.id = "menuBtn"; btn.className = "menu-btn"; btn.setAttribute("aria-label", "Menu");
   btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
