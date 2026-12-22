@@ -1608,7 +1608,7 @@ function editProduct(p) {
     <label class="fld">Badge (optional)<input name="badge" value="${esc(p.badge)}" placeholder="Best Seller / New / Hot / Limited"></label>
     <label class="fld">Stock (pieces in hand)<input name="stock" type="number" inputmode="numeric" min="0" value="${p.stock ?? ""}" placeholder="Leave empty if you don't count"></label>
     <div class="fld">Photos (the first photo is the main photo)<div class="photos" id="phs">${photoHtml()}</div></div>
-    <div class="fld">Colour variants (optional)<small class="hint" style="display:block;margin:2px 0 6px">Add each colour with its own photos. Customers pick a colour on the watch page.</small><div id="vars">${varHtml()}</div><button type="button" class="link-btn" id="addVar">+ Add colour</button></div>
+    <div class="fld">Colour variants (optional)<small class="hint" style="display:block;margin:2px 0 6px">Add each colour with its own photos. They show under the big photo on the watch page — customers tap one to see it big and order it.</small><div id="vars">${varHtml()}</div><button type="button" class="link-btn" id="addVar">+ Add colour</button></div>
     <label class="fld">Description<textarea name="description" rows="3">${esc(p.description)}</textarea></label>
     <div class="fld">Specs (optional)<div id="specs">${specHtml()}</div><button type="button" class="link-btn" id="addSpec">+ Add spec</button></div>
     <label class="chk"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Show on site</label>
@@ -1616,8 +1616,18 @@ function editProduct(p) {
   async () => {
     const f = edForm;
     syncSpecs(); syncVars();
-    const vs = variants.map(v => ({ name: v.name.trim(), color: v.color, photos: v.photos })).filter(v => v.name);
-    if (new Set(vs.map(v => v.name.toLowerCase())).size !== vs.length) throw new Error("Two colours have the same name");
+    if (document.querySelector("#phs.busy, #vars.busy")) throw new Error("Photos are still uploading — wait a moment, then tap Save again");
+    // A colour with photos but no name is kept as "Colour 1", "Colour 2"… (never dropped); repeated names become "Green 2"
+    const vs = variants.map(v => ({ name: v.name.trim(), color: v.color, photos: v.photos })).filter(v => v.name || v.photos.length);
+    const used = new Set(vs.map(v => v.name.toLowerCase())), seen = new Set();
+    vs.forEach(v => {
+      if (!v.name || seen.has(v.name.toLowerCase())) {
+        const base = v.name || "Colour"; let n = v.name ? 2 : 1;
+        while (used.has(`${base} ${n}`.toLowerCase())) n++;
+        v.name = `${base} ${n}`; used.add(v.name.toLowerCase());
+      }
+      seen.add(v.name.toLowerCase());
+    });
     const row = {
       code: f.code.value.trim().replace(/[<>"'`]/g, "").slice(0, 30),
       name: f.name.value.trim(), company: f.company.value || null,
@@ -1728,7 +1738,11 @@ function editProduct(p) {
     if (vrm) { syncVars(); variants.splice(+vrm.dataset.vrm, 1); drawVars(); }
     const vprm = e.target.closest("[data-vprm]");
     if (vprm) { syncVars(); const [i, j] = vprm.dataset.vprm.split(":").map(Number); variants[i].photos.splice(j, 1); drawVars(); }
-    if (e.target.id === "addVar") { syncVars(); variants.push({ name: "", color: "#888888", photos: [] }); drawVars(); }
+    if (e.target.id === "addVar") {
+      syncVars();
+      // First colour added: start with the watch's own photo as a colour too, so customers can pick it
+      if (!variants.length && photos.length) variants.push({ name: "", color: "#888888", photos: [...photos] });
+      variants.push({ name: "", color: "#888888", photos: [] }); drawVars(); }
     if (e.target.id === "addSpec") { syncSpecs(); specs.push(["", ""]); document.getElementById("specs").innerHTML = specHtml(); }
     if (e.target.id === "delP") {
       if (!confirm(`"${p.name}" — delete this? This cannot be undone.`)) return;

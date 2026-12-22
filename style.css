@@ -863,3 +863,7 @@ body.sm-open .wa-fab{display:none}
 .circ.on .cprice{background:linear-gradient(135deg,#ffa23a,#ff6a00)!important;color:#fff!important;border-color:transparent!important}
 @media (max-width:900px){.circ .ini{font-size:20px}.circ:first-child .ini{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.circ.on .ring::before{animation:none!important}}
+/* Colour choices sit right under the big photo */
+.pdp .gallery{min-width:0}
+.pdp .gallery .colors{margin:2px 0 0;min-width:0}
+.pdp .thumbs:empty{display:none}
