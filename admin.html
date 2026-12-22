@@ -204,6 +204,11 @@
 .varhead input:not([type=color]){flex:1;font:inherit;font-size:15px;color:var(--text);background:#1f1f24;border:1px solid var(--line);border-radius:10px;padding:9px 10px}
 .varhead button{background:none;border:none;color:var(--gold2);font-weight:700}
 .varhead button{flex:none}
+.varhead input[data-vn]{min-width:0}
+.vstk{display:flex;align-items:center;gap:4px;flex:none}
+.varhead .vstk button{width:32px;height:36px;border-radius:8px;border:1px solid var(--line);background:#1f1f24;color:#fff;font-size:17px;line-height:1;padding:0;cursor:pointer}
+.varhead .vstk input[data-vs]{flex:none;width:46px;padding:8px 2px;text-align:center;font-weight:700;-moz-appearance:textfield;appearance:textfield}
+.vstk input::-webkit-outer-spin-button,.vstk input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 #vars.busy{opacity:.5;pointer-events:none}
 </style>
 </head>
@@ -646,6 +651,7 @@ function renderProducts() {
   document.querySelectorAll("[data-sd]").forEach(b => b.onclick = async () => {
     const box = b.closest("[data-stk]"), p = allProducts.find(x => x.id === box.dataset.stk);
     if (!p) return;
+    if ((p.variants || []).length && p.variants.every(v => v.stock != null)) { toast("This watch counts stock by colour — tap Edit to change it"); return; }
     const next = Math.max(0, (p.stock ?? 0) + +b.dataset.sd);
     if (next === p.stock) return;
     if (!(p.id in stockSaved)) stockSaved[p.id] = p.stock;
@@ -1586,10 +1592,10 @@ function editProduct(p) {
   p = p || { code: "", name: "", company: allCompanies[0] ? allCompanies[0].id : null, price: "", mrp: "", badge: "", description: "", photos: [], specs: [], active: true, dial: "#1b2a44", band: "#c9ccd1" };
   let photos = [...(p.photos || [])];
   let specs = (p.specs || []).map(s => [...s]);
-  let variants = (Array.isArray(p.variants) ? p.variants : []).map(v => ({ name: v.name || "", color: v.color || "#888888", photos: [...(v.photos || [])] }));
+  let variants = (Array.isArray(p.variants) ? p.variants : []).map(v => ({ name: v.name || "", color: v.color || "#888888", photos: [...(v.photos || [])], stock: v.stock ?? null }));
   const varHtml = () => variants.map((v, i) => `
       <div class="varrow">
-        <div class="varhead"><input type="color" data-vc="${i}" value="${esc(v.color)}" aria-label="Colour"><input data-vn="${i}" value="${esc(v.name)}" placeholder="Colour name, eg. Black"><button type="button" data-vrm="${i}" aria-label="Remove colour">✕</button></div>
+        <div class="varhead"><input type="color" data-vc="${i}" value="${esc(v.color)}" aria-label="Colour"><input data-vn="${i}" value="${esc(v.name)}" placeholder="Colour name, eg. Black"><span class="vstk"><button type="button" data-vsd="${i}:-1" aria-label="One less">−</button><input data-vs="${i}" type="number" inputmode="numeric" min="0" value="${v.stock ?? ""}" placeholder="Qty" aria-label="Pieces in this colour"><button type="button" data-vsd="${i}:1" aria-label="One more">+</button></span><button type="button" data-vrm="${i}" aria-label="Remove colour">✕</button></div>
         <div class="photos">${v.photos.map((u, j) => `<div class="ph"><img src="${esc(u)}" alt=""><button type="button" data-vprm="${i}:${j}" aria-label="Remove">✕</button></div>`).join("")}<label class="ph add" title="Add photo">+<input type="file" accept="image/*" multiple hidden data-vin="${i}"></label></div>
       </div>`).join("");
   const photoHtml = () => photos.map((u, i) => `
@@ -1606,9 +1612,9 @@ function editProduct(p) {
       <label class="fld">Old price / MRP (₹)<input name="mrp" type="number" inputmode="numeric" min="0" value="${p.mrp}"></label>
     </div>
     <label class="fld">Badge (optional)<input name="badge" value="${esc(p.badge)}" placeholder="Best Seller / New / Hot / Limited"></label>
-    <label class="fld">Stock (pieces in hand)<input name="stock" type="number" inputmode="numeric" min="0" value="${p.stock ?? ""}" placeholder="Leave empty if you don't count"></label>
+    <label class="fld">Stock (pieces in hand)<input name="stock" type="number" inputmode="numeric" min="0" value="${p.stock ?? ""}" placeholder="Leave empty if you don't count"><small class="hint" id="stkNote" hidden>Total of all colours — change it in each colour below</small></label>
     <div class="fld">Photos (the first photo is the main photo)<div class="photos" id="phs">${photoHtml()}</div></div>
-    <div class="fld">Colour variants (optional)<small class="hint" style="display:block;margin:2px 0 6px">Add each colour with its own photos. They show under the big photo on the watch page — customers tap one to see it big and order it.</small><div id="vars">${varHtml()}</div><button type="button" class="link-btn" id="addVar">+ Add colour</button></div>
+    <div class="fld">Colour variants (optional)<small class="hint" style="display:block;margin:2px 0 6px">Add each colour with its own photos and set how many pieces you have with − / +. They show under the big photo on the watch page — customers tap one to see it big and order it.</small><div id="vars">${varHtml()}</div><button type="button" class="link-btn" id="addVar">+ Add colour</button></div>
     <label class="fld">Description<textarea name="description" rows="3">${esc(p.description)}</textarea></label>
     <div class="fld">Specs (optional)<div id="specs">${specHtml()}</div><button type="button" class="link-btn" id="addSpec">+ Add spec</button></div>
     <label class="chk"><input type="checkbox" name="active" ${p.active ? "checked" : ""}> Show on site</label>
@@ -1618,7 +1624,7 @@ function editProduct(p) {
     syncSpecs(); syncVars();
     if (document.querySelector("#phs.busy, #vars.busy")) throw new Error("Photos are still uploading — wait a moment, then tap Save again");
     // A colour with photos but no name is kept as "Colour 1", "Colour 2"… (never dropped); repeated names become "Green 2"
-    const vs = variants.map(v => ({ name: v.name.trim(), color: v.color, photos: v.photos })).filter(v => v.name || v.photos.length);
+    const vs = variants.map(v => ({ name: v.name.trim(), color: v.color, photos: v.photos, stock: v.stock })).filter(v => v.name || v.photos.length || v.stock != null);
     const used = new Set(vs.map(v => v.name.toLowerCase())), seen = new Set();
     vs.forEach(v => {
       if (!v.name || seen.has(v.name.toLowerCase())) {
@@ -1635,7 +1641,7 @@ function editProduct(p) {
       badge: f.badge.value.trim(), description: f.description.value.trim(),
       photos, specs: specs.filter(s => s[0].trim() && s[1].trim()).map(s => [s[0].trim(), s[1].trim()]),
       active: f.active.checked, variants: vs,
-      stock: f.stock.value.trim() === "" ? null : Math.max(0, parseInt(f.stock.value, 10) || 0)
+      stock: vs.length && vs.every(v => v.stock != null) ? vs.reduce((t, v) => t + v.stock, 0) : f.stock.value.trim() === "" ? null : Math.max(0, parseInt(f.stock.value, 10) || 0)
     };
     const code = row.code;
     if (!codeCol) delete row.code;
@@ -1666,9 +1672,20 @@ function editProduct(p) {
   const syncVars = () => {
     document.querySelectorAll("[data-vn]").forEach(i => variants[i.dataset.vn].name = i.value);
     document.querySelectorAll("[data-vc]").forEach(i => variants[i.dataset.vc].color = i.value);
+    document.querySelectorAll("[data-vs]").forEach(i => variants[i.dataset.vs].stock = i.value.trim() === "" ? null : Math.max(0, parseInt(i.value, 10) || 0));
   };
   const drawVars = () => { document.getElementById("vars").innerHTML = varHtml(); bindVars(); };
+  // When every colour has its own count, the watch's stock is their total
+  const showTotal = () => {
+    syncVars();
+    const all = variants.length > 0 && variants.every(v => v.stock != null), inp = edForm.stock;
+    inp.readOnly = all; inp.style.opacity = all ? .6 : "";
+    if (all) inp.value = variants.reduce((t, v) => t + v.stock, 0);
+    document.getElementById("stkNote").hidden = !all;
+  };
   const bindVars = () => {
+    document.querySelectorAll("[data-vs]").forEach(i => i.oninput = showTotal);
+    showTotal();
     document.querySelectorAll("[data-vin]").forEach(inp => inp.onchange = async e => {
       const files = [...e.target.files]; if (!files.length) return;
       syncVars();
@@ -1736,13 +1753,18 @@ function editProduct(p) {
     if (srm) { syncSpecs(); specs.splice(+srm.dataset.srm, 1); document.getElementById("specs").innerHTML = specHtml(); }
     const vrm = e.target.closest("[data-vrm]");
     if (vrm) { syncVars(); variants.splice(+vrm.dataset.vrm, 1); drawVars(); }
+    const vsd = e.target.closest("[data-vsd]");
+    if (vsd) {
+      const [i, d] = vsd.dataset.vsd.split(":").map(Number), inp = document.querySelector(`[data-vs="${i}"]`);
+      if (inp.value !== "" || d > 0) { inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) + d); showTotal(); }
+    }
     const vprm = e.target.closest("[data-vprm]");
     if (vprm) { syncVars(); const [i, j] = vprm.dataset.vprm.split(":").map(Number); variants[i].photos.splice(j, 1); drawVars(); }
     if (e.target.id === "addVar") {
       syncVars();
       // First colour added: start with the watch's own photo as a colour too, so customers can pick it
-      if (!variants.length && photos.length) variants.push({ name: "", color: "#888888", photos: [...photos] });
-      variants.push({ name: "", color: "#888888", photos: [] }); drawVars(); }
+      if (!variants.length && photos.length) variants.push({ name: "", color: "#888888", photos: [...photos], stock: null });
+      variants.push({ name: "", color: "#888888", photos: [], stock: null }); drawVars(); }
     if (e.target.id === "addSpec") { syncSpecs(); specs.push(["", ""]); document.getElementById("specs").innerHTML = specHtml(); }
     if (e.target.id === "delP") {
       if (!confirm(`"${p.name}" — delete this? This cannot be undone.`)) return;

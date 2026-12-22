@@ -48,14 +48,18 @@ loadCatalog().then(() => {
     const off = Math.round((1 - p.price / p.mrp) * 100);
     const vars = p.variants || [];
     const fromUrl = new URLSearchParams(location.search).get("color");
-    let sel = vars.some(v => v.name === fromUrl) ? fromUrl : vars[0] ? vars[0].name : "";
+    let sel = vars.some(v => v.name === fromUrl) ? fromUrl : vars[0] ? (vars.find(v => !isSoldOut(p, v.name)) || vars[0]).name : "";
     let views = variantViews(p, sel);
     const h = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const swatch = v => /^#[0-9a-f]{3,8}$/i.test(v.color || "") ? v.color : "#888";
     const thumbsHtml = () => vars.length ? "" : views.map((v, i) => `<button class="thumb${i ? "" : " on"}" data-i="${i}" aria-label="Photo ${i + 1}">${v}</button>`).join("");
     const slidesHtml = () => views.map(v => `<div class="slide"><div class="zoom">${v}</div></div>`).join("");
     const dotsHtml = () => views.length > 1 ? views.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("") : "";
-    const sold = isSoldOut(p);
+    /* Stock label and buttons follow the chosen colour */
+    const pillHtml = () => { const n = stockOf(p, sel); return n === 0 ? `<span class="pill out">Out of Stock</span>` : n != null && n <= 3 ? `<span class="pill low">Only ${n} left</span>` : `<span class="pill in">In Stock</span>`; };
+    const buyHtml = () => isSoldOut(p, sel) ? `<button class="btn b-out" disabled data-w="btn_out">Out of Stock</button>` : `
+            <button class="btn b-cart add-cart" data-w="btn_cart">Add to Cart</button>
+            <button class="btn b-buy buy-now" data-w="btn_buy">Buy Now</button>`;
     const stars = Number(p.rating) > 0 && Number(p.reviews) > 0
       ? `<span class="rating">★ ${Number(p.rating).toFixed(1)} <small>(${Number(p.reviews)} reviews)</small></span>` : "";
     const tags = (p.specs || []).map(([k, v]) => `<span class="tag-pill">${/^(yes|true|✓)$/i.test(v) ? k : `${v} ${k}`}</span>`).join("");
@@ -71,9 +75,9 @@ loadCatalog().then(() => {
           </div>
           ${vars.length ? `<div class="colors">
             <div class="lbl">Select Color <small>(Tap Watch Photo to Change)</small></div>
-            <div class="sw-row">${vars.map(v => `<button type="button" class="sw${v.name === sel ? " on" : ""}" data-v="${h(v.name)}" aria-pressed="${v.name === sel}">
+            <div class="sw-row">${vars.map(v => `<button type="button" class="sw${v.name === sel ? " on" : ""}${isSoldOut(p, v.name) ? " so" : ""}" data-v="${h(v.name)}" aria-pressed="${v.name === sel}">
               <span class="sw-ph">${v.photos && v.photos.length ? `<img src="${h(v.photos[0])}" alt="" loading="lazy" decoding="async">` : `<i style="background:${swatch(v)}"></i>`}</span>
-              <span class="sw-nm">${h(v.name)}</span></button>`).join("")}</div>
+              <span class="sw-nm">${h(v.name)}${isSoldOut(p, v.name) ? "<small>Out of stock</small>" : ""}</span></button>`).join("")}</div>
           </div>` : ""}
           <div class="thumbs" id="thumbs">${thumbsHtml()}</div>
         </div>
@@ -82,12 +86,10 @@ loadCatalog().then(() => {
           ${p.code ? `<div class="wcode pdp-code">Watch Code: <b>${p.code}</b></div>` : ""}
           ${stars}
           <div class="pdp-price">${inr(p.price)} ${p.mrp > p.price ? `<s>${inr(p.mrp)}</s> <span class="off">${off}% OFF</span>` : ""}
-            ${sold ? `<span class="pill out">Out of Stock</span>` : p.stock != null && p.stock <= 3 ? `<span class="pill low">Only ${p.stock} left</span>` : `<span class="pill in">In Stock</span>`}</div>
+            <span id="stockPill">${pillHtml()}</span></div>
           ${tags ? `<div class="tags">${tags}</div>` : ""}
           ${p.desc ? `<p class="sub">${p.desc}</p>` : ""}
-          <div class="buy-btns">${sold ? `<button class="btn b-out" disabled data-w="btn_out">Out of Stock</button>` : `
-            <button class="btn b-cart add-cart" data-w="btn_cart">Add to Cart</button>
-            <button class="btn b-buy buy-now" data-w="btn_buy">Buy Now</button>`}
+          <div class="buy-btns" id="buyBtns">${buyHtml()}
           </div>
           <ul class="assure-list">
             <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span>Secure Payment</span></li>
@@ -203,11 +205,11 @@ loadCatalog().then(() => {
       document.querySelectorAll(".qv").forEach(e => e.textContent = qty);
       document.querySelectorAll(".tv").forEach(e => e.textContent = inr(p.price * qty));
       document.querySelectorAll("[data-q='-1']").forEach(b => b.disabled = qty <= 1);
-      document.querySelectorAll("[data-q='1']").forEach(b => b.disabled = qty >= maxQty(p));
+      document.querySelectorAll("[data-q='1']").forEach(b => b.disabled = qty >= maxQty(p, sel));
     };
     document.addEventListener("click", e => {
       const q = e.target.closest("[data-q]");
-      if (q) { qty = Math.max(1, Math.min(maxQty(p) || 1, qty + +q.dataset.q)); update(); }
+      if (q) { qty = Math.max(1, Math.min(maxQty(p, sel) || 1, qty + +q.dataset.q)); update(); }
       const sw = e.target.closest(".sw");
       if (sw) {
         sel = sw.dataset.v; views = variantViews(p, sel);
@@ -217,6 +219,10 @@ loadCatalog().then(() => {
         document.getElementById("thumbs").innerHTML = thumbsHtml();
         document.getElementById("gDots").innerHTML = dotsHtml();
         navToggle(); setActive(0);
+        document.getElementById("stockPill").innerHTML = pillHtml();
+        document.getElementById("buyBtns").innerHTML = buyHtml();
+        if (typeof applyWeb === "function") applyWeb();
+        qty = Math.max(1, Math.min(maxQty(p, sel) || 1, qty)); update();
       }
       const t = e.target.closest(".thumb");
       if (t) goTo(+t.dataset.i);

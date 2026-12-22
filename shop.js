@@ -37,8 +37,15 @@ let products = [
 
 const MAX_QTY = 10;
 // Stock: null = not counted (no limit); 0 = out of stock
-const maxQty = p => p && p.stock != null ? Math.max(0, Math.min(MAX_QTY, p.stock)) : MAX_QTY;
-const isSoldOut = p => !!p && p.stock === 0;
+// A colour can have its own count (variant.stock); a colour without one uses the watch's stock
+const stockOf = (p, v) => {
+  if (!p) return null;
+  if (p.stock === 0) return 0;
+  const c = v ? variantOf(p, v) : null;
+  return c && c.stock != null ? c.stock : p.stock ?? null;
+};
+const maxQty = (p, v) => { const n = stockOf(p, v); return n != null ? Math.max(0, Math.min(MAX_QTY, n)) : MAX_QTY; };
+const isSoldOut = (p, v) => !!p && stockOf(p, v) === 0;
 
 /* ====== SHOP SETTINGS — change these from ⚙️ Settings in the admin panel ====== */
 let S = {
@@ -266,7 +273,7 @@ function saveCart(c) {
 function addToCart(id, qty, v = "") {
   const c = getCart();
   const item = c.find(i => cartKey(i) === cartKey({ id, v }));
-  const lim = maxQty(findProduct(id));
+  const lim = maxQty(findProduct(id), v);
   if (lim < 1) return;
   if (item) item.qty = Math.min(lim, item.qty + qty); else c.push(v ? { id, qty: Math.min(lim, qty), v } : { id, qty: Math.min(lim, qty) });
   saveCart(c);
@@ -274,10 +281,10 @@ function addToCart(id, qty, v = "") {
 function setQty(key, qty) {
   let c = getCart();
   if (qty < 1) c = c.filter(i => cartKey(i) !== key);
-  else c.forEach(i => { if (cartKey(i) === key) i.qty = Math.min(maxQty(findProduct(i.id)), qty); });
+  else c.forEach(i => { if (cartKey(i) === key) i.qty = Math.min(maxQty(findProduct(i.id), i.v), qty); });
   saveCart(c);
 }
-const cartItems = () => getCart().map(i => { const p = findProduct(i.id); return { ...i, p, qty: Math.min(i.qty, maxQty(p)) }; }).filter(i => i.p && i.qty > 0);
+const cartItems = () => getCart().map(i => { const p = findProduct(i.id); return { ...i, p, qty: Math.min(i.qty, maxQty(p, i.v)) }; }).filter(i => i.p && i.qty > 0);
 const cartTotal = () => cartItems().reduce((s, i) => s + i.p.price * i.qty, 0);
 
 /* ====== ADDRESS FORM POPUP ====== */
@@ -497,7 +504,7 @@ function renderCart() {
           <div class="qty sm">
             <button data-act="dec" data-id="${key}" aria-label="Decrease">−</button>
             <span>${qty}</span>
-            <button data-act="inc" data-id="${key}" aria-label="Increase" ${qty >= maxQty(p) ? "disabled" : ""}>+</button>
+            <button data-act="inc" data-id="${key}" aria-label="Increase" ${qty >= maxQty(p, it.v) ? "disabled" : ""}>+</button>
           </div>
         </div>
         <button class="ci-rm" data-act="rm" data-id="${key}" aria-label="Remove">🗑</button>
