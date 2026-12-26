@@ -82,7 +82,13 @@
   .order .its .nm{flex:1;min-width:0;overflow-wrap:anywhere}
   .order .addr-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
   .order .addr-row .addr{flex:1;min-width:0;overflow-wrap:anywhere}
-  .order .cp{flex:none;margin-top:6px}
+  .order .addr-btns{flex:none;display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .order .addr-btns .btn{justify-content:center}
+  .addr-big{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px}
+  .addr-big .box{width:100%;max-width:460px;max-height:88vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--gold);border-radius:20px;padding:22px}
+  .addr-big h3{font-size:22px;margin:0 0 10px;overflow-wrap:anywhere}
+  .addr-big p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:1.55;margin:0 0 18px}
+  .addr-big .row{display:flex;gap:10px}.addr-big .row .btn{flex:1;justify-content:center}
   .order .oph{flex:none;width:84px;height:84px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#1f1f24;cursor:zoom-in}
   .order .oph img{display:block;width:100%;height:100%;object-fit:cover}
   .oph-big{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
@@ -414,6 +420,24 @@ function orderPhoto(i) {
 }
 /* Name, address, pincode and phone, ready to paste */
 const orderAddressText = o => `${o.name}\n${o.address}\nPincode: ${o.pincode}\nPhone: ${o.phone}`;
+async function copyOrderAddress(o) {
+  try { await navigator.clipboard.writeText(orderAddressText(o)); toast("Address copied ✓"); return true; }
+  catch (x) { toast("Could not copy. Try again."); return false; }
+}
+/* The full address in big letters */
+function viewOrderAddress(o) {
+  const w = document.createElement("div"); w.className = "addr-big";
+  w.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-label="Address">
+    <h3>${esc(o.name)}</h3>
+    <p>${esc(o.address)}\nPincode: <b>${esc(o.pincode)}</b>\nPhone: <b>${esc(o.phone)}</b></p>
+    <div class="row"><button type="button" class="btn btn-gold sm-btn" data-c>📋 Copy</button><button type="button" class="btn btn-ghost sm-btn" data-x>Close</button></div>
+  </div>`;
+  w.onclick = async e => {
+    if (e.target === w || e.target.closest("[data-x]")) w.remove();
+    else if (e.target.closest("[data-c]") && await copyOrderAddress(o)) w.remove();
+  };
+  document.body.append(w);
+}
 
 function renderOrders() {
   const list = orderFilter === "all" ? orders : orders.filter(o => o.status === orderFilter);
@@ -439,7 +463,10 @@ function renderOrders() {
           </div>
           <div class="addr-row">
             <div class="addr">${esc(o.address)}\nPincode: <b>${esc(o.pincode)}</b></div>
-            <button type="button" class="btn btn-ghost sm-btn cp" data-ocopy="${o.id}">📋 Copy</button>
+            <div class="addr-btns">
+              <button type="button" class="btn btn-ghost sm-btn" data-ocopy="${o.id}">📋 Copy</button>
+              <button type="button" class="btn btn-ghost sm-btn" data-oview="${o.id}">👁 View Address</button>
+            </div>
           </div>
           <div class="its">${items.map(i => `<div>${orderPhoto(i)}<span class="nm">${esc(i.name)} × ${Number(i.qty) || 0}</span><span>${inr((Number(i.price) || 0) * (Number(i.qty) || 0))}</span></div>`).join("")}${Number(o.delivery) ? `<div><span>Delivery</span><span>${inr(Number(o.delivery))}</span></div>` : ""}</div>
           <div class="tot">
@@ -468,10 +495,11 @@ function renderOrders() {
     const im = document.createElement("img"); im.src = b.querySelector("img").src; im.alt = "";
     big.append(im); big.onclick = () => big.remove(); document.body.append(big);
   });
-  document.querySelectorAll("[data-ocopy]").forEach(b => b.onclick = async () => {
-    const o = orders.find(x => x.id == b.dataset.ocopy); if (!o) return;
-    try { await navigator.clipboard.writeText(orderAddressText(o)); toast("Address copied ✓"); }
-    catch (x) { toast("Could not copy. Try again."); }
+  document.querySelectorAll("[data-ocopy]").forEach(b => b.onclick = () => {
+    const o = orders.find(x => x.id == b.dataset.ocopy); if (o) copyOrderAddress(o);
+  });
+  document.querySelectorAll("[data-oview]").forEach(b => b.onclick = () => {
+    const o = orders.find(x => x.id == b.dataset.oview); if (o) viewOrderAddress(o);
   });
   /* Select orders → one PDF, one address per page → share to WhatsApp / print */
   const selUi = () => {
