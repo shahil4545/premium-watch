@@ -545,12 +545,21 @@ const reelIO = "IntersectionObserver" in window ? new IntersectionObserver(es =>
   if (e.isIntersecting) { if (!v.getAttribute("src")) { v.preload = "metadata"; v.src = v.dataset.src + "#t=0.1"; } }
   else if (!v.paused) v.pause();
 }), { rootMargin: "250px 0px" }) : null;
+/* Videos come from /v/<file> (copied there by tools/build.mjs); one that is not copied yet plays from Supabase */
+const VIDEO_SRC = SB_URL + "/storage/v1/object/public/photos/";
+const videoUrl = u => { const m = u.startsWith(VIDEO_SRC) && u.slice(VIDEO_SRC.length).match(/^(home|reels|reviews)\/([\w-]+\.(?:mp4|webm|mov|m4v))$/i); return m ? `/v/${m[1]}-${m[2]}` : u; };
+document.addEventListener("error", e => {
+  const v = e.target;
+  if (!v || v.tagName !== "VIDEO" || !v.dataset.orig || v.dataset.src === v.dataset.orig) return;
+  const wanted = v.dataset.play === "1"; v.dataset.src = v.dataset.orig; v.src = v.dataset.orig + "#t=0.1";
+  if (wanted) v.play().catch(() => {});
+}, true);
 function makeReel(u) {
   const v = document.createElement("video");
   Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "none", disablePictureInPicture: true });
   v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
-  v.className = "reel"; v.dataset.src = u;
-  if (reelIO) reelIO.observe(v); else { v.preload = "metadata"; v.src = u + "#t=0.1"; }
+  v.className = "reel"; v.dataset.orig = u; v.dataset.src = videoUrl(u);
+  if (reelIO) reelIO.observe(v); else { v.preload = "metadata"; v.src = v.dataset.src + "#t=0.1"; }
   const box = document.createDocumentFragment(), b = document.createElement("button");
   b.type = "button"; b.className = "reel-play"; b.setAttribute("aria-label", "Play video");
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>`;
@@ -562,6 +571,7 @@ function makeReel(u) {
 function tapReel(vw) {
   const v = vw.querySelector("video"); if (!v) return;
   if (!v.paused) { v.pause(); return; }
+  v.dataset.play = "1";
   if (!v.getAttribute("src")) v.src = v.dataset.src;
   v.play().catch(() => {});
 }

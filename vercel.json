@@ -1,8 +1,32 @@
 {
-  "regions": ["bom1"],
+  "regions": [
+    "bom1"
+  ],
   "rewrites": [
-    { "source": "/photo/:id", "destination": "/api/w?id=:id" },
-    { "source": "/photo/:id/:color", "destination": "/api/w?id=:id&color=:color" },
-    { "source": "/m/:file", "destination": "/api/m?file=:file" }
+    {
+      "source": "/photo/:id",
+      "destination": "/api/w?id=:id"
+    },
+    {
+      "source": "/photo/:id/:color",
+      "destination": "/api/w?id=:id&color=:color"
+    },
+    {
+      "source": "/m/:file",
+      "destination": "/api/m?file=:file"
+    }
+  ],
+  "buildCommand": "node tools/build.mjs",
+  "outputDirectory": "dist",
+  "headers": [
+    {
+      "source": "/v/:file",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
   ]
 }
