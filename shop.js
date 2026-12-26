@@ -175,12 +175,20 @@ async function sbGet(path) {
    All three requests run at the same time, and the last result is kept in the
    browser for a few minutes so moving between pages opens instantly. */
 const CAT_KEY = "pw_catalog_v1", CAT_MAX_AGE = 5 * 60 * 1000;
+/* Watch photos are shown through /m/<file> (api/m.js): Vercel keeps a copy, so Supabase data use stays low.
+   If a photo fails to load that way, it is loaded straight from Supabase. The admin panel keeps the original links. */
+const PHOTO_SRC = SB_URL + "/storage/v1/object/public/photos/products/";
+const viaCache = u => typeof u === "string" && u.startsWith(PHOTO_SRC) && /^[\w-]+\.(jpe?g|png|webp|avif|gif)$/i.test(u.slice(PHOTO_SRC.length)) ? "/m/" + u.slice(PHOTO_SRC.length) : u;
+document.addEventListener("error", e => {
+  const i = e.target, s = i && i.tagName === "IMG" ? i.getAttribute("src") || "" : "";
+  if (s.startsWith("/m/")) i.src = PHOTO_SRC + s.slice(3);
+}, true);
 function applyCatalog(c) {
   if (c.st && c.st[0]) S = { ...S, ...c.st[0].data, _db: true };
   if (c.cs && c.ps) {
     companies = c.cs;
     const codes = S.codes || {};
-    products = c.ps.map(p => ({ ...p, code: String(p.code || codes[p.id] || "").replace(/[<>"'&`]/g, "").slice(0, 30), desc: p.description, photos: p.photos || [], specs: p.specs || [], variants: Array.isArray(p.variants) ? p.variants.filter(v => v && v.name) : [] }));
+    products = c.ps.map(p => ({ ...p, code: String(p.code || codes[p.id] || "").replace(/[<>"'&`]/g, "").slice(0, 30), desc: p.description, photos: (p.photos || []).map(viaCache), specs: p.specs || [], variants: Array.isArray(p.variants) ? p.variants.filter(v => v && v.name).map(v => ({ ...v, photos: (v.photos || []).map(viaCache) })) : [] }));
   }
   if (document.body) { applyWeb(); watchWeb(); }
 }
