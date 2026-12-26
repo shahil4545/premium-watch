@@ -183,6 +183,7 @@ loadCatalog().then(() => {
   const waLoad = () => { let v = 0; try { v = Number(localStorage.getItem("kw_wa_pos")) || 0; } catch (e) {} waSet(v * innerHeight); };
   waLoad(); addEventListener("resize", () => { if (!waDrag) waLoad(); });
   waFab.draggable = false;
+  ["mousedown", "dragstart"].forEach(t => waFab.addEventListener(t, e => e.preventDefault())); /* else the browser drags the link itself */
   waFab.addEventListener("pointerdown", e => { if (e.button) return; waMoved = false; waDrag = { y: e.clientY, up: waUp }; waFab.setPointerCapture(e.pointerId); });
   waFab.addEventListener("pointermove", e => {
     if (!waDrag) return;
