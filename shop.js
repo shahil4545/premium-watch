@@ -604,6 +604,91 @@ function makeReelCard(u, onVideoTap, priceOnly) {
   card.append(foot);
   return card;
 }
+/* ====== HOME VIDEO CAROUSEL: big video in the middle, the next ones faded at the sides ======
+   The middle one plays by itself (a light 8-second preview made by tools/build.mjs), then the next one comes.
+   A tap plays the original HD video. Only the middle video is downloaded, and only while it is on the screen. */
+function videoCarousel(root, urls) {
+  const n = urls.length; if (!n) return;
+  const quiet = matchMedia("(prefers-reduced-motion:reduce)").matches || (navigator.connection || {}).saveData;
+  let cur = 0, seen = false;
+  const full0 = s => videoUrl(s.u);
+  const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  const stage = document.createElement("div"); stage.className = "vc-stage";
+  const foot = document.createElement("div"); foot.className = "vc-foot";
+  const slides = urls.map((u, i) => {
+    const full = videoUrl(u), light = full.startsWith("/v/") ? "/v/p1-" + full.slice(3).replace(/\.\w+$/, "") : "";
+    const el = document.createElement("div"); el.className = "vc-card";
+    const v = document.createElement("video");
+    Object.assign(v, { muted: true, playsInline: true, preload: "none", disablePictureInPicture: true });
+    v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
+    const play = document.createElement("span"); play.className = "vc-play"; play.innerHTML = icon("M7 4.5v15l13-7.5z");
+    el.append(v, play);
+    const s = { u, el, v, hd: false, src: light ? light + ".mp4" : full };
+    if (light) { const im = new Image(); im.onload = () => { v.poster = im.src; }; im.src = light + ".jpg"; }
+    /* No light preview yet (a video added after the last site update): show its first picture and move on after
+       4 seconds; the original plays only on a tap, so the data limit is not used up. */
+    v.addEventListener("error", () => {
+      const next = s.src !== full && s.src !== u ? full : s.src !== u ? u : null; if (!next) return;
+      s.src = next; if (s.hd) { v.src = next; v.play().catch(() => {}); return; }
+      s.still = true; v.preload = "metadata"; v.src = next + "#t=0.1"; if (i === cur && seen) start();
+    });
+    v.addEventListener("ended", () => { if (i === cur && !s.hd) n > 1 ? go(cur + 1) : v.play().catch(() => {}); });
+    const mark = () => el.classList.toggle("playing", !v.paused); v.addEventListener("playing", mark); v.addEventListener("pause", mark);
+    el.onclick = () => {
+      if (moved) return;
+      if (i !== cur) return go(i);
+      if (!s.hd) { s.hd = true; s.src = full; v.loop = true; v.src = full; v.play().catch(() => {}); }
+      else if (v.paused) v.play().catch(() => {}); else v.pause();
+    };
+    stage.append(el); return s;
+  });
+  let timer = 0;
+  function start() {
+    clearTimeout(timer); const s = slides[cur];
+    if (s.still && !s.hd) { if (n > 1 && !quiet) timer = setTimeout(() => { if (seen && !s.hd && s === slides[cur]) go(cur + 1); }, 4000); return; }
+    if (!s.v.getAttribute("src")) s.v.src = s.src; s.v.play().catch(() => {});
+  }
+  function go(i) {
+    clearTimeout(timer); const old = slides[cur]; old.v.pause();
+    if (old.hd) { old.hd = false; old.v.loop = false; old.v.removeAttribute("src"); old.src = old.el.dataset.first; old.v.load(); if (old.still) { old.src = full0(old); old.v.preload = "metadata"; old.v.src = old.src + "#t=0.1"; } }
+    cur = (i + n) % n; draw();
+    const v = slides[cur].v; if (v.getAttribute("src")) v.currentTime = 0;
+    if (seen && !quiet) start();
+  }
+  function draw() {
+    slides.forEach((s, i) => {
+      let d = (i - cur + n) % n; if (d > n / 2) d -= n;
+      s.el.style.setProperty("--d", Math.max(-2, Math.min(2, d)));
+      s.el.classList.toggle("on", d === 0); s.el.classList.toggle("side", Math.abs(d) === 1);
+    });
+    const u = slides[cur].u, p = findProduct((S.main_products || {})[u]) || reelProduct(u), own = Number((S.main_prices || {})[u] || (S.reel_prices || {})[u]) || 0, price = own || (p ? p.price : 0);
+    foot.replaceChildren();
+    const mk = (t, c, x) => { const e = document.createElement(t); e.className = c; if (x != null) e.textContent = x; return e; };
+    if (p && p.photos && p.photos[0]) { const im = mk("img", "vc-th"); im.src = p.photos[0]; im.alt = ""; foot.append(im); }
+    const tx = mk("div", "vc-tx"); tx.append(mk("b", "", p ? p.name : "Like this watch?"));
+    if (price) { const pr = mk("span", "vc-pr", inr(price)); if (!own && p && p.mrp > p.price) pr.append(mk("s", "", inr(p.mrp))); tx.append(pr); }
+    const a = mk("a", "vc-view", p ? "VIEW" : "ORDER");
+    if (p) a.href = "product.html?id=" + encodeURIComponent(p.id);
+    else { a.href = waUrl(`Hi, I'm interested in the watch in this video${price ? ` (${inr(price)})` : ""}:\n${new URL(videoUrl(u), location.origin).href}`); a.target = "_blank"; a.rel = "noopener"; }
+    foot.append(tx, a);
+  }
+  slides.forEach(s => { s.el.dataset.first = s.src; });
+  let x0 = null, moved = false;
+  stage.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; moved = false; }, { passive: true });
+  stage.addEventListener("touchend", e => {
+    if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40 && n > 1) { moved = true; go(cur + (dx < 0 ? 1 : -1)); setTimeout(() => { moved = false; }, 350); }
+  }, { passive: true });
+  if (n > 1) for (const [c, step, label, d] of [["prev", -1, "Previous video", "M15 5l-7 7 7 7"], ["next", 1, "Next video", "M9 5l7 7-7 7"]]) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "vc-arrow " + c; b.setAttribute("aria-label", label); b.innerHTML = icon(d);
+    b.onclick = () => go(cur + step); stage.append(b);
+  }
+  root.replaceChildren(stage, foot); draw();
+  const see = on => { seen = on; const s = slides[cur]; if (!on) { clearTimeout(timer); s.v.pause(); } else if (!quiet || s.hd) start(); };
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => see(es[es.length - 1].isIntersecting), { threshold: .35 }).observe(stage); else see(true);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && seen && !quiet) start(); });
+}
+
 /* ====== WOMEN WATCHES (tick 👩 Women on a watch in Admin → Watches) ====== */
 function womenWatches() {
   const ids = Array.isArray(S.women) ? S.women : null;

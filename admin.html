@@ -134,6 +134,8 @@
   .main-vids{border-color:var(--gold)}
   .main-vids h3{margin:0}
   .ph.rv.main-slot{width:110px;height:196px}
+  .mv-item{width:110px;display:flex;flex-direction:column;gap:6px}
+  .mv-item .reel-pick{width:100%}
   .ph.rv.add.main-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
   .ph.rv.add.main-slot small{font-size:11px;font-weight:700}
   .reel-save{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-top:6px}
@@ -844,6 +846,7 @@ const WEB_TEXTS = [
     ["women_kicker", "Women section: small line", "For Her ✦"],
     ["women_title", "Women section: heading", "Women Watches"],
     ["women_more", "Women section: button", "Women Collection →"],
+    ["videos_title", "Videos: heading", "Watch & Shop"],
     ["videos_more", "Videos: button", "More videos →"],
     ["coll_title", "Collection: heading", "Our Collection"],
     ["coll_sub", "Collection: line under heading", "Pick the watch you like and place your order"],
@@ -1078,8 +1081,8 @@ function renderReels() {
   if (settingsMissing) { pane.innerHTML = `<p class="empty2">Reels need the settings table. Open ⚙️ Settings for the one-time setup.</p>`; return; }
   pane.innerHTML = `
     <div class="set main-vids">
-      <h3>⭐ Main videos — top of the home page (2 videos)</h3>
-      <p class="hint">These 2 videos are the first thing customers see on the home page — use them for trust videos (you on camera, real customers, packing…). They loop on their own with no pause button. Upload saves straight away. If this is empty, the first 2 reels below are shown there instead.</p>
+      <h3>⭐ Main videos — home page (up to 10 videos)</h3>
+      <p class="hint">These videos slide by themselves on the home page: one big video in the middle, the next ones at the sides. You can choose several videos at once. Upload saves straight away. Under each video pick its watch (its photo, name, price and a VIEW button show under the video) or type a price. If there are fewer than 10, the reels below fill the rest. A new video starts to play by itself after the next site update; until then customers see its picture and tap to play.</p>
       <div class="photos" id="mainPhs"></div>
       <p class="hint" id="mainTxt"></p>
       <p class="msg err" id="mainErr"></p>
@@ -1122,7 +1125,7 @@ function renderReels() {
     const copts = sel => `<option value="">— Company —</option>` + pBr.map(n => `<option value="${esc(n)}"${n === sel ? " selected" : ""}>${esc(n)}</option>`).join("");
     document.getElementById("rbChips").innerHTML = pBr.length ? pBr.map((n, i) => `<span class="rb-chip">${esc(n)}<button type="button" data-rbrm="${i}" aria-label="Remove ${esc(n)}">✕</button></span>`).join("") : `<span class="hint">No company names yet.</span>`;
     const opts = sel => `<option value="">— Pick watch —</option>` + allProducts.map(p => `<option value="${esc(p.id)}"${p.id === sel ? " selected" : ""}>${esc(p.name)}</option>`).join("");
-    box.innerHTML = list().map((u, i) => `<div class="reel-item"><div class="ph rv"><video src="${esc(u)}" muted loop playsinline autoplay></video>`
+    box.innerHTML = list().map((u, i) => `<div class="reel-item"><div class="ph rv"><video src="${esc(u)}#t=0.1" muted playsinline preload="metadata"></video>`
       + `${i ? `<button type="button" class="rv-ed" data-rlup="${i}" aria-label="Move left">◀</button>` : ""}`
       + `<button type="button" data-rlrm="${i}" aria-label="Remove">✕</button></div>`
       + `<select class="reel-pick" data-rlco="${i}" aria-label="Company of this reel">${copts(pCo[u])}</select>`
@@ -1202,34 +1205,53 @@ function renderReels() {
   draw();
 }
 
-/* ===== ⭐ Main videos: the 2 videos at the very top of the home page (stored in settings.home_videos) ===== */
+/* ===== ⭐ Main videos: up to 10 videos in the home page carousel (settings.home_videos; watch and price in main_products / main_prices) ===== */
+const MAIN_MAX = 10;
 function bindMainVideos() {
   const box = document.getElementById("mainPhs"), err = document.getElementById("mainErr"), txt = document.getElementById("mainTxt");
   if (!box) return;
-  const list = () => (Array.isArray(settings.home_videos) ? settings.home_videos : []).slice(0, 2);
-  const save = async next => {
-    const data = { ...settings, home_videos: next }; delete data._db;
+  const list = () => (Array.isArray(settings.home_videos) ? settings.home_videos : []).slice(0, MAIN_MAX);
+  const save = async (next, extra) => {
+    const keep = o => Object.fromEntries(Object.entries(o || {}).filter(([u, v]) => next.includes(u) && v));
+    const more = { main_products: keep((extra || settings).main_products), main_prices: keep((extra || settings).main_prices) };
+    const data = { ...settings, home_videos: next, ...more }; delete data._db;
     const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
     if (error) throw error;
-    settings.home_videos = next;
+    Object.assign(settings, { home_videos: next, ...more });
   };
   const draw = () => {
     const l = list();
-    box.innerHTML = [0, 1].map(i => l[i]
-      ? `<div class="ph rv main-slot"><video src="${esc(l[i])}" muted loop playsinline autoplay></video><span class="main">${i + 1}</span><button type="button" data-mvrm="${i}" aria-label="Remove">✕</button></div>`
-      : `<label class="ph rv add main-slot" title="Upload video ${i + 1}">+<small>Video ${i + 1}</small><input type="file" accept="video/*" hidden data-mvin="${i}"></label>`).join("");
+    const opts = sel => `<option value="">— Pick watch —</option>` + allProducts.map(p => `<option value="${esc(p.id)}"${p.id === sel ? " selected" : ""}>${esc((p.code || (settings.codes || {})[p.id] ? (p.code || settings.codes[p.id]) + " · " : "") + p.name + " · ₹" + p.price)}</option>`).join("");
+    box.innerHTML = l.map((u, i) => `<div class="mv-item"><div class="ph rv main-slot"><video src="${esc(u)}#t=0.1" muted playsinline preload="metadata"></video><span class="main">${i + 1}</span><button type="button" data-mvrm="${i}" aria-label="Remove">✕</button></div>
+        <select class="reel-pick" data-mvp="${i}" aria-label="Watch in video ${i + 1}">${opts((settings.main_products || {})[u])}</select>
+        <input class="reel-pick" type="number" min="0" inputmode="numeric" placeholder="Price ₹" data-mvc="${i}" aria-label="Price for video ${i + 1}" value="${esc(String((settings.main_prices || {})[u] || ""))}"></div>`).join("")
+      + (l.length < MAIN_MAX ? `<label class="ph rv add main-slot" title="Upload videos">+<small>${l.length} / ${MAIN_MAX}</small><input type="file" accept="video/*" multiple hidden data-mvin></label>` : "");
   };
   box.onchange = async e => {
+    const ed = e.target.closest("[data-mvp],[data-mvc]");
+    if (ed) { /* watch or price under a video: saved straight away */
+      const isP = ed.dataset.mvp != null, u = list()[+(isP ? ed.dataset.mvp : ed.dataset.mvc)]; err.textContent = "";
+      const extra = { main_products: { ...settings.main_products }, main_prices: { ...settings.main_prices } };
+      if (isP) extra.main_products[u] = ed.value; else extra.main_prices[u] = Math.max(0, Math.round(Number(ed.value) || 0));
+      try { await save(list(), extra); toast("Saved ✓"); } catch (x) { err.textContent = "Error: " + x.message; }
+      return;
+    }
     const inp = e.target.closest("[data-mvin]"); if (!inp) return;
-    const f = inp.files[0]; if (!f) return;
+    const all = [...inp.files]; if (!all.length) return;
     err.textContent = "";
-    if (!/^video\//.test(f.type) || f.size > 45 * 1024 * 1024) { err.textContent = "Please choose a video up to 45 MB (MP4 is best)."; return; }
-    box.classList.add("busy"); txt.textContent = "Uploading… keep this page open";
+    const good = all.filter(f => /^video\//.test(f.type) && f.size <= 45 * 1024 * 1024), use = good.slice(0, MAIN_MAX - list().length);
+    const notes = [];
+    if (good.length < all.length) notes.push(`${all.length - good.length} skipped: only videos up to 45 MB (MP4 is best).`);
+    if (use.length < good.length) notes.push(`${good.length - use.length} skipped: ${MAIN_MAX} videos is the maximum.`);
+    box.classList.add("busy");
     try {
-      const url = await uploadPhoto(f, "home");
-      const next = list(); next[+inp.dataset.mvin] = url;
-      await save(next.filter(Boolean)); toast("Main video saved ✓");
-    } catch (x) { err.textContent = "Upload error: " + x.message + " — try again."; }
+      for (let i = 0; i < use.length; i++) {
+        txt.textContent = `Uploading ${i + 1} of ${use.length}… keep this page open`;
+        const url = await uploadPhoto(use[i], "home"); await save([...list(), url]);
+      }
+      if (use.length) toast(use.length > 1 ? `${use.length} videos saved ✓` : "Main video saved ✓");
+    } catch (x) { notes.push("Upload error: " + x.message + " — try again."); }
+    err.textContent = notes.join(" ");
     txt.textContent = ""; box.classList.remove("busy"); draw();
   };
   box.onclick = async e => {
