@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/photo/:id", "destination": "/api/w?id=:id" },
+    { "source": "/photo/:id/:color", "destination": "/api/w?id=:id&color=:color" }
+  ]
+}

@@ -386,12 +386,12 @@ function submitOrder(e) {
   v.delivery = deliveryFor(sub, v.payment, countOf(items));
   const total = sub + v.delivery;
   const isUpi = v.payment === "UPI";
-  /* WhatsApp message: order type, product link, count × price, payment, then the address */
-  const link = i => `${location.origin}/product.html?id=${encodeURIComponent(i.p.id)}`;
-  /* photo of the ordered watch (chosen colour first): the link opens the picture itself */
-  const photoLink = i => {
-    const vr = variantOf(i.p, i.v), src = (vr && vr.photos && vr.photos[0]) || (i.p.photos && i.p.photos[0]);
-    return src ? new URL(src, location.href).href : "";
+  /* WhatsApp message: order type, photo link, count × price, payment, then the address */
+  /* short link that shows only the photo of the ordered watch (api/w.js); a watch without a photo gets its page link */
+  const link = i => {
+    const vr = variantOf(i.p, i.v), own = vr && vr.photos && vr.photos[0], id = encodeURIComponent(i.p.id);
+    if (!own && !(i.p.photos && i.p.photos[0])) return `${location.origin}/product.html?id=${id}`;
+    return `${location.origin}/photo/${id}${own ? "/" + encodeURIComponent(i.v) : ""}`;
   };
   const one = items.length === 1 ? items[0] : null;
   const showTotal = !one || total !== one.p.price * one.qty;
@@ -399,7 +399,7 @@ function submitOrder(e) {
 `🛍️ *New Order (${isUpi ? "Prepaid" : "COD"})*
 
 ${items.map(i => `${link(i)}
-${i.p.code ? `Code: ${i.p.code}${i.v ? ` (${i.v})` : ""}\n` : i.v ? `Colour: ${i.v}\n` : ""}${i.qty} × ${inr(i.p.price)}${i.qty > 1 ? ` = ${inr(i.p.price * i.qty)}` : ""}${photoLink(i) ? `\n📷 Photo: ${photoLink(i)}` : ""}`).join("\n\n")}
+${i.p.code ? `Code: ${i.p.code}${i.v ? ` (${i.v})` : ""}\n` : i.v ? `Colour: ${i.v}\n` : ""}${i.qty} × ${inr(i.p.price)}${i.qty > 1 ? ` = ${inr(i.p.price * i.qty)}` : ""}`).join("\n\n")}
 ${showTotal ? `\n*Total: ${inr(total)}*` : ""}
 *Payment:* ${isUpi ? "Prepaid" : "Cash on Delivery"}
 
