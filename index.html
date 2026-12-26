@@ -193,11 +193,11 @@ loadCatalog().then(() => {
     document.getElementById("moreRow").hidden = list.length <= n;
     document.getElementById("products").innerHTML = list.length ? list.slice(0, n).map(p => `
     <a class="card" href="product.html?id=${p.id}">
-      <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0].replace("<img ", '<img loading="lazy" ')}</div>
+      <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0].replace("<img ", '<img loading="lazy" ')}${colourStrip(p)}</div>
       <div class="info">
         <h3>${p.name}</h3>
         <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
-        ${p.variants && p.variants.length > 1 ? `<div class="dots">${p.variants.slice(0, 6).map(v => `<span style="background:${/^#[0-9a-f]{3,8}$/i.test(v.color || "") ? v.color : "#888"}"></span>`).join("")}<small>${p.variants.length} colours</small></div>` : ""}
+        ${colourRow(p)}
       </div>
     </a>`).join("") : `<p class="none">No watches from this brand right now.</p>`;
   };

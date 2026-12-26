@@ -182,6 +182,7 @@ const viaCache = u => typeof u === "string" && u.startsWith(PHOTO_SRC) && /^[\w-
 document.addEventListener("error", e => {
   const i = e.target, s = i && i.tagName === "IMG" ? i.getAttribute("src") || "" : "";
   if (s.startsWith("/m/")) i.src = PHOTO_SRC + s.slice(3);
+  else if (s.startsWith("/t/")) i.src = "/m/" + s.slice(3);
 }, true);
 function applyCatalog(c) {
   if (c.st && c.st[0]) S = { ...S, ...c.st[0].data, _db: true };
@@ -704,14 +705,32 @@ function womenWatches() {
   try { sessionStorage.setItem("kw_women", JSON.stringify(list.map(p => p.id))); } catch (e) {} /* lets the product page open in pink straight away */
   return list;
 }
+/* Watch with several colours: a gold strip on its photo and small photos of the colours under the price,
+   so customers see before tapping that there are more colours inside. A small photo opens that colour. */
+const hasColours = p => (p.variants || []).length > 1;
+const colourStrip = p => hasColours(p) ? `<span class="col-strip"><b>${p.variants.length} Colours</b><i>കാണാൻ അമർത്തൂ</i></span>` : "";
+function colourRow(p) {
+  if (!hasColours(p)) return "";
+  const q = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const n = p.variants.length, show = n > 4 ? 3 : n;
+  return `<div class="col-row">${p.variants.slice(0, show).map(v => {
+    const ph = v.photos && v.photos[0], c = /^#[0-9a-f]{3,8}$/i.test(v.color || "") ? v.color : "#888";
+    return `<span data-col="${q(v.name)}">${ph ? `<img src="${q(ph.replace(/^\/m\//, "/t/"))}" alt="" loading="lazy" decoding="async">` : `<i style="background:${c}"></i>`}</span>`;
+  }).join("")}${n > show ? `<span class="more">+${n - show}</span>` : ""}</div>`;
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest && e.target.closest(".col-row [data-col]"), a = c && c.closest("a.card"); if (!a) return;
+  e.preventDefault(); location.href = a.getAttribute("href") + "&color=" + encodeURIComponent(c.dataset.col);
+});
 function productCard(p) {
   return `
     <a class="card" href="product.html?id=${p.id}">
-      <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0].replace("<img ", '<img loading="lazy" ')}</div>
+      <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0].replace("<img ", '<img loading="lazy" ')}${colourStrip(p)}</div>
       <div class="info">
         <h3>${p.name}</h3>
         ${p.code ? `<span class="wcode">Code: ${p.code}</span>` : ""}
         <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
+        ${colourRow(p)}
       </div>
     </a>`;
 }
