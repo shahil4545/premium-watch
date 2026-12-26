@@ -605,7 +605,7 @@ function makeReelCard(u, onVideoTap, priceOnly) {
   return card;
 }
 /* ====== HOME VIDEO CAROUSEL: big video in the middle, the next ones faded at the sides ======
-   The middle one plays by itself (a light 8-second preview made by tools/build.mjs), then the next one comes.
+   The middle one plays by itself (a light preview made by tools/build.mjs); after 5 seconds the next one slides in.
    A tap plays the original HD video. Only the middle video is downloaded, and only while it is on the screen. */
 function videoCarousel(root, urls) {
   const n = urls.length; if (!n) return;
@@ -625,27 +625,32 @@ function videoCarousel(root, urls) {
     el.append(v, play);
     const s = { u, el, v, hd: false, src: light ? light + ".mp4" : full };
     if (light) { const im = new Image(); im.onload = () => { v.poster = im.src; }; im.src = light + ".jpg"; }
-    /* No light preview yet (a video added after the last site update): show its first picture and move on after
-       4 seconds; the original plays only on a tap, so the data limit is not used up. */
+    /* No light preview yet (a video added after the last site update): show its first picture and move on like the
+       others; the original plays only on a tap, so the data limit is not used up. */
     v.addEventListener("error", () => {
       const next = s.src !== full && s.src !== u ? full : s.src !== u ? u : null; if (!next) return;
       s.src = next; if (s.hd) { v.src = next; v.play().catch(() => {}); return; }
       s.still = true; v.preload = "metadata"; v.src = next + "#t=0.1"; if (i === cur && seen) start();
     });
-    v.addEventListener("ended", () => { if (i === cur && !s.hd) n > 1 ? go(cur + 1) : v.play().catch(() => {}); });
+    v.addEventListener("ended", () => { if (i === cur && !s.hd) v.play().catch(() => {}); });
     const mark = () => el.classList.toggle("playing", !v.paused); v.addEventListener("playing", mark); v.addEventListener("pause", mark);
     el.onclick = () => {
       if (moved) return;
       if (i !== cur) return go(i);
-      if (!s.hd) { s.hd = true; s.src = full; v.loop = true; v.src = full; v.play().catch(() => {}); }
+      if (!s.hd) { s.hd = true; clearTimeout(timer); s.src = full; v.loop = true; v.src = full; v.play().catch(() => {}); }
       else if (v.paused) v.play().catch(() => {}); else v.pause();
     };
     stage.append(el); return s;
   });
-  let timer = 0;
+  /* Every video stays 5 seconds, then the next one slides in by itself (not while the customer watches the HD video) */
+  const STAY = 5000; let timer = 0;
+  function slideSoon() {
+    clearTimeout(timer);
+    if (n > 1 && !quiet) timer = setTimeout(() => { if (seen && !document.hidden && !slides[cur].hd) go(cur + 1); }, STAY);
+  }
   function start() {
-    clearTimeout(timer); const s = slides[cur];
-    if (s.still && !s.hd) { if (n > 1 && !quiet) timer = setTimeout(() => { if (seen && !s.hd && s === slides[cur]) go(cur + 1); }, 4000); return; }
+    clearTimeout(timer); const s = slides[cur]; if (!s.hd) slideSoon();
+    if (s.still && !s.hd) return;
     if (!s.v.getAttribute("src")) s.v.src = s.src; s.v.play().catch(() => {});
   }
   function go(i) {
