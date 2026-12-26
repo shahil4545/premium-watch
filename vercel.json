@@ -1,6 +1,16 @@
 {
   "rewrites": [
     { "source": "/photo/:id", "destination": "/api/w?id=:id" },
-    { "source": "/photo/:id/:color", "destination": "/api/w?id=:id&color=:color" }
+    { "source": "/photo/:id/:color", "destination": "/api/w?id=:id&color=:color" },
+    { "source": "/m/:path*", "destination": "https://duqhkbfgcjtgehsfgthm.supabase.co/storage/v1/object/public/photos/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/m/:path*",
+      "headers": [
+        { "key": "x-vercel-enable-rewrite-caching", "value": "1" },
+        { "key": "CDN-Cache-Control", "value": "public, max-age=31536000" }
+      ]
+    }
   ]
 }
