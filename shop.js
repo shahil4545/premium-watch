@@ -632,13 +632,16 @@ function videoCarousel(root, urls) {
       s.src = next; if (s.hd) { v.src = next; v.play().catch(() => {}); return; }
       s.still = true; v.preload = "metadata"; v.src = next + "#t=0.1"; if (i === cur && seen) start();
     });
-    v.addEventListener("ended", () => { if (i === cur && !s.hd) v.play().catch(() => {}); });
+    v.addEventListener("ended", () => { if (i !== cur) return; s.hd && n > 1 ? go(cur + 1) : v.play().catch(() => {}); });
+    /* never stays paused: if the browser pauses it while it is on the screen, it goes on */
+    v.addEventListener("pause", () => { if (i === cur && seen && !document.hidden && !v.ended && !quiet) v.play().catch(() => {}); });
     const mark = () => el.classList.toggle("playing", !v.paused); v.addEventListener("playing", mark); v.addEventListener("pause", mark);
     el.onclick = () => {
       if (moved) return;
       if (i !== cur) return go(i);
-      if (!s.hd) { s.hd = true; clearTimeout(timer); s.src = full; v.loop = true; v.src = full; v.play().catch(() => {}); }
-      else if (v.paused) v.play().catch(() => {}); else v.pause();
+/* tap: the original HD video from the start; when it ends the next one comes. There is no pause. */
+      if (!s.hd) { s.hd = true; clearTimeout(timer); s.src = full; v.src = full; }
+      v.play().catch(() => {});
     };
     stage.append(el); return s;
   });
@@ -655,7 +658,7 @@ function videoCarousel(root, urls) {
   }
   function go(i) {
     clearTimeout(timer); const old = slides[cur]; old.v.pause();
-    if (old.hd) { old.hd = false; old.v.loop = false; old.v.removeAttribute("src"); old.src = old.el.dataset.first; old.v.load(); if (old.still) { old.src = full0(old); old.v.preload = "metadata"; old.v.src = old.src + "#t=0.1"; } }
+    if (old.hd) { old.hd = false; old.v.removeAttribute("src"); old.src = old.el.dataset.first; old.v.load(); if (old.still) { old.src = full0(old); old.v.preload = "metadata"; old.v.src = old.src + "#t=0.1"; } }
     cur = (i + n) % n; draw();
     const v = slides[cur].v; if (v.getAttribute("src")) v.currentTime = 0;
     if (seen && !quiet) start();
@@ -688,6 +691,7 @@ function videoCarousel(root, urls) {
     const b = document.createElement("button"); b.type = "button"; b.className = "vc-arrow " + c; b.setAttribute("aria-label", label); b.innerHTML = icon(d);
     b.onclick = () => go(cur + step); stage.append(b);
   }
+  if (quiet) root.classList.add("quiet"); /* only for people who turned animations off on their phone */
   root.replaceChildren(stage, foot); draw();
   const see = on => { seen = on; const s = slides[cur]; if (!on) { clearTimeout(timer); s.v.pause(); } else if (!quiet || s.hd) start(); };
   if ("IntersectionObserver" in window) new IntersectionObserver(es => see(es[es.length - 1].isIntersecting), { threshold: .35 }).observe(stage); else see(true);

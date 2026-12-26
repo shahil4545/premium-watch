@@ -1161,7 +1161,7 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 .vc-card.on{opacity:1;z-index:2;pointer-events:auto;transform:translateX(-50%);box-shadow:0 0 0 1.5px rgba(212,168,75,.5),0 14px 34px rgba(0,0,0,.6)}
 .vc-card video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .vc-play{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:rgba(0,0,0,.6);color:#f1d28a;display:none;align-items:center;justify-content:center;pointer-events:none}
-.vc-card.on:not(.playing) .vc-play{display:flex}
+.vc.quiet .vc-card.on:not(.playing) .vc-play{display:flex}
 .vc-play svg{width:26px;height:26px;fill:currentColor;margin-left:3px}
 .vc-arrow{position:absolute;top:50%;z-index:3;width:44px;height:44px;margin-top:-22px;border:none;border-radius:50%;background:#f4efe9;color:#1a1317;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .vc-arrow svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
