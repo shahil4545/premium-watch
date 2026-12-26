@@ -20,7 +20,8 @@ module.exports = async (req, res) => {
 
   const v = p && color && (Array.isArray(p.variants) ? p.variants : []).find(x => x && x.name === color);
   let photo = p && ((v && v.photos && v.photos[0]) || (p.photos && p.photos[0])) || "";
-  if (photo.startsWith(SB_URL + "/")) photo = `${SITE}/_vercel/image?url=${encodeURIComponent(photo)}&w=640&q=70`; // small enough for WhatsApp
+  const store = SB_URL + "/storage/v1/object/public/";
+  if (photo.startsWith(store)) photo = `${SITE}/api/photo?f=${encodeURIComponent(photo.slice(store.length))}`; // small JPG
   else if (photo && !/^https:/i.test(photo)) photo = `${SITE}/${photo.replace(/^\//, "")}`;
   const title = p ? `${p.name}${v ? ` – ${v.name}` : ""} – ₹${Number(p.price || 0).toLocaleString("en-IN")}` : "Premium Watch Kerala";
 
@@ -34,7 +35,7 @@ module.exports = async (req, res) => {
 <meta property="og:site_name" content="Premium Watch">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="watchkerala.in">
-${photo ? `<meta property="og:image" content="${esc(photo)}">\n` : ""}</head>
+${photo ? `<meta property="og:image" content="${esc(photo)}">\n${photo.includes("/api/photo?") ? `<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width" content="640">\n<meta property="og:image:height" content="640">\n` : ""}` : ""}</head>
 <body style="background:#1a1418;color:#fff;font-family:sans-serif;text-align:center;padding:40px">
 <a href="${esc(target)}" id="go" style="color:#dcb872">Open the watch</a>
 <script>location.replace(document.getElementById("go").href)</script>
