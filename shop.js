@@ -606,6 +606,7 @@ function makeReelCard(u, onVideoTap, priceOnly) {
    The middle one plays by itself (a light preview made by tools/build.mjs); after 5 seconds the next one slides in.
    A tap plays the original HD video. Only the middle video is downloaded, and only while it is on the screen. */
 function videoCarousel(root, urls) {
+  if (urls.length === 2) urls = [...urls, ...urls]; /* so there is a video on both sides */
   const n = urls.length; if (!n) return;
   const quiet = matchMedia("(prefers-reduced-motion:reduce)").matches || (navigator.connection || {}).saveData;
   let cur = 0, seen = false;

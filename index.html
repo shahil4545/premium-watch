@@ -104,10 +104,11 @@
 <script>
 loadCatalog().then(() => {
   const reels = reelList();
-  /* ⭐ Main videos (Admin → Reels → Main videos): up to 10 videos, then the reels, in one carousel */
+  /* ⭐ Only the videos added in Admin → Reels → Main videos (up to 10) show here; the reels are on the Videos page */
   const mainVids = (Array.isArray(S.home_videos) ? S.home_videos : []).filter(u => /^https:\/\//.test(u)).slice(0, 10);
   if (mainVids.length || reels.length) {
-    videoCarousel(document.getElementById("reelRow"), [...new Set([...mainVids, ...reels])].slice(0, 10));
+    if (mainVids.length) videoCarousel(document.getElementById("reelRow"), [...new Set(mainVids)]);
+    else document.querySelectorAll("#reels .head, #reelRow").forEach(x => { x.hidden = true; });
     document.getElementById("reelMore").hidden = !reels.length;
     document.getElementById("reels").hidden = false;
   }

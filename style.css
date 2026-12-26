@@ -1174,3 +1174,4 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 .vc-pr s{margin-left:6px;color:#8f7d86;font-weight:500;font-size:12px}
 .vc-view{flex:none;padding:9px 15px;border-radius:10px;background:var(--gold);color:#1a1317;font-size:13px;font-weight:800;letter-spacing:.04em}
 @media (prefers-reduced-motion:reduce){.vc-card{transition:none}}
+#reels .head[hidden],.vc[hidden]{display:none}
