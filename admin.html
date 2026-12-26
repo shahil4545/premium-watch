@@ -77,7 +77,16 @@
   .order .who small{display:block;color:var(--muted)}
   .order .addr{color:var(--text);white-space:pre-wrap;margin:6px 0}
   .order .its{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0;margin:8px 0;font-size:14px}
-  .order .its div{display:flex;justify-content:space-between}
+  .order .its div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .order .its div + div{margin-top:8px}
+  .order .its .nm{flex:1;min-width:0;overflow-wrap:anywhere}
+  .order .addr-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .order .addr-row .addr{flex:1;min-width:0;overflow-wrap:anywhere}
+  .order .cp{flex:none;margin-top:6px}
+  .order .oph{flex:none;width:84px;height:84px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#1f1f24;cursor:zoom-in}
+  .order .oph img{display:block;width:100%;height:100%;object-fit:cover}
+  .oph-big{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+  .oph-big img{max-width:100%;max-height:100%;border-radius:14px}
   .order .tot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   .order .tot b{color:var(--gold2);font-size:18px}
   .order .links{display:flex;gap:8px}
@@ -395,6 +404,17 @@ app.addEventListener("click", e => {
   if (t) { tab = t.dataset.tab; render(); }
 });
 
+/* Photo of an ordered watch: the chosen colour's photo if there is one, else the main photo */
+function orderPhoto(i) {
+  const p = allProducts.find(x => x.id === i.id)
+    || allProducts.find(x => x.code && String(i.name || "").startsWith(`[${x.code}]`));
+  const v = p && i.color && (p.variants || []).find(x => x.name === i.color);
+  const src = p && ((v && v.photos && v.photos[0]) || (p.photos && p.photos[0]));
+  return src ? `<button type="button" class="oph" aria-label="Show photo bigger"><img src="${esc(src)}" alt="" loading="lazy"></button>` : "";
+}
+/* Name, address, pincode and phone, ready to paste */
+const orderAddressText = o => `${o.name}\n${o.address}\nPincode: ${o.pincode}\nPhone: ${o.phone}`;
+
 function renderOrders() {
   const list = orderFilter === "all" ? orders : orders.filter(o => o.status === orderFilter);
   document.getElementById("pane").innerHTML = `
@@ -417,8 +437,11 @@ function renderOrders() {
             <div class="who"><b>${esc(o.name)}</b>${o.payment ? `<span class="pill pay ${o.payment === "UPI" ? "upi" : ""}">${esc(o.payment)}</span>` : ""}<small>#${o.id} · ${d.toLocaleDateString("en-IN")} ${d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</small></div>
             <select class="st" data-id="${o.id}" data-s="${esc(o.status)}">${STATUSES.map(s => `<option ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
           </div>
-          <div class="addr">${esc(o.address)}\nPincode: <b>${esc(o.pincode)}</b></div>
-          <div class="its">${items.map(i => `<div><span>${esc(i.name)} × ${Number(i.qty) || 0}</span><span>${inr((Number(i.price) || 0) * (Number(i.qty) || 0))}</span></div>`).join("")}${Number(o.delivery) ? `<div><span>Delivery</span><span>${inr(Number(o.delivery))}</span></div>` : ""}</div>
+          <div class="addr-row">
+            <div class="addr">${esc(o.address)}\nPincode: <b>${esc(o.pincode)}</b></div>
+            <button type="button" class="btn btn-ghost sm-btn cp" data-ocopy="${o.id}">📋 Copy</button>
+          </div>
+          <div class="its">${items.map(i => `<div>${orderPhoto(i)}<span class="nm">${esc(i.name)} × ${Number(i.qty) || 0}</span><span>${inr((Number(i.price) || 0) * (Number(i.qty) || 0))}</span></div>`).join("")}${Number(o.delivery) ? `<div><span>Delivery</span><span>${inr(Number(o.delivery))}</span></div>` : ""}</div>
           <div class="tot">
             <span>Total <b>${inr(Number(o.total) || 0)}</b></span>
             <div class="links">
@@ -440,6 +463,16 @@ function renderOrders() {
       <select id="pdfSize" aria-label="Page size">${["A4", "A5", "A6"].map(z => `<option ${pdfSize === z ? "selected" : ""}>${z}</option>`).join("")}</select>
       <button type="button" class="btn btn-gold sm-btn" id="selPdf">📄 PDF Share</button>
     </div>` : ""}`;
+  document.querySelectorAll(".order .oph").forEach(b => b.onclick = () => {
+    const big = document.createElement("div"); big.className = "oph-big";
+    const im = document.createElement("img"); im.src = b.querySelector("img").src; im.alt = "";
+    big.append(im); big.onclick = () => big.remove(); document.body.append(big);
+  });
+  document.querySelectorAll("[data-ocopy]").forEach(b => b.onclick = async () => {
+    const o = orders.find(x => x.id == b.dataset.ocopy); if (!o) return;
+    try { await navigator.clipboard.writeText(orderAddressText(o)); toast("Address copied ✓"); }
+    catch (x) { toast("Could not copy. Try again."); }
+  });
   /* Select orders → one PDF, one address per page → share to WhatsApp / print */
   const selUi = () => {
     const n = selOrders.size, el = document.getElementById("selN"); if (!el) return;
