@@ -1,8 +1,8 @@
 /* Admin app service worker: lets the admin panel install as a phone app and
    open even without internet (shows the last saved copy). Shop pages and
    database calls are never cached here. */
-const CACHE = "admin-app-v2";
-const SHELL = ["admin.html", "style.css", "shop.js", "admin.webmanifest", "img/admin-192.png", "img/admin-512.png"];
+const CACHE = "admin-app-v3";
+const SHELL = ["admin.html", "admin-style.css", "shop.js", "admin.webmanifest", "img/admin-192.png", "img/admin-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
