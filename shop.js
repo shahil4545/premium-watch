@@ -538,43 +538,41 @@ function toast(msg) {
 /* WhatsApp links + year — ellaa page-ilum */
 /* ====== REELS (Admin → 🎬 Reels): loop on their own, muted, no controls ====== */
 const reelList = () => (Array.isArray(S.reels) ? S.reels : []).filter(u => /^https:\/\//.test(u));
-/* Near the screen only the first picture of a video is fetched; the video itself downloads and plays after a tap.
-   It pauses when it leaves the screen (saves the customer's data and the database bandwidth). */
-const reelIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
-  const v = e.target;
-  if (e.isIntersecting) { if (!v.getAttribute("src")) { v.preload = "metadata"; v.src = v.dataset.src + "#t=0.1"; } }
-  else if (!v.paused) v.pause();
-}), { rootMargin: "250px 0px" }) : null;
 /* Videos come from /v/<file> (copied there by tools/build.mjs); one that is not copied yet plays from Supabase */
 const VIDEO_SRC = SB_URL + "/storage/v1/object/public/photos/";
 const videoUrl = u => { const m = u.startsWith(VIDEO_SRC) && u.slice(VIDEO_SRC.length).match(/^(home|reels|reviews)\/([\w-]+\.(?:mp4|webm|mov|m4v))$/i); return m ? `/v/${m[1]}-${m[2]}` : u; };
-document.addEventListener("error", e => {
-  const v = e.target;
-  if (!v || v.tagName !== "VIDEO" || !v.dataset.orig || v.dataset.src === v.dataset.orig) return;
-  const wanted = v.dataset.play === "1"; v.dataset.src = v.dataset.orig; v.src = v.dataset.orig + "#t=0.1";
-  if (wanted) v.play().catch(() => {});
-}, true);
+/* Videos page: every video on the screen plays by itself, muted, on a loop (the light preview made by tools/build.mjs).
+   A tap plays the original HD video. There is no pause; videos off the screen stop to save data.
+   A video added after the last site update has no preview yet: it shows its first picture and plays on a tap. */
+const reelIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => e.target._see(e.isIntersecting)), { rootMargin: "80px 0px" }) : null;
 function makeReel(u) {
+  const full = videoUrl(u), light = full.startsWith("/v/") ? "/v/p1-" + full.slice(3).replace(/\.\w+$/, "") : "";
+  const quiet = matchMedia("(prefers-reduced-motion:reduce)").matches || (navigator.connection || {}).saveData;
   const v = document.createElement("video");
   Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "none", disablePictureInPicture: true });
   v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
-  v.className = "reel"; v.dataset.orig = u; v.dataset.src = videoUrl(u);
-  if (reelIO) reelIO.observe(v); else { v.preload = "metadata"; v.src = v.dataset.src + "#t=0.1"; }
-  const box = document.createDocumentFragment(), b = document.createElement("button");
-  b.type = "button"; b.className = "reel-play"; b.setAttribute("aria-label", "Play video");
-  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>`;
-  const mark = () => { const w = v.closest(".reel-vid"); if (w) w.classList.toggle("playing", !v.paused); };
-  v.addEventListener("play", mark); v.addEventListener("pause", mark);
-  box.append(v, b); return box;
+  v.className = "reel";
+  let src = light ? light + ".mp4" : full, tapped = false, still = !light || quiet, seen = false;
+  if (light) { const im = new Image(); im.onload = () => { v.poster = im.src; }; im.src = light + ".jpg"; }
+  const b = document.createElement("span"); b.className = "reel-play"; b.hidden = !still; b.setAttribute("aria-hidden", "true");
+  b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>`;
+  const play = () => {
+    if (still && !tapped) { if (!v.getAttribute("src") && !v.poster) { v.preload = "metadata"; v.src = src + "#t=0.1"; } return; }
+    if (!v.getAttribute("src")) v.src = src; v.play().catch(() => {});
+  };
+  v._see = on => { seen = on; if (on) play(); else v.pause(); };
+  v._tap = () => { if (!tapped) { tapped = true; b.hidden = true; src = full; v.src = full; } v.play().catch(() => {}); };
+  v.addEventListener("pause", () => { if (seen && !document.hidden && (!still || tapped)) v.play().catch(() => {}); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && seen) play(); });
+  v.addEventListener("error", () => { /* preview → the copy on this site → Supabase */
+    const next = src === u ? null : src === full ? u : full; if (!next) return;
+    src = next; if (tapped) { v.src = next; v.play().catch(() => {}); return; }
+    still = true; b.hidden = false; v.preload = "metadata"; v.src = next + "#t=0.1";
+  });
+  if (reelIO) reelIO.observe(v); else v._see(true);
+  const box = document.createDocumentFragment(); box.append(v, b); return box;
 }
-/* Tap a video to play it, tap again to pause */
-function tapReel(vw) {
-  const v = vw.querySelector("video"); if (!v) return;
-  if (!v.paused) { v.pause(); return; }
-  v.dataset.play = "1";
-  if (!v.getAttribute("src")) v.src = v.dataset.src;
-  v.play().catch(() => {});
-}
+const tapReel = vw => { const v = vw.querySelector("video"); if (v) v._tap(); };
 /* Reel + "Add to Cart" / "Buy Now" for the watch linked to it in Admin → 🎬 Reels */
 const reelId = u => decodeURIComponent(String(u).split("?")[0].split("/").pop()).replace(/\.[^.]+$/, "");
 const reelBrands = () => (Array.isArray(S.reel_brands) ? S.reel_brands : []).filter(Boolean);

@@ -1144,7 +1144,7 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 #reelRow .reel-vid.main-vid{cursor:pointer}
 .reel-play{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border:none;border-radius:50%;background:rgba(0,0,0,.6);color:#f1d28a;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .reel-play svg{width:26px;height:26px;fill:currentColor;margin-left:3px}
-.reel-vid.playing .reel-play{display:none}
+.reel-play[hidden]{display:none}
 
 /* Our Collection: "More watches" button */
 .more-row{display:flex;justify-content:center;margin-top:20px}
