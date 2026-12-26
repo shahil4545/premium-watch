@@ -91,10 +91,13 @@
   .addr-big .row{display:flex;gap:10px}.addr-big .row .btn{flex:1;justify-content:center}
   .order .oph{flex:none;width:84px;height:84px;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#1f1f24;cursor:zoom-in}
   .order .addr-row .oph{width:110px;height:110px;margin-top:6px}
-  @media (max-width:560px){.order .addr-row{flex-wrap:wrap}.order .addr-row .addr{flex:1 1 calc(100% - 130px)}.order .addr-btns{flex:1 1 100%;flex-direction:row;margin:0 0 4px}.order .addr-btns .btn{flex:1}}
+  @media (max-width:560px){.order .addr-row{flex-wrap:wrap}.order .addr-row .addr{flex:1 1 calc(100% - 130px)}.order .addr-btns{flex:1 1 100%;flex-flow:row wrap;margin:0 0 4px}.order .addr-btns .btn{flex:1}}
   .order .oph img{display:block;width:100%;height:100%;object-fit:cover}
   .oph-big{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
   .oph-big img{max-width:100%;max-height:100%;border-radius:14px}
+  .toast{z-index:10000}
+  .oph-acts{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;cursor:default}
+  .oph-acts .btn{box-shadow:0 4px 16px rgba(0,0,0,.5)}.oph-acts .btn-ghost{background:#1f1f24}
   .order .tot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
   .order .tot b{color:var(--gold2);font-size:18px}
   .order .links{display:flex;flex-wrap:wrap;gap:8px}
@@ -276,13 +279,32 @@ const app = document.getElementById("app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const STATUSES = ["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"];
 const slug = s => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
+/* Order photo → JPG (gallery) or PNG (clipboard); shop photos are often WebP */
+async function photoBlob(src, type) {
+  const res = await fetch(src); if (!res.ok) throw new Error("photo " + res.status);
+  const bmp = await createImageBitmap(await res.blob());
+  const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0);
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("convert")), type, .92));
+}
+async function downloadPhoto(src) {
+  const url = URL.createObjectURL(await photoBlob(src, "image/jpeg"));
+  const a = document.createElement("a"); a.href = url; a.download = `watch-${Date.now()}.jpg`;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function savePhotos(btn, srcs) {
+  btn.disabled = true;
+  try { for (const s of new Set(srcs)) await downloadPhoto(s); toast("Photo downloaded ✓"); }
+  catch (x) { toast("Could not download. Try again."); }
+  btn.disabled = false;
+}
 function toast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg; t.classList.add("show");
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-let tab = "orders", orders = [], allProducts = [], allCompanies = [], orderFilter = "all";
+let tab = location.hash === "#website" ? "website" : "orders", orders = [], allProducts = [], allCompanies = [], orderFilter = "all";
 let settings = {}, settingsMissing = false;
 
 /* ===== Login ===== */
@@ -402,7 +424,7 @@ function render() {
       <button class="tab ${tab === "reels" ? "on" : ""}" data-tab="reels">🎬 Reels (${Array.isArray(settings.reels) ? settings.reels.length : 0})</button>
       <button class="tab ${tab === "reviews" ? "on" : ""}" data-tab="reviews">⭐ Reviews (${Array.isArray(settings.reviews) ? settings.reviews.length : 0})</button>
       <button class="tab ${tab === "settings" ? "on" : ""}" data-tab="settings">⚙️ Settings</button>
-      <button class="tab ${tab === "website" ? "on" : ""}" data-tab="website">🌐 Website</button>
+      ${tab === "website" ? `<button class="tab on" data-tab="website">✏️ Edit Website</button>` : `<a class="tab" href="admin.html#website" target="_blank" rel="noopener">✏️ Edit Website</a>`}
     </nav>
     <div id="pane"></div>`;
   ({ orders: renderOrders, products: renderProducts, companies: renderCompanies, reels: renderReels, reviews: renderReviews, settings: renderSettings, website: renderWebsite })[tab]();
@@ -469,6 +491,7 @@ function renderOrders() {
             <div class="addr-btns">
               <button type="button" class="btn btn-ghost sm-btn" data-ocopy="${o.id}">📋 Copy</button>
               <button type="button" class="btn btn-ghost sm-btn" data-oview="${o.id}">👁 View Address</button>
+              ${items.some(orderPhoto) ? `<button type="button" class="btn btn-ghost sm-btn" data-oimg>⬇ Image Download</button>` : ""}
             </div>
           </div>
           <div class="its">${items.map(i => `<div>${items.length > 1 ? orderPhoto(i) : ""}<span class="nm">${esc(i.name)} × ${Number(i.qty) || 0}</span><span>${inr((Number(i.price) || 0) * (Number(i.qty) || 0))}</span></div>`).join("")}${Number(o.delivery) ? `<div><span>Delivery</span><span>${inr(Number(o.delivery))}</span></div>` : ""}</div>
@@ -496,8 +519,22 @@ function renderOrders() {
   document.querySelectorAll(".order .oph").forEach(b => b.onclick = () => {
     const big = document.createElement("div"); big.className = "oph-big";
     const im = document.createElement("img"); im.src = b.querySelector("img").src; im.alt = "";
-    big.append(im); big.onclick = () => big.remove(); document.body.append(big);
+    const acts = document.createElement("div"); acts.className = "oph-acts";
+    acts.innerHTML = `<button type="button" class="btn btn-gold sm-btn">⬇ Image Download</button><button type="button" class="btn btn-ghost sm-btn">📋 Copy Image</button>`;
+    acts.onclick = e => e.stopPropagation();
+    const [dl, cp] = acts.children;
+    dl.onclick = () => savePhotos(dl, [im.src]);
+    cp.onclick = async () => {
+      cp.disabled = true;
+      /* the promise goes inside ClipboardItem so iPhone still counts this as a tap */
+      try { await navigator.clipboard.write([new ClipboardItem({ "image/png": photoBlob(im.src, "image/png") })]); toast("Photo copied ✓ Paste it in WhatsApp"); }
+      catch (x) { toast("Could not copy. Use Download."); }
+      cp.disabled = false;
+    };
+    big.append(im, acts); big.onclick = () => big.remove(); document.body.append(big);
   });
+  document.querySelectorAll("[data-oimg]").forEach(b => b.onclick = () =>
+    savePhotos(b, [...b.closest(".order").querySelectorAll(".oph img")].map(i => i.src)));
   document.querySelectorAll("[data-ocopy]").forEach(b => b.onclick = () => {
     const o = orders.find(x => x.id == b.dataset.ocopy); if (o) copyOrderAddress(o);
   });
@@ -832,12 +869,15 @@ const WEB_TEXTS = [
     ["women_sub", "Line under the heading", "Elegant, graceful watches picked just for you 💕"]
   ]]
 ];
+/* tells the other open admin tabs about new website texts, so a later save there doesn't put the old ones back */
+const webSync = "BroadcastChannel" in window ? new BroadcastChannel("kw-website") : null;
+if (webSync) webSync.onmessage = e => Object.assign(settings, e.data);
 function renderWebsite() {
   const pane = document.getElementById("pane");
   if (settingsMissing) { pane.innerHTML = `<div class="set"><h3>🌐 Website</h3><p class="hint">Open ⚙️ Settings first and do the one-time setup there.</p></div>`; return; }
   const w = settings.web || {};
   pane.innerHTML = `
-    <div class="bar"><h2>Website</h2><div class="bar-btns"><a class="btn btn-ghost sm-btn" href="index.html">🔗 Open website</a></div></div>
+    <div class="bar"><h2>Edit Website</h2><div class="bar-btns"><a class="btn btn-gold sm-btn" href="https://github.dev/shahil4545/premium-watch" target="_blank" rel="noopener">💻 Edit Code</a><a class="btn btn-ghost sm-btn" href="index.html">🔗 Open website</a></div></div>
     <p class="hint" style="margin:-6px 0 14px">Change any text customers see. Leave a box empty to keep the original text. Tap 💾 Save at the bottom.</p>
     <form id="webForm" novalidate>
       <div class="set">
@@ -858,12 +898,16 @@ function renderWebsite() {
     </form>`;
   const f = document.getElementById("webForm"), err = document.getElementById("webErr");
   const save = async (web, top) => {
-    const data = { ...settings, ...top, web }; delete data._db;
     f.classList.add("busy"); err.textContent = "";
+    /* this page has its own browser tab: start from the newest saved settings, so changes made in the other tab are kept */
+    const cur = await sb.from("settings").select("data").eq("id", 1).maybeSingle();
+    if (cur.error) { f.classList.remove("busy"); err.textContent = "Error: " + cur.error.message; return false; }
+    const data = { ...settings, ...((cur.data && cur.data.data) || {}), ...top, web }; delete data._db;
     const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
     f.classList.remove("busy");
     if (error) { err.textContent = "Error: " + error.message; return false; }
-    Object.assign(settings, top); settings.web = web;
+    Object.assign(settings, data);
+    if (webSync) webSync.postMessage({ ...top, web });
     try { localStorage.removeItem("pw_catalog_v1"); } catch (e) {}
     return true;
   };
