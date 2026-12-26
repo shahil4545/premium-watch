@@ -1197,3 +1197,20 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 .card .badge,.col-strip{z-index:1}
 .col-row span{transition:border-color .3s,box-shadow .3s}
 .col-row .now{border-color:#1fe06a;box-shadow:0 0 0 1.5px #1fe06a}
+
+/* Shop cards: 2 in a row, bigger photo and letters (easier for older customers) */
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.women-grid .card:nth-child(n+4){display:flex}
+.grid .card{border-radius:16px}
+.grid .card .info{padding:10px 11px 12px;gap:4px}
+.grid .card h3{font-size:15px}
+.grid .card .price{font-size:18px}
+.grid .card .price s{font-size:13px;margin-left:6px}
+.grid .card .badge{top:8px;left:8px;font-size:11.5px;padding:3px 8px}
+.grid .card .wcode{font-size:11.5px;padding:1px 6px}
+.col-strip{padding:7px 6px 8px}
+.col-strip b{font-size:17px}
+.col-strip i{font-size:13.5px}
+.col-row{gap:6px;margin-top:6px}
+.col-row span{border-radius:8px}
+.col-row .more{font-size:15px}

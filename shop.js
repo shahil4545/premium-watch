@@ -709,10 +709,12 @@ function womenWatches() {
    so customers see before tapping that there are more colours inside. A small photo opens that colour. */
 const hasColours = p => (p.variants || []).length > 1;
 const colourStrip = p => hasColours(p) ? `<span class="col-strip" data-ph="${p.variants.map(v => v.photos && v.photos[0]).filter(u => /^\/m\/[\w.-]+$/.test(u || "")).map(u => "/c/" + u.slice(3)).join(" ")}"><b>${p.variants.length} Colours</b><i>കാണാൻ അമർത്തൂ</i></span>` : "";
-/* Colour watches spread between the others (one of each in turn), so they are seen without scrolling far */
+/* Colour watches spread between the others: one in every row of two, left and right in turn */
 function mixColours(list) {
   const a = list.filter(hasColours), b = list.filter(p => !hasColours(p)), out = [];
-  while (a.length || b.length) { if (a.length) out.push(a.shift()); if (b.length) out.push(b.shift()); }
+  for (let flip = false; a.length || b.length; flip = !flip) {
+    const row = [a.shift(), b.shift()].filter(Boolean); if (flip) row.reverse(); out.push(...row);
+  }
   return out;
 }
 /* The photo on such a card changes from colour to colour by itself (only cards on the screen, small pictures) */
