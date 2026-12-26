@@ -927,3 +927,204 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 .circles .circ{flex:0 0 calc((100% - 24px)/3);width:auto;min-width:0;padding:0 8px}
 .circles .circ .cname{max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 @media (max-width:700px){.circles{gap:10px;margin:0 0 28px}.circles .circ{flex-basis:calc((100% - 20px)/3);min-width:0;padding:0 6px}}
+
+/* ===== Checkout popup - black & gold =====
+   Restyles the order form; markup is in shop.js. */
+#orderModal.modal-bg {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  background: rgba(0, 0, 0, .72) !important;
+}
+#orderModal .modal {
+  position: relative !important;
+  width: 100% !important;
+  max-width: 400px !important;
+  max-height: calc(100vh - 32px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  margin: auto !important;
+  padding: 0 !important;
+  overflow-y: auto !important;
+  background: #181818 !important;
+  border: 1px solid #b8924a !important;
+  border-radius: 14px !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .7) !important;
+}
+#orderModal .sheet-grip,
+#orderModal .of-fast,
+#orderModal .of-head p,
+#orderModal .of-safe,
+#orderModal .req,
+#orderModal .fi > svg,
+#orderModal .btn-confirm > svg,
+#orderModal .order-sum.one .sum-tot { display: none !important; }
+
+/* Heading */
+#orderModal .modal-head {
+  position: relative !important;
+  display: block !important;
+  padding: 24px 22px 0 !important;
+  background: none !important;
+  border: 0 !important;
+  text-align: center !important;
+}
+#orderModal .of-head { display: block !important; text-align: center !important; }
+#orderModal .of-head h3 { margin: 0 !important; font-size: 0 !important; line-height: 1 !important; }
+#orderModal .of-head h3::before { content: none !important; }
+#orderModal .of-head h3::after {
+  content: "CHECKOUT";
+  font: 500 21px/1.2 "Playfair Display", Georgia, "Times New Roman", serif;
+  letter-spacing: .3px;
+  color: #dcb872;
+}
+#orderModal #orderClose {
+  position: absolute !important;
+  top: 12px !important;
+  right: 10px !important;
+  width: 44px !important;
+  height: 44px !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #c9c9c9 !important;
+}
+
+/* Product summary */
+#orderModal .modal-body { padding: 20px 22px 0 !important; background: none !important; overflow: visible !important; flex: none !important; }
+#orderModal .order-sum {
+  display: block !important;
+  margin: 0 0 18px !important;
+  padding: 0 0 20px !important;
+  background: none !important;
+  border: 0 !important;
+  border-bottom: 1px solid #333 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#orderModal .sum-item {
+  display: grid !important;
+  grid-template-columns: 72px 1fr !important;
+  column-gap: 16px !important;
+  row-gap: 4px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  text-align: left !important;
+}
+#orderModal .sum-item + .sum-item { margin-top: 12px !important; }
+#orderModal .sum-th {
+  grid-row: 1 / 3 !important;
+  width: 72px !important;
+  height: 72px !important;
+  overflow: hidden !important;
+  border: 1px solid #3a3a3a !important;
+  border-radius: 9px !important;
+}
+#orderModal .sum-th img { display: block !important; width: 100% !important; height: 100% !important; object-fit: cover !important; }
+#orderModal .sum-nm { align-self: end !important; font-size: 16px !important; font-weight: 600 !important; color: #fff !important; text-transform: capitalize !important; }
+#orderModal .sum-item > b { align-self: start !important; font-size: 19px !important; font-weight: 600 !important; color: #dcb872 !important; }
+
+/* Fields */
+#orderModal .modal-body label { display: block !important; margin: 0 0 14px !important; }
+#orderModal .modal-body label > span:first-child {
+  display: block !important;
+  margin: 0 0 6px !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: #b9b9b9 !important;
+}
+#orderModal .fi { display: block !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+#orderModal .fi input,
+#orderModal .fi textarea {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 44px !important;
+  margin: 0 !important;
+  padding: 10px 14px !important;
+  font-size: 16px !important; /* 16px stops iPhone zooming in on tap */
+  color: #fff !important;
+  background: #242424 !important;
+  border: 1px solid #5c4d31 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+#orderModal .fi textarea { height: 82px !important; resize: vertical !important; }
+#orderModal .fi input::placeholder,
+#orderModal .fi textarea::placeholder { color: #8f8f8f !important; opacity: 1 !important; font-size: 14px !important; }
+#orderModal .fi input:focus,
+#orderModal .fi textarea:focus { outline: none !important; border-color: #dcb872 !important; box-shadow: 0 0 0 2px rgba(220, 184, 114, .25) !important; }
+
+/* Button */
+#orderModal .modal-foot { position: static !important; padding: 8px 22px 24px !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+#orderModal .btn-confirm {
+  width: 100% !important;
+  min-height: 48px !important;
+  margin: 0 !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  color: #14110a !important;
+  background: linear-gradient(100deg, #b08a43, #c79f54 30%, #ecd08e 52%, #c79f54 74%, #b08a43) !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+/* Easier to read and tap */
+#orderModal .modal-body label > span:first-child { font-size: 15px !important; font-weight: 500 !important; color: #e2e2e2 !important; }
+#orderModal .fi input { height: 48px !important; }
+#orderModal .fi input,
+#orderModal .fi textarea { border-color: #8a713f !important; }
+#orderModal .modal-body label { gap: 0 !important; margin-bottom: 12px !important; }
+#orderModal .modal-body { gap: 0 !important; }
+#orderModal .btn-confirm { min-height: 52px !important; font-size: 17px !important; }
+
+/* Order button: always visible at the bottom, clear wording */
+#orderModal .modal-foot {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 5 !important;
+  flex: none !important;
+  padding: 12px 22px 18px !important;
+  background: #181818 !important;
+  border-top: 1px solid #333 !important;
+}
+#orderModal .btn-confirm {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-height: 62px !important;
+  padding: 8px 12px !important;
+  text-transform: none !important;
+  border-radius: 31px !important;
+}
+#orderModal .btn-confirm > span { font-size: 20px !important; font-weight: 700 !important; line-height: 1.2 !important; }
+
+/* Button colour: simple, positive green */
+#orderModal .btn-confirm { background: #15803d !important; color: #fff !important; }
+#orderModal .btn-confirm:active { background: #166534 !important; }
+#orderModal .btn-confirm { min-height: 56px !important; }
+
+/* Wrong field, error text, payment choice and the "Almost done" screen on the dark popup */
+#orderModal .fi .bad { border-color: #ff6b6f !important; box-shadow: 0 0 0 2px rgba(255, 107, 111, .25) !important; }
+#orderModal .form-err { color: #ff8a8d !important; }
+#orderModal .paybox .pay-lbl { color: #e2e2e2 !important; }
+#orderModal .modal-body label.pay-opt { display: flex !important; color: #fff !important; background: #242424 !important; border-color: #5c4d31 !important; }
+#orderModal .modal-body label.pay-opt:has(input:checked) { border-color: #dcb872 !important; background: #2e2a20 !important; }
+#orderModal.is-done .of-head { display: none !important; }
+#orderModal.is-done .modal-head { min-height: 44px !important; }
+#orderModal .done h3 { color: #fff !important; }
+#orderModal .done p, #orderModal .upi-pay small { color: #b9b9b9 !important; }
+#orderModal .done .btn-ghost { color: #fff !important; border-color: #5c4d31 !important; }
+#orderModal .upi-pay .upi-id { color: #dcb872 !important; }
+#orderModal .fi .bad.bad:focus { border-color: #ff6b6f !important; box-shadow: 0 0 0 2px rgba(255, 107, 111, .25) !important; }
+#orderModal .form-err:not(:empty) { position: sticky; bottom: 86px; z-index: 4; margin: 0 -22px !important; padding: 8px 22px !important; background: #181818; }
+#orderModal .sum-tot { margin-top: 14px !important; border-top-color: #333 !important; color: #fff !important; }
+#orderModal .sum-tot b { color: #dcb872 !important; }
+#orderModal .sum-ok { color: #dcb872 !important; background: #2e2a20 !important; }

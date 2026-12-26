@@ -409,8 +409,10 @@ ${showTotal ? `\n*Total: ${inr(total)}*` : ""}
   if (isUpi) du.querySelector(".upi-id").textContent = "UPI ID: " + S.upi_id;
   document.getElementById("doneWa").href = waUrl(msg);
   document.getElementById("orderModal").classList.add("is-done");
-  window.open(waUrl(msg), "_blank", "noopener");
   if (items === cartOrder) saveCart([]);
+  /* Same tab: in-app browsers (Instagram, Facebook) can block a new one. UPI keeps this page open for the pay button. */
+  if (isUpi) window.open(waUrl(msg), "_blank", "noopener");
+  else location.href = waUrl(msg);
 }
 let cartOrder = null;
 
