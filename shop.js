@@ -530,21 +530,32 @@ function toast(msg) {
 /* WhatsApp links + year — ellaa page-ilum */
 /* ====== REELS (Admin → 🎬 Reels): loop on their own, muted, no controls ====== */
 const reelList = () => (Array.isArray(S.reels) ? S.reels : []).filter(u => /^https:\/\//.test(u));
-/* Videos load only when they come near the screen and pause when they leave it
-   (saves the customer's data, makes the page open faster, and saves database bandwidth) */
+/* Near the screen only the first picture of a video is fetched; the video itself downloads and plays after a tap.
+   It pauses when it leaves the screen (saves the customer's data and the database bandwidth). */
 const reelIO = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
   const v = e.target;
-  if (e.isIntersecting) { if (!v.getAttribute("src")) { v.src = v.dataset.src; v.preload = "auto"; } v._on = true; v.play().catch(() => {}); }
-  else { v._on = false; v.pause(); }
+  if (e.isIntersecting) { if (!v.getAttribute("src")) { v.preload = "metadata"; v.src = v.dataset.src + "#t=0.1"; } }
+  else if (!v.paused) v.pause();
 }), { rootMargin: "250px 0px" }) : null;
 function makeReel(u) {
   const v = document.createElement("video");
-  Object.assign(v, { muted: true, loop: true, autoplay: true, playsInline: true, preload: "none", disablePictureInPicture: true });
+  Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "none", disablePictureInPicture: true });
   v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", "");
   v.className = "reel"; v.dataset.src = u;
-  if (reelIO) reelIO.observe(v); else { v.src = u; v.preload = "auto"; v._on = true; }
-  v.addEventListener("pause", () => { if (!document.hidden && v._on) v.play().catch(() => {}); });
-  return v;
+  if (reelIO) reelIO.observe(v); else { v.preload = "metadata"; v.src = u + "#t=0.1"; }
+  const box = document.createDocumentFragment(), b = document.createElement("button");
+  b.type = "button"; b.className = "reel-play"; b.setAttribute("aria-label", "Play video");
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>`;
+  const mark = () => { const w = v.closest(".reel-vid"); if (w) w.classList.toggle("playing", !v.paused); };
+  v.addEventListener("play", mark); v.addEventListener("pause", mark);
+  box.append(v, b); return box;
+}
+/* Tap a video to play it, tap again to pause */
+function tapReel(vw) {
+  const v = vw.querySelector("video"); if (!v) return;
+  if (!v.paused) { v.pause(); return; }
+  if (!v.getAttribute("src")) v.src = v.dataset.src;
+  v.play().catch(() => {});
 }
 /* Reel + "Add to Cart" / "Buy Now" for the watch linked to it in Admin → 🎬 Reels */
 const reelId = u => decodeURIComponent(String(u).split("?")[0].split("/").pop()).replace(/\.[^.]+$/, "");
@@ -554,7 +565,7 @@ const reelProduct = u => { const m = S.reel_products || {}; return m[u] ? findPr
 function makeReelCard(u, onVideoTap, priceOnly) {
   const card = document.createElement("div"); card.className = "reel-card";
   const vw = document.createElement("div"); vw.className = "reel-vid"; vw.append(makeReel(u));
-  if (onVideoTap) vw.onclick = onVideoTap;
+  vw.onclick = onVideoTap || (() => tapReel(vw));
   card.append(vw);
   /* "Order Now": opens WhatsApp straight away with a link to this exact reel */
   const p = reelProduct(u);
@@ -575,12 +586,6 @@ function makeReelCard(u, onVideoTap, priceOnly) {
   card.append(foot);
   return card;
 }
-function keepReelsPlaying(root) {
-  const play = () => root.querySelectorAll("video").forEach(v => { if (v._on && v.getAttribute("src")) v.play().catch(() => {}); });
-  play();
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) play(); });
-}
-
 /* ====== WOMEN WATCHES (tick 👩 Women on a watch in Admin → Watches) ====== */
 function womenWatches() {
   const ids = Array.isArray(S.women) ? S.women : null;

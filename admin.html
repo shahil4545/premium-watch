@@ -13,7 +13,7 @@
 <link rel="icon" href="img/admin-192.png">
 <link rel="apple-touch-icon" href="img/admin-180.png">
 <title>Admin – Kerala Watch</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin-style.css">
 <style>
   body{min-height:100vh}
   [hidden]{display:none!important}
@@ -1705,7 +1705,22 @@ edForm.onsubmit = async e => {
   finally { edForm.classList.remove("busy"); }
 };
 
+/* Watch and review photos are made smaller before upload (longest side 1080px), so customers' phones open them fast.
+   Logos and videos are left as they are; if anything goes wrong the original photo is uploaded. */
+async function shrinkPhoto(file, folder) {
+  if (!["products", "reviews"].includes(folder) || !/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, 1080 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.imageSmoothingQuality = "high"; g.drawImage(bmp, 0, 0, c.width, c.height); bmp.close();
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", .8));
+    return b && b.size < file.size ? new File([b], "photo.jpg", { type: "image/jpeg" }) : file;
+  } catch (e) { return file; }
+}
 async function uploadPhoto(file, folder) {
+  file = await shrinkPhoto(file, folder);
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
   const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await sb.storage.from("photos").upload(path, file, { cacheControl: "31536000", contentType: file.type });

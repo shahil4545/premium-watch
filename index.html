@@ -68,6 +68,7 @@
       <p data-w="coll_sub">Pick the watch you like and place your order</p>
     </div>
     <div class="grid" id="products"></div>
+    <div class="more-row" id="moreRow" hidden><button type="button" class="reel-more" id="moreBtn">More watches ↓</button></div>
     </div>
   </div>
 </section>
@@ -108,7 +109,7 @@ loadCatalog().then(() => {
     const row = document.getElementById("reelRow");
     if (mainVids.length) {
       row.classList.toggle("one", mainVids.length === 1);
-      row.replaceChildren(...mainVids.map(u => { const c = document.createElement("div"); c.className = "reel-card"; const w = document.createElement("div"); w.className = "reel-vid main-vid"; w.append(makeReel(u)); c.append(w); return c; }));
+      row.replaceChildren(...mainVids.map(u => { const c = document.createElement("div"); c.className = "reel-card"; const w = document.createElement("div"); w.className = "reel-vid main-vid"; w.append(makeReel(u)); w.onclick = () => tapReel(w); c.append(w); return c; }));
     } else {
       row.classList.toggle("one", reels.length === 1);
       /* Tapping a reel opens the Videos page; home shows only the price (Order Now is on the Videos page) */
@@ -116,7 +117,6 @@ loadCatalog().then(() => {
     }
     document.getElementById("reelMore").hidden = !reels.length;
     document.getElementById("reels").hidden = false;
-    keepReelsPlaying(row);
   }
   /* Search bar under the header: type a watch or brand name → matching watches drop down */
   const q = document.getElementById("q"), qRes = document.getElementById("qRes"), qClear = document.getElementById("qClear");
@@ -192,7 +192,12 @@ loadCatalog().then(() => {
   /* Watches ticked 👩 Women show only in the Women section, not in Our Collection */
   const womenIds = new Set(women.map(p => p.id));
   const mainWatches = products.filter(p => !womenIds.has(p.id));
-  const renderGrid = list => document.getElementById("products").innerHTML = list.length ? list.map(p => `
+  /* First 12 watches, then 12 more on each tap: the page opens faster and uses less data */
+  const PAGE = 12; let gridList = [], gridShown = PAGE;
+  const renderGrid = (list, n = PAGE) => {
+    gridList = list; gridShown = n;
+    document.getElementById("moreRow").hidden = list.length <= n;
+    document.getElementById("products").innerHTML = list.length ? list.slice(0, n).map(p => `
     <a class="card" href="product.html?id=${p.id}">
       <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0].replace("<img ", '<img loading="lazy" ')}</div>
       <div class="info">
@@ -201,6 +206,8 @@ loadCatalog().then(() => {
         ${p.variants && p.variants.length > 1 ? `<div class="dots">${p.variants.slice(0, 6).map(v => `<span style="background:${/^#[0-9a-f]{3,8}$/i.test(v.color || "") ? v.color : "#888"}"></span>`).join("")}<small>${p.variants.length} colours</small></div>` : ""}
       </div>
     </a>`).join("") : `<p class="none">No watches from this brand right now.</p>`;
+  };
+  document.getElementById("moreBtn").onclick = () => renderGrid(gridList, gridShown + PAGE);
   const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 3).toUpperCase();
   const circle = (id, name, inner, count) => `
     <button class="circ" data-c="${id}" aria-pressed="false">

@@ -27,7 +27,6 @@ loadCatalog().then(() => {
   const cards = reels.map(u => makeReelCard(u));
   box.replaceChildren(...cards);
   document.getElementById("reelsNone").hidden = reels.length > 0;
-  keepReelsPlaying(box);
 
   /* Company buttons on top: tap one → only that company's reels */
   const counts = {}; reels.forEach(u => { const c = reelCompany(u); if (c) counts[c] = (counts[c] || 0) + 1; });

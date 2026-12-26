@@ -88,7 +88,7 @@
   .wa-float{position:fixed;right:18px;bottom:18px;width:58px;height:58px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:20}
   .wa-float svg{width:30px;height:30px}
 
-  @media (max-width:900px){
+  @media all{
     .hero-grid{grid-template-columns:1fr;text-align:center}
     .hero p{margin-left:auto;margin-right:auto}
     .hero-ctas{justify-content:center}
@@ -232,7 +232,7 @@ button.btn:not(.btn-ghost){border:none}
 .toast{white-space:nowrap;position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--gold);color:#111;font-weight:700;padding:12px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:50}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-@media (max-width:900px){
+@media all{
   .pdp{grid-template-columns:1fr;gap:28px}
   .related .grid{grid-template-columns:repeat(2,1fr)}
   .sticky-buy{display:flex;align-items:center;gap:12px;position:fixed;left:0;right:0;bottom:0;background:rgba(20,20,23,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 16px;z-index:30}
@@ -274,7 +274,7 @@ button.btn:not(.btn-ghost){border:none}
 .cod-note{text-align:center;color:var(--muted);font-size:14px}
 .cod-note b{color:var(--gold2)}
 .modal-foot .btn{justify-content:center;padding:14px;font-size:16px}
-@media (max-width:520px){
+@media all{
   .modal-bg{align-items:flex-end;padding:0}
   .modal{border-radius:20px 20px 0 0;max-height:94vh;border-bottom:none}
 }
@@ -298,7 +298,7 @@ button.btn:not(.btn-ghost){border:none}
 .dot img{width:100%;height:100%;object-fit:cover}
 .cname{font-size:12px;line-height:1.25;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cprice{font-size:12px;font-weight:800;color:var(--gold2);margin-top:-4px}
-@media (max-width:900px){
+@media all{
   .circles{gap:14px;margin:-30px -20px 28px;padding-left:20px;padding-right:20px;scroll-padding-left:20px;justify-content:flex-start}
   .circ{width:76px}
   .ring{width:72px;height:72px}
@@ -313,7 +313,7 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .circ .cprice{color:var(--muted);font-weight:500}
 #collection .head{scroll-margin-top:90px}
 .none{grid-column:1/-1;text-align:center;color:var(--muted);padding:30px 0}
-@media (max-width:900px){ .ini{font-size:17px} }
+@media all{ .ini{font-size:17px} }
 
 /* payment choice + UPI */
 .paybox{display:flex;flex-direction:column;gap:8px}
@@ -380,7 +380,7 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .pdp .b-buy{background:#f5b301;color:#111}
 .pdp .b-out{grid-column:1/-1;background:#2a2a30;color:var(--muted)}
 .pdp .specs{display:none}
-@media (max-width:900px){
+@media all{
   .pdp{gap:20px}
 }
 
@@ -517,7 +517,6 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 .reels-back{position:fixed;top:12px;left:12px;z-index:5;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center}
 .reels-back svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .reels-all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:440px;margin:0 auto}
-@media (min-width:700px){.reels-all{grid-template-columns:repeat(4,minmax(0,1fr));max-width:880px}}
 
 
 /* Videos page: company buttons on top */
@@ -534,7 +533,7 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 #women[hidden]{display:none}
 #women .head{margin-bottom:16px}
 .women-more{max-width:none}
-@media (max-width:700px){.women-grid .card:nth-child(n+4){display:none}}
+@media all{.women-grid .card:nth-child(n+4){display:none}}
 
 /* Home: search bar under the header */
 .search-wrap{position:relative;max-width:560px;margin:14px auto 0}
@@ -566,7 +565,7 @@ button.circ{background:none;border:none;color:inherit;padding:0;cursor:pointer}
 @keyframes wSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
 @keyframes wTwinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.women-ic,.women-ic img,.w-spark{animation:none}.w-spark{opacity:1}}
-@media (max-width:700px){.women-ic{width:40px;height:40px}}
+@media all{.women-ic{width:40px;height:40px}}
 
 /* ===== Women Watches page — soft blush & rose-gold look ===== */
 body.women-page{
@@ -628,7 +627,7 @@ body.women-page{
 .women-panel .reel-more{background:linear-gradient(135deg,#ff7eb3,#d6457f);color:#fff;box-shadow:0 6px 16px rgba(214,69,127,.3)}
 .wp-float.in-panel{position:absolute;z-index:0}
 .wp-float.in-panel i{animation-duration:11s}
-@media (max-width:700px){.women-panel{border-radius:22px;padding:20px 12px 18px}}
+@media all{.women-panel{border-radius:22px;padding:20px 12px 18px}}
 
 /* Home: Our Collection — same gold spotlight design as the videos panel */
 .men-panel{position:relative;overflow:hidden;border-radius:28px;padding:30px 18px 26px;border:1.5px solid #3a2f1c;
@@ -647,7 +646,7 @@ body.women-page{
 .men-panel .card .img{background:#120f0b}
 .men-panel .card .price{color:#f1d28a}
 .men-panel .dot{background:#1a1510;border-color:#0f0d0a}
-@media (max-width:700px){.men-panel{border-radius:22px;padding:22px 12px 18px}}
+@media all{.men-panel{border-radius:22px;padding:22px 12px 18px}}
 
 /* Home: videos in a cinematic spotlight panel */
 .vid-panel{position:relative;overflow:hidden;border-radius:28px;padding:26px 16px 22px;text-align:center;border:1.5px solid #3a2f1c;
@@ -668,7 +667,7 @@ body.women-page{
 .vid-sub{color:#b9ab8f;font-size:14px;margin:6px 0 18px}
 .vid-panel .reel{box-shadow:0 0 0 1.5px rgba(212,168,75,.45),0 12px 28px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:reduce){.vid-sweep,.rec-dot{animation:none}}
-@media (max-width:700px){.vid-panel{border-radius:22px;padding:20px 12px 18px}}
+@media all{.vid-panel{border-radius:22px;padding:20px 12px 18px}}
 
 /* ===== One flat, full-width page: harmonised palette =====
    Dark sections: deep plum-mocha with gold (gents) · Women: dusty rose with plum + rose-gold (ladies).
@@ -738,7 +737,7 @@ body:not(.women-page) .search-box,body:not(.women-page) .search-res{background:#
 .circ .cprice{display:inline-block;margin-top:2px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;color:#d8c6b0;background:rgba(241,210,138,.08);border:1px solid rgba(241,210,138,.22)}
 .circ.on .cprice{background:linear-gradient(135deg,#f1d28a,#d4a84b);color:#1a1317;border-color:transparent}
 @keyframes ringSpin{to{transform:rotate(360deg)}}
-@media (max-width:900px){.circ .ini{font-size:20px}}
+@media all{.circ .ini{font-size:20px}}
 @media (prefers-reduced-motion:reduce){.circ .ring::before{animation:none}}
 
 /* ===== Trust builders ===== */
@@ -751,7 +750,7 @@ body:not(.women-page) .search-box,body:not(.women-page) .search-res{background:#
 .hc-strip:hover .hc-track{animation-play-state:paused}
 .hc-card{flex:0 0 auto;width:150px;aspect-ratio:9/19;border-radius:18px;overflow:hidden;border:2px solid #3a2b33;background:#000;box-shadow:0 8px 20px rgba(0,0,0,.45)}
 .hc-card img,.hc-card video{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-@media (max-width:700px){.hc-card{width:120px}}
+@media all{.hc-card{width:120px}}
 .wa-fab{position:fixed;right:16px;bottom:18px;z-index:50;width:56px;height:56px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.4);animation:waRing 2s ease-out infinite}
 .wa-fab svg{width:30px;height:30px;fill:#fff}
 @keyframes waRing{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55),0 8px 22px rgba(0,0,0,.4)}70%{box-shadow:0 0 0 14px rgba(37,211,102,0),0 8px 22px rgba(0,0,0,.4)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0),0 8px 22px rgba(0,0,0,.4)}}
@@ -824,12 +823,12 @@ body.sm-open .wa-fab{display:none}
 .circ.on .cname{color:#f1d28a;font-weight:700}
 .circ .cprice{padding:0;border:none;background:none;font-size:11.5px;font-weight:500;color:#9f8e96}
 .circ.on .cprice{background:none;color:#d4a84b}
-@media (max-width:900px){.circ .ini{font-size:18px}}
+@media all{.circ .ini{font-size:18px}}
 
 /* Compact product grid: more watches on one screen (3 per row on phones) */
 .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
-@media (max-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
-@media (max-width:700px){
+@media all{.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}}
+@media all{
   .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .grid .card{border-radius:12px}
   .grid .card .img{aspect-ratio:4/5}
@@ -846,7 +845,7 @@ body.sm-open .wa-fab{display:none}
 .wcode{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.5px;color:var(--gold);border:1px dashed var(--gold);border-radius:6px;padding:1px 6px;margin:2px 0 4px}
 .pdp-code{font-size:13px;padding:3px 10px;margin-bottom:8px}
 .pdp-code b{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
-@media (max-width:600px){.grid .card .wcode{font-size:9px;padding:0 4px;margin-bottom:2px}}
+@media all{.grid .card .wcode{font-size:9px;padding:0 4px;margin-bottom:2px}}
 
 /* Company circles: colourful (one colour for every circle: orange) */
 .circ{--face:linear-gradient(135deg,#ffa23a,#ff6a00)}
@@ -862,7 +861,7 @@ body.sm-open .wa-fab{display:none}
 .circ.on .cname{color:#ffb066}
 .circ .cprice{display:inline-block;margin-top:2px;padding:2px 9px!important;border-radius:999px;font-size:11px!important;font-weight:700!important;color:#e9dfd6!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important}
 .circ.on .cprice{background:linear-gradient(135deg,#ffa23a,#ff6a00)!important;color:#fff!important;border-color:transparent!important}
-@media (max-width:900px){.circ .ini{font-size:20px}.circ[data-c=all] .ini{font-size:17px}}
+@media all{.circ .ini{font-size:20px}.circ[data-c=all] .ini{font-size:17px}}
 @media (prefers-reduced-motion:reduce){.circ.on .ring::before{animation:none!important}}
 /* Colour choices sit right under the big photo */
 .pdp .gallery{min-width:0}
@@ -908,10 +907,10 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 .circles .circ:hover{border-color:#ffd29a}
 .circles .circ.on{background:linear-gradient(135deg,#ffa23a,#ff6a00);border-color:#ffd29a}
 .circles .circ.on .cname{color:#1a1317}
-@media (max-width:700px){.circles{gap:10px}.circles .circ{min-width:96px;height:52px;padding:0 16px}.circles .circ .cname{font-size:14px}}
+@media all{.circles{gap:10px}.circles .circ{min-width:96px;height:52px;padding:0 16px}.circles .circ .cname{font-size:14px}}
 
 /* Women Watches page on phones: 2 watches in a row, a little bigger */
-@media (max-width:700px){
+@media all{
   #womenAll{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   #womenAll .card{border-radius:16px}
   #womenAll .card .info{padding:10px 11px 12px;gap:3px}
@@ -926,7 +925,7 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 .circles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;overflow:visible;scroll-snap-type:none;max-width:620px;margin:0 auto 36px;padding:8px 0 0}
 .circles .circ{flex:0 0 calc((100% - 24px)/3);width:auto;min-width:0;padding:0 8px}
 .circles .circ .cname{max-width:100%;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
-@media (max-width:700px){.circles{gap:10px;margin:0 0 28px}.circles .circ{flex-basis:calc((100% - 20px)/3);min-width:0;padding:0 6px}}
+@media all{.circles{gap:10px;margin:0 0 28px}.circles .circ{flex-basis:calc((100% - 20px)/3);min-width:0;padding:0 6px}}
 
 /* ===== Checkout popup - black & gold =====
    Restyles the order form; markup is in shop.js. */
@@ -1128,3 +1127,25 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 #orderModal .sum-tot { margin-top: 14px !important; border-top-color: #333 !important; color: #fff !important; }
 #orderModal .sum-tot b { color: #dcb872 !important; }
 #orderModal .sum-ok { color: #dcb872 !important; background: #2e2a20 !important; }
+
+/* ===== Computer screens show the same layout as the phone, in a centred column (owner's request).
+   The phone rules above are "@media all" for that reason. The admin panel keeps its own copy: admin-style.css ===== */
+@media (min-width:600px){
+  :root{--col:560px;--side:max(0px,calc((100vw - var(--col)) / 2))}
+  .wrap,.search-wrap{max-width:var(--col)}
+  .sticky-buy{left:var(--side);right:var(--side)}
+  .wa-fab{right:calc(var(--side) + 16px)}
+  .reels-back{left:calc(var(--side) + 12px)}
+  .reels-cart{right:calc(var(--side) + 12px)}
+}
+
+/* Videos: a still picture with a play button; the video downloads only after a tap */
+.reel-vid{position:relative;cursor:pointer}
+#reelRow .reel-vid.main-vid{cursor:pointer}
+.reel-play{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border:none;border-radius:50%;background:rgba(0,0,0,.6);color:#f1d28a;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.reel-play svg{width:26px;height:26px;fill:currentColor;margin-left:3px}
+.reel-vid.playing .reel-play{display:none}
+
+/* Our Collection: "More watches" button */
+.more-row{display:flex;justify-content:center;margin-top:20px}
+.more-row[hidden]{display:none}
