@@ -762,7 +762,7 @@ function productCard(p) {
       <div class="info">
         <h3>${p.name}</h3>
         ${p.code ? `<span class="wcode">Code: ${p.code}</span>` : ""}
-        <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
+        <div class="price">${inr(p.price)}${p.mrp > p.price ? `<s>${inr(p.mrp)}</s>` : ""}</div>
         ${colourRow(p)}
       </div>
     </a>`;

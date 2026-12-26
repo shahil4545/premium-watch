@@ -196,7 +196,7 @@ loadCatalog().then(() => {
       <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0].replace("<img ", '<img loading="lazy" ')}${colourStrip(p)}</div>
       <div class="info">
         <h3>${p.name}</h3>
-        <div class="price">${inr(p.price)}<s>${inr(p.mrp)}</s></div>
+        <div class="price">${inr(p.price)}${p.mrp > p.price ? `<s>${inr(p.mrp)}</s>` : ""}</div>
         ${colourRow(p)}
       </div>
     </a>`).join("") : `<p class="none">No watches from this brand right now.</p>`;
