@@ -705,10 +705,11 @@ function womenWatches() {
   try { sessionStorage.setItem("kw_women", JSON.stringify(list.map(p => p.id))); } catch (e) {} /* lets the product page open in pink straight away */
   return list;
 }
-/* Watch with several colours: a gold strip on its photo and small photos of the colours under the price,
-   so customers see before tapping that there are more colours inside. A small photo opens that colour. */
+/* Watch with several colours: small photos of the colours under the price, so customers see before tapping
+   that there are more colours inside. A small photo opens that colour. (.col-strip is hidden: it only holds
+   the photo list that cycleColours uses.) */
 const hasColours = p => (p.variants || []).length > 1;
-const colourStrip = p => hasColours(p) ? `<span class="col-strip" data-ph="${p.variants.map(v => v.photos && v.photos[0]).filter(u => /^\/m\/[\w.-]+$/.test(u || "")).map(u => "/c/" + u.slice(3)).join(" ")}"><b>${p.variants.length} Colours</b><i>കാണാൻ അമർത്തൂ</i></span>` : "";
+const colourStrip = p => hasColours(p) ? `<span class="col-strip" hidden data-ph="${p.variants.map(v => v.photos && v.photos[0]).filter(u => /^\/m\/[\w.-]+$/.test(u || "")).map(u => "/c/" + u.slice(3)).join(" ")}"></span>` : "";
 /* Colour watches spread between the others: one in every row of two, left and right in turn */
 function mixColours(list) {
   const a = list.filter(hasColours), b = list.filter(p => !hasColours(p)), out = [];

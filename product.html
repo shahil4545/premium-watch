@@ -79,7 +79,7 @@ loadCatalog().then(() => {
             <div class="g-dots" id="gDots">${dotsHtml()}</div>
           </div>
           ${vars.length ? `<div class="colors">
-            <div class="lbl"><b>${vars.length} Colour${vars.length > 1 ? "s" : ""} Available</b><small>👇 ഇഷ്ടമുള്ള കളറിന്റെ ഫോട്ടോയിൽ അമർത്തൂ · Tap a photo to choose</small></div>
+            <div class="lbl"><b>${vars.length} Colour${vars.length > 1 ? "s" : ""} Available</b><small>👇 Tap a photo to choose</small></div>
             <div class="sw-row">${vars.map(v => `<button type="button" class="sw${v.name === sel ? " on" : ""}${isSoldOut(p, v.name) ? " so" : ""}" data-v="${h(v.name)}" aria-pressed="${v.name === sel}">
               <span class="sw-ph">${v.photos && v.photos.length ? `<img src="${h(v.photos[0])}" alt="" loading="lazy" decoding="async">` : `<i style="background:${swatch(v)}"></i>`}</span>
               <span class="sw-nm">${h(v.name)}${isSoldOut(p, v.name) ? "<small>Out of stock</small>" : ""}</span></button>`).join("")}</div>

@@ -1176,10 +1176,7 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 @media (prefers-reduced-motion:reduce){.vc-card{transition:none}}
 #reels .head[hidden],.vc[hidden]{display:none}
 
-/* Colours: strip on the card photo + small photos under the price */
-.col-strip{position:absolute;left:0;right:0;bottom:0;padding:5px 4px 6px;text-align:center;line-height:1.25;color:#1a1317;background:linear-gradient(90deg,#d4a84b,#f6d47e 50%,#d4a84b)}
-.col-strip b{display:block;font-size:13.5px;font-weight:900}
-.col-strip i{display:block;font-style:normal;font-size:10.5px;font-weight:700;white-space:nowrap}
+/* Colours: small photos under the price */
 .col-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:5px}
 .col-row span{aspect-ratio:1;border-radius:6px;overflow:hidden;border:1px solid #6b5a3a;background:#120f0b;display:flex;align-items:center;justify-content:center}
 .col-row img,.col-row i{width:100%;height:100%;object-fit:cover;display:block}
@@ -1194,7 +1191,7 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 .sw-row .sw-ph{width:100%;height:auto;aspect-ratio:1}
 .col-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
 .col-ph.in{opacity:1}
-.card .badge,.col-strip{z-index:1}
+.card .badge{z-index:1}
 .col-row span{transition:border-color .3s,box-shadow .3s}
 .col-row .now{border-color:#1fe06a;box-shadow:0 0 0 1.5px #1fe06a}
 
@@ -1208,9 +1205,6 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 .grid .card .price s{font-size:13px;margin-left:6px}
 .grid .card .badge{top:8px;left:8px;font-size:11.5px;padding:3px 8px}
 .grid .card .wcode{font-size:11.5px;padding:1px 6px}
-.col-strip{padding:7px 6px 8px}
-.col-strip b{font-size:17px}
-.col-strip i{font-size:13.5px}
 .col-row{gap:6px;margin-top:6px}
 .col-row span{border-radius:8px}
 .col-row .more{font-size:15px}
