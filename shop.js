@@ -57,7 +57,7 @@ let S = {
   delivery_cod: 0, delivery_upi: 0, free_above: 0,
   cod_extra: 50, /* COD: extra charge for each watch after the first */
   delivery_days: "3–5 Days",
-  c_phone: "", c_whatsapp: "", c_email: "", c_instagram: "", c_facebook: "", c_address: "", c_hours: "",
+  c_phone: "", c_whatsapp: "", c_email: "", c_instagram: "", c_facebook: "", c_address: "", c_hours: "", c_support: "",
   _db: false
 };
 /* payment: "COD" | "UPI" */
@@ -440,6 +440,7 @@ function mountMenu() {
   btn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`;
   nav.prepend(btn);
   const wa = waUrl("Hi, I'd like to know more about your watches");
+  const supNo = String(S.c_support || "").replace(/\D/g, ""), sup = /^[6-9]\d{9}$/.test(supNo) ? supNo : ""; /* Admin → Settings → Customer Support */
   document.body.insertAdjacentHTML("beforeend", `
     <div class="sm-bg" id="smBg"></div>
     <aside class="side-menu" id="sideMenu" aria-label="Menu" aria-hidden="true">
@@ -457,6 +458,7 @@ function mountMenu() {
         </div>
         <a href="index.html#contact"><span>📞</span>Contact Us</a>
         <a href="${wa}" target="_blank" rel="noopener" class="sm-wa"><span>💬</span>Chat on WhatsApp</a>
+        ${sup ? `<a href="tel:+91${sup}" class="sm-sup"><span>🎧</span><em>Customer Support<small>+91 ${sup}</small></em></a>` : ""}
       </nav>
     </aside>`);
   const menu = document.getElementById("sideMenu"), bg = document.getElementById("smBg");
