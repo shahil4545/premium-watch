@@ -400,9 +400,7 @@ function submitOrder(e) {
 
 ${items.map(i => `${link(i)}
 ${i.p.code ? `Code: ${i.p.code}${i.v ? ` (${i.v})` : ""}\n` : i.v ? `Colour: ${i.v}\n` : ""}${i.qty} × ${inr(i.p.price)}${i.qty > 1 ? ` = ${inr(i.p.price * i.qty)}` : ""}`).join("\n\n")}
-${showTotal ? `\n*Total: ${inr(total)}*` : ""}
-*Payment:* ${isUpi ? "Prepaid" : "Cash on Delivery"}
-
+${showTotal ? `\n*Total: ${inr(total)}*\n` : ""}${isUpi ? "\n*Payment:* Prepaid\n" : ""}
 *Name:* ${v.name}
 *Address:* ${v.address}
 *Pincode:* ${v.pincode}
