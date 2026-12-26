@@ -1,6 +1,7 @@
 /* Photo link in the WhatsApp order message: /photo/watch-47 or /photo/watch-47/Red (see vercel.json)
    Shows only the photo of that watch (the chosen colour's photo if it has one). Read-only: no order or customer details here.
    WhatsApp reads the og: tags and shows the photo as the link preview. */
+const merged = require("./_merged.js");
 const SB_URL = "https://duqhkbfgcjtgehsfgthm.supabase.co";
 const SB_KEY = "sb_publishable_bkM7lqcagvs31WlbuVvbiQ_mADjd4Up"; // public key, same as the website's
 const SITE = "https://www.watchkerala.in";
@@ -10,7 +11,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 
 module.exports = async (req, res) => {
   const one = v => String(Array.isArray(v) ? v[0] : v || "").slice(0, 120);
-  const id = one(req.query.id), color = one(req.query.color);
+  const [id, color] = merged(one(req.query.id), one(req.query.color));
   let p = null, failed = false;
   try {
     const r = await fetch(`${SB_URL}/rest/v1/products?id=eq.${encodeURIComponent(id)}&select=name,price,photos,variants`,

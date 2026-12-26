@@ -36,5 +36,23 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/product.html",
+      "has": [
+        {
+          "type": "query",
+          "key": "id"
+        },
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": "^WhatsApp/.*"
+        }
+      ],
+      "destination": "/api/p",
+      "permanent": false
+    }
   ]
 }

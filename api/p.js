@@ -1,6 +1,7 @@
 /* Link used in the WhatsApp order message: /api/p?id=watch-52&color=Red
    WhatsApp reads the tags below and shows the watch's photo, name and price as a preview.
    A person who taps the link goes straight to the normal product page. */
+const merged = require("./_merged.js");
 const SB_URL = "https://duqhkbfgcjtgehsfgthm.supabase.co";
 const SB_KEY = "sb_publishable_bkM7lqcagvs31WlbuVvbiQ_mADjd4Up"; // public key, same as the website's
 const SITE = "https://www.watchkerala.in";
@@ -9,7 +10,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 
 module.exports = async (req, res) => {
   const one = v => String(Array.isArray(v) ? v[0] : v || "").slice(0, 120);
-  const id = one(req.query.id), color = one(req.query.color);
+  const [id, color] = merged(one(req.query.id), one(req.query.color));
   const target = `/product.html?id=${encodeURIComponent(id)}${color ? `&color=${encodeURIComponent(color)}` : ""}`;
   let p = null;
   try {
