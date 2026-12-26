@@ -1209,15 +1209,11 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 .col-row span{border-radius:8px}
 .col-row .more{font-size:15px}
 
-/* Compact shop cards: square photo, then two short lines: name + code, price + small round colour photos */
+/* Compact shop cards: square photo, then two short lines: name + code, price; then the colour photos */
 .grid .card .img{aspect-ratio:1}
-.grid .card .info{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name code" "price cols";align-items:center;align-content:start;gap:3px 6px;padding:8px 10px 10px}
+.grid .card .info{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name code" "price price" "cols cols";align-items:center;align-content:start;gap:3px 6px;padding:8px 10px 10px}
 .grid .card h3{grid-area:name;font-size:14px;margin:0;white-space:nowrap;text-overflow:ellipsis;display:block;overflow:hidden}
 .grid .card .wcode{grid-area:code;font-size:10.5px;padding:0;margin:0;border:0;letter-spacing:0;opacity:.85}
 .grid .card .price{grid-area:price;font-size:17px;line-height:1.3}
 .grid .card .price s{font-size:12px;margin-left:4px}
-.grid .card .col-row{grid-area:cols;display:flex;gap:0;margin:0}
-.grid .card .col-row span{flex:none;width:22px;height:22px;border-radius:50%}
-.grid .card .col-row span+span{margin-left:-8px}
-.grid .card .col-row .now{position:relative;z-index:1}
-.grid .card .col-row .more{font-size:10px}
+.grid .card .col-row{grid-area:cols;margin-top:4px}
