@@ -5,7 +5,7 @@ const CACHE = "admin-app-v3";
 const SHELL = ["admin.html", "admin-style.css", "shop.js", "admin.webmanifest", "img/admin-192.png", "img/admin-512.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(async f => { const r = await fetch(f, { cache: "reload" }); if (!r.ok) throw new Error(f); await c.put(f, new Response(await r.blob(), { headers: r.headers })); }))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -13,7 +13,8 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  const file = u.pathname.replace(/^\//, "") || "index.html";
+  let file = u.pathname.replace(/^\//, "") || "index.html";
+  if (file === "admin") file = "admin.html"; /* Cloudflare shows admin.html as /admin */
   if (!SHELL.includes(file)) return;
   /* network first, so the app always gets the newest version; cache only when offline */
   e.respondWith(
@@ -37,7 +38,7 @@ self.addEventListener("notificationclick", e => {
   e.notification.close();
   const url = new URL((e.notification.data && e.notification.data.url) || "/admin.html", self.location.origin).href;
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(ws => {
-    const w = ws.find(c => c.url.includes("/admin.html"));
+    const w = ws.find(c => /\/admin(\.html)?([?#]|$)/.test(c.url));
     if (w) { w.navigate(url).catch(() => {}); return w.focus(); }
     return self.clients.openWindow(url);
   }));

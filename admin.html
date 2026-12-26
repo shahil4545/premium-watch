@@ -1725,8 +1725,24 @@ async function uploadPhoto(file, folder) {
   const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const { error } = await sb.storage.from("photos").upload(path, file, { cacheControl: "31536000", contentType: file.type });
   if (error) throw error;
+  queueRebuild();
   return sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
 }
+/* New photos/videos: 3 minutes after the last upload the site is built again, which copies them to Cloudflare.
+   If this page is closed before that, it happens the next time the admin panel is opened. */
+let rebuildTimer = 0;
+function queueRebuild(ms = 180000) {
+  try { localStorage.setItem("kw_rebuild", "1"); } catch (e) {}
+  clearTimeout(rebuildTimer);
+  rebuildTimer = setTimeout(async () => {
+    try {
+      const { data: { session } } = await sb.auth.getSession(); if (!session) return;
+      const r = await fetch("/api/rebuild", { method: "POST", headers: { Authorization: "Bearer " + session.access_token } });
+      if (r.ok) localStorage.removeItem("kw_rebuild");
+    } catch (e) {}
+  }, ms);
+}
+try { if (localStorage.getItem("kw_rebuild")) queueRebuild(20000); } catch (e) {}
 
 /* true once the "code" column exists in Supabase (select * returns it on every row) */
 const hasCode = () => codeCol || !settingsMissing;
