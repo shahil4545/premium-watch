@@ -715,7 +715,7 @@ body:not(.women-page) .search-box,body:not(.women-page) .search-res{background:#
 #reelMore::after,.women-more .reel-more::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:btnShine 2.8s ease-in-out infinite}
 @keyframes btnBeat{0%,100%{transform:scale(1)}14%{transform:scale(1.08)}28%{transform:scale(1)}42%{transform:scale(1.06)}70%{transform:scale(1)}}
 @keyframes btnRingGold{0%{box-shadow:0 0 0 0 rgba(241,210,138,.6),0 8px 22px rgba(212,168,75,.35)}70%{box-shadow:0 0 0 14px rgba(241,210,138,0),0 8px 22px rgba(212,168,75,.35)}100%{box-shadow:0 0 0 0 rgba(241,210,138,0),0 8px 22px rgba(212,168,75,.35)}}
-@keyframes btnRingPink{0%{box-shadow:0 0 0 0 rgba(255,77,148,.65),0 8px 24px rgba(232,41,122,.5)}70%{box-shadow:0 0 0 14px rgba(255,77,148,0),0 8px 24px rgba(232,41,122,.5)}100%{box-shadow:0 0 0 0 rgba(255,77,148,0),0 8px 24px rgba(232,41,122,.5)}}
+@keyframes btnRingPink{0%{box-shadow:0 0 0 0 rgba(194,85,127,.55),0 6px 16px rgba(125,42,76,.3)}70%{box-shadow:0 0 0 14px rgba(194,85,127,0),0 6px 16px rgba(125,42,76,.3)}100%{box-shadow:0 0 0 0 rgba(194,85,127,0),0 6px 16px rgba(125,42,76,.3)}}
 @keyframes btnShine{0%,55%{left:-70%}100%{left:130%}}
 #reelMore:active,.women-more .reel-more:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){#reelMore,.women-more .reel-more,#reelMore::after,.women-more .reel-more::after{animation:none}}
@@ -810,7 +810,7 @@ body.sm-open .wa-fab{display:none}
 .women-panel .card .price{color:#f1d28a}
 .women-panel .card .price s{color:#8f7d86}
 .women-panel .badge{background:var(--gold);color:#111}
-.women-more .reel-more{background:linear-gradient(135deg,#ff5c9e,#e8297a 50%,#b5179e);color:#fff;font-size:16.5px;padding:13px 26px;animation:btnBeat 1.6s ease-in-out infinite,btnRingPink 1.6s ease-out infinite}
+.women-more .reel-more{background:linear-gradient(135deg,#f6d47e,#d4a84b 55%,#b8862f);color:#1a1317;animation:btnBeat 1.6s ease-in-out infinite,btnRingGold 1.6s ease-out infinite}
 .men-panel .card{border-radius:18px}
 
 /* Company circles: calm, clean version (no spinning, no glow) */
