@@ -180,7 +180,7 @@ loadCatalog().then(() => {
 
   const women = womenWatches();
   if (women.length) {
-    document.getElementById("womenGrid").innerHTML = women.slice(0, 4).map(productCard).join("");
+    document.getElementById("womenGrid").innerHTML = mixColours(women).slice(0, 4).map(productCard).join("");
     document.getElementById("women").hidden = false;
   }
   /* Watches ticked 👩 Women show only in the Women section, not in Our Collection */
@@ -217,7 +217,7 @@ loadCatalog().then(() => {
 
   function showCompany(id) {
     const c = companies.find(x => x.id === id);
-    const list = c ? mainWatches.filter(p => p.company === c.id) : mainWatches;
+    const list = mixColours(c ? mainWatches.filter(p => p.company === c.id) : mainWatches);
     renderGrid(list);
     document.querySelector("#collection .head h2").textContent = c ? `${c.name} Watches` : "Our Collection";
     document.querySelectorAll(".circ").forEach(b => {

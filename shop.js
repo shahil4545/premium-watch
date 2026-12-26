@@ -708,7 +708,37 @@ function womenWatches() {
 /* Watch with several colours: a gold strip on its photo and small photos of the colours under the price,
    so customers see before tapping that there are more colours inside. A small photo opens that colour. */
 const hasColours = p => (p.variants || []).length > 1;
-const colourStrip = p => hasColours(p) ? `<span class="col-strip"><b>${p.variants.length} Colours</b><i>കാണാൻ അമർത്തൂ</i></span>` : "";
+const colourStrip = p => hasColours(p) ? `<span class="col-strip" data-ph="${p.variants.map(v => v.photos && v.photos[0]).filter(u => /^\/m\/[\w.-]+$/.test(u || "")).map(u => "/c/" + u.slice(3)).join(" ")}"><b>${p.variants.length} Colours</b><i>കാണാൻ അമർത്തൂ</i></span>` : "";
+/* Colour watches spread between the others (one of each in turn), so they are seen without scrolling far */
+function mixColours(list) {
+  const a = list.filter(hasColours), b = list.filter(p => !hasColours(p)), out = [];
+  while (a.length || b.length) { if (a.length) out.push(a.shift()); if (b.length) out.push(b.shift()); }
+  return out;
+}
+/* The photo on such a card changes from colour to colour by itself (only cards on the screen, small pictures) */
+function cycleColours() {
+  if (cycleColours.on || matchMedia("(prefers-reduced-motion:reduce)").matches || (navigator.connection || {}).saveData) return;
+  cycleColours.on = true;
+  setInterval(() => {
+    if (document.hidden) return;
+    document.querySelectorAll(".card .col-strip").forEach(strip => {
+      const box = strip.parentElement, r = box.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight || !r.width) return;
+      const cells = [...box.parentElement.querySelectorAll(".col-row [data-col]")];
+      const urls = (strip.dataset.ph || "").split(" ").filter(Boolean); if (urls.length < 2) return;
+      const i = (Number(strip.dataset.i || 0) + 1) % urls.length, im = new Image();
+      im.onload = () => {
+        if (!strip.isConnected) return;
+        strip.dataset.i = i; im.className = "col-ph"; im.alt = ""; strip.before(im);
+        requestAnimationFrame(() => requestAnimationFrame(() => im.classList.add("in")));
+        setTimeout(() => box.querySelectorAll(".col-ph").forEach(x => { if (x !== im && x.compareDocumentPosition(im) & 4) x.remove(); }), 700);
+        cells.forEach((c, k) => c.classList.toggle("now", k === i));
+        const more = box.parentElement.querySelector(".col-row .more"); if (more) more.classList.toggle("now", i >= cells.length);
+      };
+      im.src = urls[i];
+    });
+  }, 1800);
+}
 function colourRow(p) {
   if (!hasColours(p)) return "";
   const q = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -745,6 +775,7 @@ function initCommon() {
   mountOrderForm();
   applySettings();
   document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCart(); closeOrderForm(); } });
+  cycleColours();
   mountAdminView();
 }
 

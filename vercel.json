@@ -18,6 +18,10 @@
     {
       "source": "/t/:file",
       "destination": "/api/t?file=:file"
+    },
+    {
+      "source": "/c/:file",
+      "destination": "/api/t?file=:file&s=card"
     }
   ],
   "buildCommand": "node tools/build.mjs",
