@@ -306,7 +306,9 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
 }
 
-let tab = location.hash === "#website" ? "website" : "orders", orders = [], allProducts = [], allCompanies = [], orderFilter = "all";
+const TABS = ["orders", "products", "companies", "reels", "reviews", "settings", "website"];
+const hashTab = () => TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "orders";
+let tab = hashTab(), orders = [], allProducts = [], allCompanies = [], orderFilter = "all";
 let settings = {}, settingsMissing = false;
 
 /* ===== Login ===== */
@@ -361,7 +363,15 @@ async function start() {
   document.getElementById("logout").hidden = false;
   await loadAll();
   render();
+  if (!document.querySelector(".av-bar")) mountAdminView(); /* 💻 Computer / 📱 Phone bar on top (shop.js) */
 }
+/* Back from the 💻/📱 preview: show what was changed there. Nothing changed = the page is left as it is. */
+addEventListener("av:back", async () => {
+  if (!started) return;
+  const snap = () => JSON.stringify([orders, allProducts, allCompanies, settings]), before = snap();
+  await loadAll();
+  if (started && snap() !== before) render();
+});
 document.getElementById("logout").onclick = async () => { await sb.auth.signOut(); started = false; showLogin("Logged out."); };
 sb.auth.onAuthStateChange(ev => { if (ev === "SIGNED_IN" && !started) setTimeout(start, 0); });
 
@@ -433,8 +443,9 @@ function render() {
 }
 app.addEventListener("click", e => {
   const t = e.target.closest("[data-tab]");
-  if (t) { tab = t.dataset.tab; render(); }
+  if (t) { tab = t.dataset.tab; history.replaceState(null, "", "#" + tab); render(); } /* the address keeps the tab, so the preview opens on the same one */
 });
+addEventListener("hashchange", () => { if (started && hashTab() !== tab) { tab = hashTab(); render(); } });
 
 /* Photo of an ordered watch: the chosen colour's photo if there is one, else the main photo */
 function orderPhoto(i) {

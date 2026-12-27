@@ -44,7 +44,9 @@
     if (v === own()) { /* back to the normal page, staying on whatever was opened in the preview */
       let at = ""; try { at = frame.contentWindow.location.href; } catch (e) {}
       over.remove(); over = frame = stage = null; mode = ""; document.documentElement.style.overflow = "";
-      if (at.startsWith(location.origin) && at !== location.href) { location.href = at; return; }
+      const samePage = at.split("#")[0] === location.href.split("#")[0];
+      if (at.startsWith(location.origin) && at !== location.href) { location.href = at; if (!samePage) return; }
+      dispatchEvent(new Event("av:back")); /* the admin page loads fresh data */
     } else {
       mode = v;
       if (!over) {
