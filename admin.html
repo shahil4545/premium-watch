@@ -348,7 +348,7 @@ function showLogin(msg = "", isErr = false) {
   };
 }
 
-let started = false;
+let started = false, viewBar = false;
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
   if (session && started) return;
@@ -363,7 +363,7 @@ async function start() {
   document.getElementById("logout").hidden = false;
   await loadAll();
   render();
-  if (!document.querySelector(".av-bar")) mountAdminView(); /* 💻 Computer / 📱 Phone bar on top (shop.js) */
+  if (!viewBar) { viewBar = true; mountAdminView(); } /* once, even if start() runs twice; 💻 Computer / 📱 Phone bar on top (shop.js) */
 }
 /* Back from the 💻/📱 preview: show what was changed there. Nothing changed = the page is left as it is. */
 addEventListener("av:back", async () => {
