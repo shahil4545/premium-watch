@@ -58,9 +58,7 @@
   .item .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
   .pill{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:middle}
   .stk{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;color:var(--muted)}
-  .stk button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#1f1f24;color:#fff;font-size:16px;font-weight:700;line-height:1;cursor:pointer}
-  .stk button:disabled{opacity:.35;cursor:default}
-  .item .stk b{display:inline-block;min-width:26px;text-align:center;color:#fff;font-size:15px}
+  .item .stk b{display:inline-block;color:#fff;font-size:15px}
   .stk em{font-style:normal;font-weight:700}
   .stk.low em{color:#ffc46b}.stk.out em,.stk.out b{color:#ff8a8d}
   .bar-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -213,9 +211,8 @@
     .bar{flex-wrap:wrap;gap:8px}.bar-btns{flex-wrap:wrap}
     .wsearch{flex:1 1 100%;width:100%;order:-1}
     .wgrid .stk{gap:3px;font-size:10px}
-    .wgrid .stk>span,.wgrid .stk em{display:none}
+    .wgrid .stk em{display:none}
     .wgrid .stk.low em,.wgrid .stk.out em{display:inline;flex-basis:100%}
-    .wgrid .stk button{width:24px;height:24px;min-width:0;padding:0}
     .wgrid .item .acts{flex-direction:column;gap:4px}
     .wgrid .item .acts .btn{width:100%;font-size:11px;padding:5px 4px;min-height:30px}
     .row2{grid-template-columns:1fr}
@@ -734,7 +731,6 @@ const compName = id => (allCompanies.find(c => c.id === id) || {}).name || "—"
 function productThumb(p) {
   return p.photos && p.photos.length ? `<img src="${esc(p.photos[0])}" alt="">` : watchSvg(p);
 }
-const stockTimers = {}, stockSaved = {};
 function renderProducts() {
   document.getElementById("pane").innerHTML = `
     <div class="bar"><h2>Watches</h2><div class="bar-btns">${allProducts.length ? `<input type="search" class="wsearch" id="wSearch" placeholder="🔍 Watch code" autocomplete="off" autocapitalize="characters">` : ""}<button class="btn btn-ghost sm-btn" id="impP">⇅ Import / Export</button><button class="btn btn-gold sm-btn" id="addP">+ Add Watch</button></div></div>
@@ -748,17 +744,14 @@ function renderProducts() {
             ${p.code ? `<span class="wcode">${esc(p.code)}</span>` : hasCode() ? `<span class="wcode none">No code</span>` : ""}
             <b>${esc(p.name)}${p.badge ? `<span class="pill badge2">${esc(p.badge)}</span>` : ""}${p.active ? "" : `<span class="pill off">Hidden</span>`}</b>
             <small>${esc(compName(p.company))} · ${inr(p.price)}</small>
-            <div class="stk${p.stock === 0 ? " out" : p.stock != null && p.stock <= 2 ? " low" : ""}" data-stk="${esc(p.id)}">
+            <div class="stk${p.stock === 0 ? " out" : p.stock != null && p.stock <= 2 ? " low" : ""}">
               <span>Stock</span>
-              <button type="button" data-sd="-1" aria-label="One less" ${!p.stock ? "disabled" : ""}>−</button>
               <b>${p.stock == null ? "–" : p.stock}</b>
-              <button type="button" data-sd="1" aria-label="One more">+</button>
               <em>${p.stock === 0 ? "Out of stock" : p.stock != null && p.stock <= 2 ? "Low stock" : p.stock == null ? "Not set" : "pcs"}</em>
             </div>
           </div>
           <div class="acts">
             <button type="button" class="btn sm-btn ${(settings.women || []).includes(p.id) ? "btn-gold" : "btn-ghost"}" data-women="${esc(p.id)}" title="Show in the Women Watches section">👩 Women${(settings.women || []).includes(p.id) ? " ✓" : ""}</button>
-            <a class="btn btn-ghost sm-btn" href="product.html?id=${encodeURIComponent(p.id)}" target="_blank">👁 View</a>
             <button class="btn btn-gold sm-btn" data-edit="${esc(p.id)}">✏️ Edit</button>
           </div>
         </div>`).join("") : `<p class="empty2">No watches yet. Tap "+ Add Watch".</p>`}
@@ -787,23 +780,6 @@ function renderProducts() {
     if (error) { toast("Error: " + error.message); return; }
     settings.women = next; toast(next.includes(id) ? "Added to Women Watches ✓" : "Removed from Women Watches");
     renderProducts();
-  });
-  document.querySelectorAll("[data-sd]").forEach(b => b.onclick = async () => {
-    const box = b.closest("[data-stk]"), p = allProducts.find(x => x.id === box.dataset.stk);
-    if (!p) return;
-    if ((p.variants || []).length && p.variants.every(v => v.stock != null)) { toast("This watch counts stock by colour — tap Edit to change it"); return; }
-    const next = Math.max(0, (p.stock ?? 0) + +b.dataset.sd);
-    if (next === p.stock) return;
-    if (!(p.id in stockSaved)) stockSaved[p.id] = p.stock;
-    p.stock = next; renderProducts();
-    clearTimeout(stockTimers[p.id]);
-    stockTimers[p.id] = setTimeout(async () => {
-      const val = p.stock;
-      const { error } = await sb.from("products").update({ stock: val }).eq("id", p.id);
-      if (error) { p.stock = stockSaved[p.id]; renderProducts(); toast("Stock not saved: " + error.message); }
-      else toast(`Stock: ${val} pcs ✓`);
-      delete stockSaved[p.id];
-    }, 500);
   });
 }
 
