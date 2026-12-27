@@ -747,7 +747,7 @@ function renderProducts() {
           <div class="info">
             ${p.code ? `<span class="wcode">${esc(p.code)}</span>` : hasCode() ? `<span class="wcode none">No code</span>` : ""}
             <b>${esc(p.name)}${p.badge ? `<span class="pill badge2">${esc(p.badge)}</span>` : ""}${p.active ? "" : `<span class="pill off">Hidden</span>`}</b>
-            <small>${esc(compName(p.company))} · ${inr(p.price)} <s>${inr(p.mrp)}</s></small>
+            <small>${esc(compName(p.company))} · ${inr(p.price)}</small>
             <div class="stk${p.stock === 0 ? " out" : p.stock != null && p.stock <= 2 ? " low" : ""}" data-stk="${esc(p.id)}">
               <span>Stock</span>
               <button type="button" data-sd="-1" aria-label="One less" ${!p.stock ? "disabled" : ""}>−</button>
