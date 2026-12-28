@@ -449,7 +449,7 @@ function mountMenu() {
         <a href="index.html"><span>🏠</span>Home</a>
         <a href="women.html"><span>👩</span>Women Watches</a>
         <a href="reels.html"><span>🎥</span>Videos</a>
-        <a href="index.html#collection"><span>⌚</span>Our Collection</a>
+        <a href="watches.html"><span>⌚</span>All Watches</a>
         <button type="button" class="sm-acc" id="smHow" aria-expanded="false"><span>📦</span>How to Order<i>›</i></button>
         <div class="sm-how" id="smHowBox" hidden>
           <div><b>1</b><p><strong>Choose your watch</strong>See the real photos and videos</p></div>

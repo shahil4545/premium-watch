@@ -56,8 +56,8 @@
       </ul>
     </div>
     <nav class="pick" aria-label="Choose watches">
-      <a href="#collection"><span class="pick-ph four" id="pickAll"></span><b>All Watches</b></a>
-      <a href="#women" id="pickWomenLink" hidden><span class="pick-ph" id="pickWomen"></span><img class="who" src="img/women-icon.png" alt="" width="50" height="50"><b>Women Watches</b></a>
+      <a href="watches.html"><span class="pick-ph four" id="pickAll"></span><b>All Watches</b></a>
+      <a href="women.html" id="pickWomenLink" hidden><span class="pick-ph" id="pickWomen"></span><img class="who" src="img/women-icon.png" alt="" width="50" height="50"><b>Women Watches</b></a>
     </nav>
   </div>
 </section>
@@ -77,7 +77,7 @@
       <p data-w="coll_sub">Pick the watch you like and place your order</p>
     </div>
     <div class="grid" id="products"></div>
-    <div class="see-row" id="moreRow" hidden><button type="button" class="see down" id="moreBtn"><span class="see-ph" id="moreSee"></span><span class="see-tx"><b data-w="coll_more">See All Watches</b><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7"/></svg></i></span></button></div>
+    <div class="see-row" id="moreRow" hidden><a class="see" id="moreBtn" href="watches.html"><span class="see-ph" id="moreSee"></span><span class="see-tx"><b data-w="coll_more">See All Watches</b><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M12 5l7 7-7 7"/></svg></i></span></a></div>
     </div>
   </div>
 </section>
@@ -262,10 +262,10 @@ loadCatalog().then(() => {
       if (document.hidden) return; ph.children[k].classList.remove("on"); k = (k + 1) % ph.children.length; ph.children[k].classList.add("on");
     }, 3000);
   }
-  /* First 12 watches; "See All Watches" shows all the others (photos load only as they come on the screen) */
-  const PAGE = 12; let gridList = [];
+  /* First 12 watches; "See All Watches" opens watches.html with every watch */
+  const PAGE = 12;
   const renderGrid = (list, n = PAGE) => {
-    gridList = list;
+    
     document.getElementById("moreRow").hidden = list.length <= n;
     pics(document.getElementById("moreSee"), list.slice(n).filter(p => pic(p)).slice(0, 5), "t"); /* the watches that come next */
     document.getElementById("products").innerHTML = list.length ? list.slice(0, n).map(p => `
@@ -278,7 +278,6 @@ loadCatalog().then(() => {
       </div>
     </a>`).join("") : `<p class="none">No watches from this brand right now.</p>`;
   };
-  document.getElementById("moreBtn").onclick = () => renderGrid(gridList, gridList.length);
   const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 3).toUpperCase();
   const circle = (id, name, inner, count) => `
     <button class="circ" data-c="${id}" aria-pressed="false">
@@ -296,6 +295,7 @@ loadCatalog().then(() => {
     const c = companies.find(x => x.id === id);
     const own = c ? mainWatches.filter(p => p.company === c.id) : mainWatches, none = !!c && !own.length;
     renderGrid(mixColours(none ? mainWatches : own));
+    document.getElementById("moreBtn").href = "watches.html" + (c && !none ? "?company=" + encodeURIComponent(c.id) : "");
     /* no watch with this company yet: a WhatsApp button for that brand, and all the watches below it */
     const note = document.getElementById("brandNote"); note.hidden = !none; note.replaceChildren();
     if (none) {

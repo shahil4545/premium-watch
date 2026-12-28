@@ -8,7 +8,7 @@ const LIVE = process.env.LIVE_SITE || "https://www.watchkerala.in";
 const KEY = "sb_publishable_bkM7lqcagvs31WlbuVvbiQ_mADjd4Up"; // public key, same as the website's
 const STORE = SB + "/storage/v1/object/public/photos/";
 await rm("dist", { recursive: true, force: true }); await mkdir("dist/v", { recursive: true });
-for (const f of ["index.html", "product.html", "reels.html", "women.html", "admin.html", "app.html", "shop.js", "style.css",
+for (const f of ["index.html", "product.html", "reels.html", "women.html", "watches.html", "admin.html", "app.html", "shop.js", "style.css",
   "admin-style.css", "admin-sw.js", "admin-view.js", "admin.webmanifest", "img"]) await cp(f, "dist/" + f, { recursive: true });
 const load = async u => { try { const r = await fetch(u, { signal: AbortSignal.timeout(60000) }); return r.ok && (r.headers.get("content-type") || "").startsWith("video/") ? Buffer.from(await r.arrayBuffer()) : null; } catch (e) { return null; } };
 /* Home page carousel: a light 8-second preview and a still picture of each video (p1-<name>.mp4 / .jpg).
