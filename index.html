@@ -77,7 +77,7 @@
       <p data-w="coll_sub">Pick the watch you like and place your order</p>
     </div>
     <div class="grid" id="products"></div>
-    <div class="see-row" id="moreRow" hidden><button type="button" class="see down" id="moreBtn"><span class="see-ph" id="moreSee"></span><span class="see-tx"><b data-w="coll_more">See More Watches</b><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7"/></svg></i></span></button></div>
+    <div class="see-row" id="moreRow" hidden><button type="button" class="see down" id="moreBtn"><span class="see-ph" id="moreSee"></span><span class="see-tx"><b data-w="coll_more">See All Watches</b><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7"/></svg></i></span></button></div>
     </div>
   </div>
 </section>
@@ -262,10 +262,10 @@ loadCatalog().then(() => {
       if (document.hidden) return; ph.children[k].classList.remove("on"); k = (k + 1) % ph.children.length; ph.children[k].classList.add("on");
     }, 3000);
   }
-  /* First 12 watches, then 12 more on each tap: the page opens faster and uses less data */
-  const PAGE = 12; let gridList = [], gridShown = PAGE;
+  /* First 12 watches; "See All Watches" shows all the others (photos load only as they come on the screen) */
+  const PAGE = 12; let gridList = [];
   const renderGrid = (list, n = PAGE) => {
-    gridList = list; gridShown = n;
+    gridList = list;
     document.getElementById("moreRow").hidden = list.length <= n;
     pics(document.getElementById("moreSee"), list.slice(n).filter(p => pic(p)).slice(0, 5), "t"); /* the watches that come next */
     document.getElementById("products").innerHTML = list.length ? list.slice(0, n).map(p => `
@@ -278,7 +278,7 @@ loadCatalog().then(() => {
       </div>
     </a>`).join("") : `<p class="none">No watches from this brand right now.</p>`;
   };
-  document.getElementById("moreBtn").onclick = () => renderGrid(gridList, gridShown + PAGE);
+  document.getElementById("moreBtn").onclick = () => renderGrid(gridList, gridList.length);
   const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 3).toUpperCase();
   const circle = (id, name, inner, count) => `
     <button class="circ" data-c="${id}" aria-pressed="false">
