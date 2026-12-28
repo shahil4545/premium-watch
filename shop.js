@@ -63,11 +63,11 @@ let S = {
 /* payment: "COD" | "UPI" */
 const chargeFor = payment => Number(payment === "UPI" ? S.delivery_upi : S.delivery_cod) || 0;
 /* count = number of watches. COD: base charge for the 1st watch + cod_extra for each extra watch */
-/* Customer pays only the watch price — no delivery charge is added to any order.
-   Set to false to use the delivery charges from the admin settings again. */
-const NO_DELIVERY_CHARGE = true;
+/* One flat delivery charge for every order, however many watches (0 = no delivery charge).
+   Set DELIVERY_CHARGE to null to use the delivery charges from the admin settings again. */
+const DELIVERY_CHARGE = 99;
 const deliveryFor = (sub, payment, count = 1) => {
-  if (NO_DELIVERY_CHARGE) return 0;
+  if (DELIVERY_CHARGE != null) return DELIVERY_CHARGE;
   const f = Number(S.free_above) || 0;
   let c = chargeFor(payment);
   if (payment !== "UPI" && c > 0) c += (Math.max(1, count) - 1) * (Number(S.cod_extra) || 0);
@@ -357,7 +357,7 @@ function openOrderForm(items) {
     document.getElementById("orderSum").classList.toggle("one", items.length === 1);
     document.getElementById("orderSum").innerHTML = items.map(i =>
       `<div class="sum-item"><span class="sum-th">${variantViews(i.p, i.v)[0] || ""}</span><span class="sum-nm">${itemName(i)} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
-      + `<div class="sum-tot"><span class="sum-ok">✓ Selected</span><span class="sum-tl">Total:</span><span class="sum-tv"><b>${inr(sub + del)}</b></span></div>`;
+      + `<div class="sum-lines"><p><span>${cnt > 1 ? "Watches" : "Watch"}</span><span>${inr(sub)}</span></p><p><span>Delivery</span><span>${del ? inr(del) : "Free"}</span></p><p class="t"><span>Total</span><span>${inr(sub + del)}</span></p></div>`;
   };
   pb.onchange = sumHtml; sumHtml();
   document.getElementById("formErr").textContent = "";
@@ -409,7 +409,7 @@ function submitOrder(e) {
 
 ${items.map(i => `${link(i)}
 ${i.p.code ? `Code: ${i.p.code}${i.v ? ` (${i.v})` : ""}\n` : i.v ? `Colour: ${i.v}\n` : ""}${i.qty} × ${inr(i.p.price)}${i.qty > 1 ? ` = ${inr(i.p.price * i.qty)}` : ""}`).join("\n\n")}
-${showTotal ? `\n*Total: ${inr(total)}*\n` : ""}${isUpi ? "\n*Payment:* Prepaid\n" : ""}
+${v.delivery ? `\nDelivery: ${inr(v.delivery)}` : ""}${showTotal ? `\n*Total: ${inr(total)}*\n` : ""}${isUpi ? "\n*Payment:* Prepaid\n" : ""}
 *Name:* ${v.name}
 *Address:* ${v.address}
 *Pincode:* ${v.pincode}
@@ -489,6 +489,7 @@ function mountCart() {
       <div class="drawer-items" id="drawerItems"></div>
       <div class="drawer-foot" id="drawerFoot">
         <div class="drawer-total"><span>Total</span><b id="drawerTotal"></b></div>
+        <small class="drawer-del" id="drawerDel"></small>
         <button class="btn btn-wa" id="checkoutBtn">🛍️ Checkout</button>
       </div>
     </aside>
@@ -529,6 +530,7 @@ function renderCart() {
         <button class="ci-rm" data-act="rm" data-id="${key}" aria-label="Remove">🗑</button>
       </div>`; }).join("");
   const t = document.getElementById("drawerTotal"); if (t) t.textContent = inr(cartTotal());
+  const dl = document.getElementById("drawerDel"), dc = deliveryFor(cartTotal(), S.cod ? "COD" : "UPI", count); if (dl) dl.textContent = dc ? `+ ${inr(dc)} delivery` : "";
 }
 function openCart() { document.body.classList.add("cart-open"); }
 function closeCart() { document.body.classList.remove("cart-open"); }

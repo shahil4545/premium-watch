@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://duqhkbfgcjtgehsfgthm.supabase.co" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="home">
 
 <div class="topbar" data-s="topbar">💵 Cash on Delivery Available · 🚚 All India Delivery Available</div>
 
@@ -43,29 +43,22 @@
   <div class="search-res" id="qRes" hidden></div>
 </div>
 
-<!-- WOMEN WATCHES (tick 👩 Women on a watch in Admin → Watches) -->
-<section id="women" hidden>
+<!-- TOP CARD: the photos are the shop's own watches (filled below) -->
+<section class="hero" style="padding:0;background:none">
   <div class="wrap">
-    <div class="women-panel">
-    <div class="wp-float in-panel" aria-hidden="true"><i>♥</i><i>✿</i><i>✦</i><i>♥</i><i>❀</i><i>✦</i></div>
-    <p class="wp-kicker" data-w="women_kicker">For Her ✦</p>
-    <div class="head"><h2 class="women-title"><span class="women-ic" aria-hidden="true"><img src="img/women-icon.png" alt="" width="80" height="80"><i class="w-spark s1">✦</i><i class="w-spark s2">✦</i></span><span data-w="women_title">Women Watches</span></h2></div>
-    <div class="grid women-grid" id="womenGrid"></div>
-    <div class="reel-more-row women-more"><a class="reel-more" href="women.html" data-w="women_more">Women Collection →</a></div>
+    <div class="hero-card">
+      <div class="hero-tx"><h1 data-w="hero_title">Your new watch, delivered to your home</h1><p data-w="hero_sub">See the photo. Choose. Order.</p></div>
+      <div class="hero-ph" id="heroPh" aria-hidden="true"></div>
+      <ul class="hero-ok">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M5.5 12h.01M18.5 12h.01"/></svg><b>Cash on Delivery</b><span>Available</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 3v3h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg><b>All India</b><span>Delivery</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg><b>WhatsApp</b><span>Help Line</span></li>
+      </ul>
     </div>
-    <div class="sec-divider" aria-hidden="true"></div>
-  </div>
-</section>
-
-<!-- REELS (added from Admin → 🎬 Reels) -->
-<section id="reels" hidden>
-  <div class="wrap">
-    <div class="vid-panel">
-      <div class="vid-sweep" aria-hidden="true"></div>
-      <div class="head"><h2 data-w="videos_title">Watch &amp; Shop</h2></div>
-      <div class="vc" id="reelRow"></div>
-      <div class="reel-more-row"><a class="reel-more" id="reelMore" href="reels.html" data-w="videos_more">More videos →</a></div>
-    </div>
+    <nav class="pick" aria-label="Choose watches">
+      <a href="#collection"><span class="pick-ph four" id="pickAll"></span><b>All Watches</b></a>
+      <a href="#women" id="pickWomenLink" hidden><span class="pick-ph" id="pickWomen"></span><img class="who" src="img/women-icon.png" alt="" width="50" height="50"><b>Women Watches</b></a>
+    </nav>
   </div>
 </section>
 
@@ -74,15 +67,49 @@
   <div class="wrap">
     <div class="men-panel">
     <div class="vid-sweep" aria-hidden="true"></div>
-    <div class="circles" id="circles" aria-label="Quick view"></div>
+    <div class="brand-band" id="brandBand">
+      <div class="brand-h"><span data-w="brand_title">Shop by Brand</span><small data-w="brand_sub">Tap a brand to see its watches</small></div>
+      <div class="circles" id="circles" aria-label="Brands"></div>
+    </div>
     <div class="head">
-      <h2 data-w="coll_title">Our Collection</h2>
+      <h2 id="collTitle" data-w="coll_title">All Watches</h2>
       <p data-w="coll_sub">Pick the watch you like and place your order</p>
     </div>
     <div class="grid" id="products"></div>
-    <div class="more-row" id="moreRow" hidden><button type="button" class="reel-more" id="moreBtn">More watches ↓</button></div>
+    <div class="see-row" id="moreRow" hidden><button type="button" class="see down" id="moreBtn"><span class="see-ph" id="moreSee"></span><span class="see-tx"><b data-w="coll_more">See More Watches</b><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v15M5 12l7 7 7-7"/></svg></i></span></button></div>
     </div>
   </div>
+</section>
+
+<!-- REELS (added from Admin → 🎬 Reels) -->
+<section id="reels" hidden>
+  <div class="wrap">
+    <div class="vid-panel">
+      <div class="vid-sweep" aria-hidden="true"></div>
+      <div class="head"><h2 data-w="videos_title">Watch Videos</h2></div>
+      <div class="vc" id="reelRow"></div>
+      <div class="see-row"><a class="see" id="reelSee" href="reels.html"><span class="see-tx"><b data-w="videos_more">See More Videos</b><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M12 5l7 7-7 7"/></svg></i></span></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- WOMEN WATCHES (tick 👩 Women on a watch in Admin → Watches) -->
+<section id="women" hidden>
+  <div class="wrap">
+    <div class="women-panel">
+    <div class="wp-float in-panel" aria-hidden="true"><i>♥</i><i>✿</i><i>✦</i><i>♥</i><i>❀</i><i>✦</i></div>
+    <p class="wp-kicker" data-w="women_kicker">For Her ✦</p>
+    <div class="head"><h2 class="women-title"><span class="women-ic" aria-hidden="true"><img src="img/women-icon.png" alt="" width="80" height="80"><i class="w-spark s1">✦</i><i class="w-spark s2">✦</i></span><span data-w="women_title">Women Watches</span></h2></div>
+    <div class="grid women-grid" id="womenGrid"></div>
+    <div class="see-row"><a class="see" href="women.html"><span class="see-ph" id="womenSee"></span><span class="see-tx"><b data-w="women_more">See All Women Watches</b><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M12 5l7 7-7 7"/></svg></i></span></a></div>
+    </div>
+    <div class="sec-divider" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- HELP -->
+<section class="help">
+  <div class="wrap"><h2 data-w="help_title">Need help to order?</h2><a class="wa-link" data-msg="Hi, I need help to order a watch" href="#">💬 Chat on WhatsApp</a></div>
 </section>
 
 <!-- HAPPY CUSTOMERS (real screenshots/videos from Admin → ⭐ Reviews) -->
@@ -120,7 +147,7 @@ loadCatalog().then(() => {
   if (mainVids.length || reels.length) {
     if (mainVids.length) videoCarousel(document.getElementById("reelRow"), [...new Set(mainVids)]);
     else document.querySelectorAll("#reels .head, #reelRow").forEach(x => { x.hidden = true; });
-    document.getElementById("reelMore").hidden = !reels.length;
+    document.getElementById("reelSee").hidden = !reels.length;
     document.getElementById("reels").hidden = false;
   }
   /* Search bar under the header: type a watch or brand name → matching watches drop down */
@@ -209,19 +236,37 @@ loadCatalog().then(() => {
   waFab.addEventListener("pointerup", waEnd); waFab.addEventListener("pointercancel", waEnd);
   waFab.addEventListener("click", e => { if (waMoved) { e.preventDefault(); waMoved = false; } });
 
+  /* small copies of a watch's first photo: "c" = card size, "t" = tiny round one */
+  const pic = (p, size) => { const u = p && p.photos && p.photos[0]; return u ? u.replace(/^\/m\//, `/${size}/`) : ""; };
+  const pics = (box, list, size) => box.replaceChildren(...list.map(p => { const i = new Image(); i.alt = ""; i.decoding = "async";
+    i.onerror = () => { i.onerror = null; i.src = p.photos[0]; }; i.src = pic(p, size); return i; }));
   const women = womenWatches();
   if (women.length) {
     document.getElementById("womenGrid").innerHTML = mixColours(women).slice(0, 4).map(productCard).join("");
     document.getElementById("women").hidden = false;
+    const wp = mixColours(women).filter(p => pic(p));
+    pics(document.getElementById("womenSee"), wp.slice(0, 4), "t");
+    pics(document.getElementById("pickWomen"), [wp[2] || wp[0]].filter(Boolean), "c");
+    document.getElementById("pickWomenLink").hidden = false;
   }
   /* Watches ticked 👩 Women show only in the Women section, not in Our Collection */
   const womenIds = new Set(women.map(p => p.id));
   const mainWatches = products.filter(p => !womenIds.has(p.id));
+  /* Top card and the "All Watches" picture button */
+  {
+    const m = mixColours(mainWatches).filter(p => pic(p)), four = [m[0], m[3], m[4], m[2]].filter(Boolean), ph = document.getElementById("heroPh");
+    pics(document.getElementById("pickAll"), four, "c"); pics(ph, four, "c");
+    let k = 0; if (ph.children[0]) ph.children[0].classList.add("on");
+    if (ph.children.length > 1 && !matchMedia("(prefers-reduced-motion:reduce)").matches) setInterval(() => {
+      if (document.hidden) return; ph.children[k].classList.remove("on"); k = (k + 1) % ph.children.length; ph.children[k].classList.add("on");
+    }, 3000);
+  }
   /* First 12 watches, then 12 more on each tap: the page opens faster and uses less data */
   const PAGE = 12; let gridList = [], gridShown = PAGE;
   const renderGrid = (list, n = PAGE) => {
     gridList = list; gridShown = n;
     document.getElementById("moreRow").hidden = list.length <= n;
+    pics(document.getElementById("moreSee"), list.slice(n).filter(p => pic(p)).slice(0, 5), "t"); /* the watches that come next */
     document.getElementById("products").innerHTML = list.length ? list.slice(0, n).map(p => `
     <a class="card" href="product.html?id=${p.id}">
       <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0].replace("<img ", '<img loading="lazy" ')}${colourStrip(p)}</div>
@@ -240,17 +285,20 @@ loadCatalog().then(() => {
       <span class="cname">${name}</span>
       <span class="cprice">${count} watch${count === 1 ? "" : "es"}</span>
     </button>`;
-  document.getElementById("circles").innerHTML =
-    circle("all", "All", `<span class="ini">ALL</span>`, mainWatches.length) +
-    companies.map(c => circle(c.id, c.name,
-      c.logo ? `<img src="${c.logo}" alt="${c.name}">` : `<span class="ini">${initials(c.name)}</span>`,
-      mainWatches.filter(p => p.company === c.id).length)).join("");
-
+  /* Only brands that have a watch are shown; a new brand appears by itself when a watch gets that company in Admin */
+  const brands = companies.map(c => [c, mainWatches.filter(p => p.company === c.id).length]).filter(x => x[1]);
+  const row = document.getElementById("circles");
+  document.getElementById("brandBand").hidden = !brands.length;
+  row.innerHTML = circle("all", "All", `<span class="ini">ALL</span>`, mainWatches.length) +
+    brands.map(([c, n]) => circle(c.id, c.name, c.logo ? `<img src="${c.logo}" alt="${c.name}">` : `<span class="ini">${initials(c.name)}</span>`, n)).join("");
   function showCompany(id) {
     const c = companies.find(x => x.id === id);
     const list = mixColours(c ? mainWatches.filter(p => p.company === c.id) : mainWatches);
     renderGrid(list);
-    document.querySelector("#collection .head h2").textContent = c ? `${c.name} Watches` : "Our Collection";
+    /* a brand's own heading; without a brand the text from Admin → Edit Website */
+    const h = document.getElementById("collTitle");
+    if (c) { h.removeAttribute("data-w"); h.textContent = `${c.name} Watches`; }
+    else { h.dataset.w = "coll_title"; h.textContent = h.dataset.wDef || "All Watches"; applyWeb(); }
     document.querySelectorAll(".circ").forEach(b => {
       const on = b.dataset.c === (c ? c.id : "all");
       b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);

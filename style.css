@@ -1222,3 +1222,193 @@ header .nav-back{order:-1;flex:0 0 auto;width:42px;height:42px;margin:0 6px 0 0;
 .grid .card .price{grid-area:price;font-size:17px;line-height:1.3}
 .grid .card .price s{font-size:12px;margin-left:4px}
 .grid .card .col-row{grid-area:cols;margin-top:4px}
+
+
+/* =====================================================================================================
+   CLASSIC GREEN THEME (Dec 2026): off-white page, deep green, a touch of gold. Everything here sits on top
+   of the older styles above. The Women page (body.women-page) keeps its own pink look.
+   ===================================================================================================== */
+html body:not(.women-page){--bg:#f8faf6;--card:#fff;--line:#e8e2d6;--gold:#d4a84b;--gold2:#0f5140;--text:#22201c;--muted:#6b6457;--green:#0f5140;--acc:#b08d4c;background:#f8faf6;color:#22201c}
+html body:not(.women-page) .topbar{background:var(--green);color:#fff}
+html body:not(.women-page) header{background:#fff;border-bottom-color:var(--line);box-shadow:0 2px 12px rgba(15,81,64,.07)}
+html body:not(.women-page) .logo{color:var(--green);font-family:Georgia,serif;font-weight:700;letter-spacing:.3px}
+html body:not(.women-page) .logo span{color:#8f6d2f}
+html body:not(.women-page) :is(.menu-btn,header .nav-back){color:var(--green);border-color:#ddd5c5}
+html body:not(.women-page) :is(.search-box,.search-res){background:#fff;border-color:#ddd5c5}
+html body:not(.women-page) .search-res{box-shadow:0 12px 30px rgba(15,81,64,.16)}
+html body:not(.women-page) .sr-item:hover{background:#edf5f0}
+html body:not(.women-page) .sr-price{color:var(--green)}
+html body:not(.women-page) .sr-cap{color:var(--muted)}
+html body:not(.women-page) .sr-play{background:var(--green);color:#fff}
+html body:not(.women-page) :is(.drawer,.sticky-buy){background:#fff;color:var(--text)}
+html body:not(.women-page) .toast{background:var(--green);color:#fff}
+html body:not(.women-page) .btn-gold{background:var(--green);color:#fff}
+/* panels of the older look: flat now */
+html body:not(.women-page) :is(.women-panel,.men-panel,.vid-panel){background:none;border-color:transparent;box-shadow:none}
+html body:not(.women-page) :is(.men-panel,.vid-panel)::before,html body:not(.women-page) :is(.vid-sweep,.sec-divider,.women-panel .wp-float){display:none}
+
+/* Top card: short text on the left, the shop's own watches changing on the right, three promises below */
+.hero-card{display:grid;grid-template-columns:54% 46%;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,#0f5140,#1a6b55);box-shadow:0 8px 22px rgba(20,40,32,.16);margin-top:14px}
+.hero-tx{padding:22px 6px 22px 18px;display:flex;flex-direction:column;justify-content:center;color:#fff}
+.hero-tx h1{font:700 23px/1.28 Georgia,serif;color:#fff;margin:0}
+.hero-tx h1::after{content:"";display:block;width:42px;height:2px;background:#e5c07a;margin:12px 0}
+.hero-tx p{font-size:15px;line-height:1.5;color:#f0e4c8;margin:0;max-width:8.6em}
+.hero-ph{position:relative;min-height:204px;border-radius:999px 0 0 999px;overflow:hidden;border-left:3px solid #e5c07a;background:#1a6b55}
+.hero-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s}
+.hero-ph img.on{opacity:1}
+.hero-ok{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid #e3dccb;border-top:0;border-radius:0 0 16px 16px;padding:12px 0;margin:0;list-style:none}
+.hero-ok li{text-align:center;padding:0 3px}
+.hero-ok li+li{border-left:1px solid #e8e2d6}
+.hero-ok svg{width:27px;height:27px;display:block;margin:0 auto 4px;fill:none;stroke:#b08d4c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hero-ok b{display:block;font-size:13px;letter-spacing:-.1px;line-height:1.35;color:#0f5140}
+.hero-ok span{display:block;font-size:13px;line-height:1.35;color:#6b6457}
+
+/* Two picture buttons: All Watches / Women Watches */
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.pick a{position:relative;display:block;border:1px solid #e0d7c5;border-radius:10px;overflow:hidden;background:#fff;text-decoration:none}
+.pick a[hidden]{display:none}
+.pick-ph{display:grid;gap:3px;height:150px;overflow:hidden}
+.pick-ph.four{grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr))}
+.pick-ph img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
+.pick b{display:block;background:#0f5140;color:#fff;text-align:center;padding:13px 4px;font-size:17px;line-height:1.3}
+.pick .who{position:absolute;left:8px;top:92px;width:50px;height:50px;border-radius:50%;background:#fff;border:2px solid #b08d4c}
+
+/* Section headings */
+html body:not(.women-page) :is(#collection,#reels,#women,#happy,#contact) .head h2{font:700 27px/1.3 Georgia,serif;color:var(--green);background:none;-webkit-text-fill-color:currentColor;display:block;text-align:center;animation:none}
+html body:not(.women-page) :is(#collection,#reels,#women,#happy,#contact) .head h2::after{content:"";display:block;width:54px;height:2px;background:var(--acc);margin:9px auto 0}
+html body:not(.women-page) .head p{color:var(--muted);font-size:16px}
+html body:not(.women-page) #women :is(.wp-kicker,.women-ic){display:none}
+html body:not(.women-page) #collection{padding:22px 0 18px;scroll-margin-top:60px}
+html body:not(.women-page) #reels{padding:18px 0 24px}
+html body:not(.women-page) #women{background:#e9f2ec;padding:24px 0;scroll-margin-top:60px}
+html body:not(.women-page) :is(.men-panel,.women-panel,.vid-panel){padding-top:0;margin-top:0}
+
+/* Shop by Brand: green band, every brand in view at once (3 in a row, nothing to slide) */
+.brand-band{background:#0f5140;box-shadow:0 0 0 100vmax #0f5140;clip-path:inset(0 -100vmax);padding:18px 0 20px;margin-bottom:22px}
+.brand-band[hidden]{display:none}
+.brand-h{text-align:center;padding:0 0 13px;color:#fff;font:700 23px/1.3 Georgia,serif}
+.brand-h small{display:block;font:500 15px/1.4 system-ui,sans-serif;color:#e9d9b4;margin-top:2px}
+html body .brand-band .circles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0;margin:0 auto;max-width:620px}
+html body .brand-band .circles .circ{width:auto;min-width:0;height:auto;min-height:46px;padding:5px 4px;background:#fff;border:1.5px solid #d9b871;border-radius:8px;box-shadow:none}
+html body .brand-band .circles .circ .cname{font-size:14px;font-weight:800;letter-spacing:.3px;line-height:1.15;color:#0f5140;white-space:normal;overflow:visible;text-overflow:clip}
+html body .brand-band .circles .circ.on{background:#e5c07a;border-color:#e5c07a}
+html body .brand-band .circles .circ.on .cname{color:#17231c}
+
+/* Watch cards: same size, "Order Now" always on the same line */
+html body:not(.women-page) .grid{align-items:stretch}
+html body:not(.women-page) .grid .card{display:flex;flex-direction:column;height:100%;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 3px 12px rgba(15,81,64,.06);overflow:hidden}
+html body:not(.women-page) .grid .card:hover{border-color:var(--gold);box-shadow:0 10px 24px rgba(15,81,64,.14)}
+html body:not(.women-page) .grid .card .img{flex:0 0 auto;background:#edf5f0}
+html body:not(.women-page) .grid .card .info{flex:1 1 auto;align-content:stretch;grid-template-rows:auto 32px minmax(40px,1fr) 46px}
+html body:not(.women-page) .grid .card .info::after{content:"Order Now";grid-row:4;grid-column:1/-1;align-self:end;height:46px;line-height:46px;border-radius:8px;background:var(--green);color:#fff;text-align:center;font-size:16px;font-weight:600}
+html body:not(.women-page) .grid .card .col-row{align-self:start}
+html body:not(.women-page) .grid .card h3{font-size:16px;font-weight:600;color:var(--text)}
+html body:not(.women-page) .grid .card .wcode{color:#7d5a10}
+html body:not(.women-page) .grid .card .price{font-size:22px;color:var(--green)}
+html body:not(.women-page) .grid .card .price s{color:#7d7566}
+html body:not(.women-page) .badge:not(.soldout){background:#fff;color:#8f6d2f;border:1px solid var(--acc);border-radius:4px}
+html body:not(.women-page) .col-row span{background:#fff;border-color:#ddd5c5}
+html body:not(.women-page) .col-row .more{background:#edf5f0;border-color:var(--green);color:var(--green)}
+html body:not(.women-page) .col-row .now{border-color:#1fae5a;box-shadow:0 0 0 1.5px #1fae5a}
+
+/* Big "see more" buttons: small watch photos, plain words, a moving arrow */
+@keyframes seeDown{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+@keyframes seeRight{0%,100%{transform:translateX(-3px)}50%{transform:translateX(4px)}}
+.see-row{margin-top:16px}
+.see-row[hidden]{display:none}
+.see{display:block;width:100%;box-sizing:border-box;background:#0f5140;color:#fff;border:0;border-radius:14px;padding:14px 12px;box-shadow:0 8px 20px rgba(20,40,32,.25);cursor:pointer;font-family:inherit;text-align:center;text-decoration:none;line-height:1.25}
+.see[hidden]{display:none}
+.see-ph{display:flex;justify-content:center;margin-bottom:10px}
+.see-ph:empty{display:none}
+.see-ph img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:3px solid #fff;margin:0 -6px;background:#fff}
+.see-tx{display:flex;align-items:center;justify-content:center;gap:12px}
+.see-tx b{font-size:20px;font-weight:800}
+.see-tx i{flex:0 0 auto;width:38px;height:38px;border-radius:50%;background:#e5c07a;display:grid;place-items:center}
+.see-tx svg{width:22px;height:22px;fill:none;stroke:#17231c;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;animation:seeRight 1.1s ease-in-out infinite}
+.see.down svg{animation-name:seeDown}
+
+/* Videos */
+html body:not(.women-page) .vc-foot{background:#fff;border-color:var(--line);box-shadow:0 6px 18px rgba(15,81,64,.08)}
+html body:not(.women-page) .vc-tx{color:var(--text)}
+html body:not(.women-page) .vc-pr{color:var(--green)}
+html body:not(.women-page) .vc-pr s{color:#7d7566}
+html body:not(.women-page) .vc-view{background:var(--green);color:#fff;border-radius:8px}
+html body:not(.women-page) .vc-arrow{background:#fff;color:var(--green);box-shadow:0 4px 14px rgba(15,81,64,.25)}
+html body:not(.women-page) .vc-card.on{box-shadow:0 0 0 1.5px var(--gold),0 14px 34px rgba(15,81,64,.25)}
+html body:not(.women-page) .reel-tabs button{background:#fff;color:var(--green);border-color:#ddd5c5;box-shadow:0 4px 12px rgba(15,81,64,.08)}
+html body:not(.women-page) .reel-tabs button small{background:#edf5f0;color:var(--green)}
+html body:not(.women-page) .reel-tabs button.on{background:var(--green);color:#fff;border-color:var(--green);box-shadow:none}
+html body:not(.women-page) .reel-price b{color:var(--green)}
+html body:not(.women-page) .reel-wa{background:var(--green);color:#fff}
+
+/* Help strip */
+.help{text-align:center;padding:30px 0;background:#0f5140}
+.help h2{font:700 23px/1.3 Georgia,serif;color:#fff;margin:0 0 14px}
+.help a{display:block;max-width:420px;margin:0 auto;background:#25d366;color:#06280f;font-weight:700;font-size:18px;padding:14px;border-radius:8px;text-decoration:none}
+
+/* Side menu */
+html body:not(.women-page) .side-menu{background:#fff;color:var(--text)}
+html body:not(.women-page) .side-menu :is(.sm-x,.sm-links a,.sm-acc,.sm-how strong,.sm-sup small){color:var(--text)}
+html body:not(.women-page) .side-menu .sm-head b{color:var(--green)}
+html body:not(.women-page) .side-menu :is(.sm-links a,.sm-acc):hover{background:#edf5f0}
+html body:not(.women-page) .side-menu :is(.sm-acc i,.sm-how p){color:var(--muted)}
+html body:not(.women-page) .side-menu .sm-how b{background:var(--green);color:#fff}
+html body:not(.women-page) .side-menu .sm-links .sm-sup{color:var(--green);border-color:var(--green)}
+html body:not(.women-page) .side-menu .sm-links .sm-wa{background:#25d366;color:#06280f}
+
+/* Watch page */
+html body:not(.women-page) .pdp h1{font-family:Georgia,serif}
+html body:not(.women-page) .pdp .main-img{background:#edf5f0}
+html body:not(.women-page) .pdp .pdp-price{color:var(--green)}
+html body:not(.women-page) .pdp .pdp-price .off,html body:not(.women-page) .rating{color:#7d5a10}
+html body:not(.women-page) .pdp .b-buy{background:var(--green);color:#fff;border-radius:8px;min-height:52px;font-size:18px}
+html body:not(.women-page) .pdp button.b-cart{background:#fff;color:var(--green);border-color:var(--green);border-radius:8px;min-height:52px;font-size:17px}
+html body:not(.women-page) .pdp .b-out{background:#e6e3da}
+html body:not(.women-page) .tag-pill{background:#edf5f0}
+html body:not(.women-page) .pill.in{color:#0a7a3c}
+html body:not(.women-page) .pill.low{color:#9a5200}
+html body:not(.women-page) .pill.out{color:#c0281d}
+html body:not(.women-page) .sw.on .sw-nm{color:#0a7a3c}
+html body:not(.women-page) .assure-list svg{stroke:var(--acc)}
+
+/* Order form: white and easy to read, on every page. Delivery charge and total are always shown */
+html body #orderModal #orderForm.modal{background:#fff!important;border:1px solid #e8e2d6!important;color:#0f5140!important}
+html body #orderModal .modal-foot{background:#fff!important;border-top:1px solid #e8e2d6!important}
+html body #orderModal .of-head h3,html body #orderModal .of-head h3::after{color:#0f5140!important}
+html body #orderModal #orderClose{color:#0f5140!important}
+html body #orderModal :is(.sum-nm,.sum-item>b){color:#0f5140!important}
+html body #orderModal .sum-th{border-color:#e8e2d6!important}
+html body #orderModal #orderSum .sum-lines{display:block!important;width:100%;grid-column:1/-1;margin-top:12px;padding-top:10px;border-top:1px solid #e8e2d6}
+html body #orderModal .sum-lines p{display:flex!important;width:100%;justify-content:space-between;margin:0;padding:3px 0;font-size:16px;line-height:1.4;color:#4c463b!important}
+html body #orderModal .sum-lines p.t{font-size:19px;font-weight:700;color:#0f5140!important}
+html body #orderModal .modal-body label>span:first-child{color:#0f5140!important;font-size:16px!important}
+html body #orderModal .fi :is(input,textarea){background:#fff!important;color:#22201c!important;border:1.5px solid #cfc5b0!important;font-size:17px!important}
+html body #orderModal .fi :is(input,textarea)::placeholder{color:#7d7566!important}
+html body #orderModal .fi :is(input,textarea):focus{border-color:#0f5140!important;box-shadow:0 0 0 3px rgba(15,81,64,.14)!important}
+html body #orderModal .fi .bad.bad{border-color:#d92d20!important;box-shadow:0 0 0 2px rgba(217,45,32,.18)!important}
+html body #orderModal .form-err{color:#c0281d!important}
+html body #orderModal .form-err:not(:empty){background:#fff!important}
+html body #orderModal .paybox .pay-lbl{color:#0f5140!important}
+html body #orderModal .modal-body label.pay-opt{background:#fff!important;color:#0f5140!important;border-color:#cfc5b0!important}
+html body #orderModal .modal-body label.pay-opt:has(input:checked){background:#edf5f0!important;border-color:#0f5140!important}
+html body #orderModal .done h3{color:#0f5140!important}
+html body #orderModal :is(.done p,.upi-pay small){color:#6b6457!important}
+html body #orderModal .done .btn-ghost{color:#0f5140!important;border-color:#cfc5b0!important}
+html body #orderModal .upi-pay .upi-id{color:#0f5140!important}
+.drawer-del{display:block;margin:-4px 0 10px;font-size:14px;opacity:.8}
+
+/* Computers: wider page, 4 watches in a row */
+@media (min-width:1000px){
+  html body.home{--col:1140px}
+  html body.home .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  .hero-ph{min-height:320px}
+  .hero-tx{padding-left:48px}
+  .hero-tx h1{font-size:42px}
+  .hero-tx p{font-size:19px}
+  .hero-ok b,.hero-ok span{font-size:16px}
+  .pick-ph{height:240px}
+  .pick .who{top:180px}
+  #reelRow{max-width:620px;margin-left:auto;margin-right:auto}
+  .see-row{max-width:560px;margin-left:auto;margin-right:auto}
+}
+@media (prefers-reduced-motion:reduce){.see-tx svg{animation:none}.hero-ph img{transition:none}}
