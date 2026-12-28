@@ -1247,10 +1247,8 @@ html body:not(.women-page) .btn-gold{background:var(--green);color:#fff}
 html body:not(.women-page) :is(.women-panel,.men-panel,.vid-panel){background:none;border-color:transparent;box-shadow:none}
 html body:not(.women-page) :is(.men-panel,.vid-panel)::before,html body:not(.women-page) :is(.vid-sweep,.sec-divider,.women-panel .wp-float){display:none}
 
-/* Top strip: three promises, small and calm */
-.hero-card{margin-top:12px}
-.hero-ok{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid #e3dccb;border-radius:12px;padding:11px 0;margin:0;list-style:none}
-.pick-h{font:700 23px/1.3 Georgia,serif;color:#0f5140;text-align:center;margin:18px 0 0}
+/* Top of the home page */
+.pick-h{font:700 23px/1.3 Georgia,serif;color:#0f5140;text-align:center;margin:14px 0 0}
 .hero-ok li{text-align:center;padding:0 3px}
 .hero-ok li+li{border-left:1px solid #e8e2d6}
 .hero-ok svg{width:27px;height:27px;display:block;margin:0 auto 4px;fill:none;stroke:#b08d4c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1417,7 +1415,6 @@ html body #orderModal .upi-pay .upi-id{color:#0f5140!important}
   html body.home{--col:1140px;--side:max(0px,calc((100vw - 1140px) / 2))}
   html body.home .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
   .pick-h{font-size:30px}
-  .hero-ok b,.hero-ok span{font-size:16px}
   .pick-ph{height:240px}
   .pick .who{top:180px}
   #reelRow{max-width:620px;margin-left:auto;margin-right:auto}
