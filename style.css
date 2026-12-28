@@ -1399,7 +1399,7 @@ html body #orderModal .upi-pay .upi-id{color:#0f5140!important}
 
 /* Computers: wider page, 4 watches in a row */
 @media (min-width:1000px){
-  html body.home{--col:1140px}
+  html body.home{--col:1140px;--side:max(0px,calc((100vw - 1140px) / 2))}
   html body.home .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
   .hero-ph{min-height:320px}
   .hero-tx{padding-left:48px}
