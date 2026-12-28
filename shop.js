@@ -63,9 +63,9 @@ let S = {
 /* payment: "COD" | "UPI" */
 const chargeFor = payment => Number(payment === "UPI" ? S.delivery_upi : S.delivery_cod) || 0;
 /* count = number of watches. COD: base charge for the 1st watch + cod_extra for each extra watch */
-/* One flat delivery charge for every order, however many watches (0 = no delivery charge).
-   Set DELIVERY_CHARGE to null to use the delivery charges from the admin settings again. */
-const DELIVERY_CHARGE = 99;
+/* The website shows and saves only the price of the watch: the shop tells the customer the delivery charge on WhatsApp.
+   A number here (eg. 99) adds that delivery charge to every order again; null uses the charges from the admin settings. */
+const DELIVERY_CHARGE = 0;
 const deliveryFor = (sub, payment, count = 1) => {
   if (DELIVERY_CHARGE != null) return DELIVERY_CHARGE;
   const f = Number(S.free_above) || 0;
@@ -300,7 +300,7 @@ const cartTotal = () => cartItems().reduce((s, i) => s + i.p.price * i.qty, 0);
 const ADDR_KEY = "pw_address";
 let pendingOrder = null;   // [{p, qty, v}]
 
-/* When a box is filled correctly, its number (1–4) turns into a green tick */
+/* A box gets a green border when it is filled correctly */
 const FIELD_OK = {
   name: v => v.length > 1,
   phone: v => /^[6-9]\d{9}$/.test(v),
@@ -317,13 +317,15 @@ function mountOrderForm() {
     <div class="modal-bg" id="orderModal" aria-hidden="true">
       <form class="modal" id="orderForm" novalidate>
         <div class="sheet-grip" aria-hidden="true"></div>
-        <div class="modal-head"><div class="of-head"><h3 data-w="order_title">Your Address</h3><p>Fill these 4 boxes and tap Order Now</p></div><button type="button" class="x" id="orderClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div class="modal-head"><div class="of-head"><h3 data-w="order_title">Your Address</h3></div><button type="button" class="x" id="orderClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <div class="modal-body">
           <div class="order-sum" id="orderSum"></div>
-          <label class="of-l"><span><i class="st" aria-hidden="true">1</i>Your Name</span><span class="fi"><input name="name" autocomplete="name" placeholder="Type your name" required></span><em class="fe" role="alert"></em></label>
-          <label class="of-l"><span><i class="st" aria-hidden="true">2</i>Mobile Number</span><span class="fi"><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 numbers" required></span><em class="fe" role="alert"></em></label>
-          <label class="of-l"><span><i class="st" aria-hidden="true">3</i>House Address</span><span class="fi"><textarea name="address" rows="2" autocomplete="street-address" placeholder="House name, place, post office, district" required></textarea></span><em class="fe" role="alert"></em></label>
-          <label class="of-l"><span><i class="st" aria-hidden="true">4</i>Pincode</span><span class="fi"><input name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 numbers" required></span><em class="fe" role="alert"></em></label>
+          <label class="of-l"><span>Name</span><span class="fi"><input name="name" autocomplete="name" placeholder="Type your name" required></span><em class="fe" role="alert"></em></label>
+          <label class="of-l"><span>Address</span><span class="fi"><textarea name="address" rows="2" autocomplete="street-address" placeholder="House name, place, post office" required></textarea></span><em class="fe" role="alert"></em></label>
+          <div class="of-two">
+          <label class="of-l"><span>Pincode</span><span class="fi"><input name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 numbers" required></span><em class="fe" role="alert"></em></label>
+          <label class="of-l"><span>Contact Number</span><span class="fi"><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 numbers" required></span><em class="fe" role="alert"></em></label>
+          </div>
           <div class="paybox" id="payBox"></div>
           <p class="form-err" id="formErr" role="alert"></p>
         </div>
@@ -371,7 +373,7 @@ function openOrderForm(items) {
     document.getElementById("orderSum").classList.toggle("one", items.length === 1);
     document.getElementById("orderSum").innerHTML = items.map(i =>
       `<div class="sum-item"><span class="sum-th">${variantViews(i.p, i.v)[0] || ""}</span><span class="sum-nm">${itemName(i)} × ${i.qty}</span><b>${inr(i.p.price * i.qty)}</b></div>`).join("")
-      + `<div class="sum-lines"><p><span>${cnt > 1 ? "Watches" : "Watch"} ${inr(sub)}${del ? ` + Delivery ${inr(del)}` : " · Free Delivery"}</span></p><p class="t"><span>Total</span><b>${inr(sub + del)}</b></p>${pay === "COD" ? `<p class="cod">💵 Cash on Delivery</p>` : ""}</div>`;
+      + `<div class="sum-lines">${del ? `<p>${cnt > 1 ? "Watches" : "Watch"} ${inr(sub)} + Delivery ${inr(del)}</p>` : ""}<p class="t"><span>${del ? "Total" : "Price"}</span><b>${inr(sub + del)}</b></p>${pay === "COD" ? `<p class="cod">Cash on Delivery</p>` : ""}</div>`;
   };
   pb.onchange = sumHtml; sumHtml();
   document.getElementById("formErr").textContent = "";
@@ -401,9 +403,9 @@ function submitOrder(e) {
   /* the message stands right under the box that needs it */
   const fail = (name, msg) => { const el = f[name]; el.classList.add("bad"); el.closest("label").querySelector(".fe").textContent = msg; el.focus(); el.closest("label").scrollIntoView({ block: "center" }); };
   if (!v.name) return fail("name", "Type your name here");
-  if (!FIELD_OK.phone(v.phone)) return fail("phone", v.phone ? "Check the number. It must be 10 numbers" : "Type your mobile number here");
-  if (!v.address) return fail("address", "Type your house address here");
-  if (!FIELD_OK.pincode(v.pincode)) return fail("pincode", v.pincode ? "Check the pincode. It must be 6 numbers" : "Type your pincode here");
+  if (!v.address) return fail("address", "Type your address here");
+  if (!FIELD_OK.pincode(v.pincode)) return fail("pincode", v.pincode ? "Must be 6 numbers" : "Type pincode");
+  if (!FIELD_OK.phone(v.phone)) return fail("phone", v.phone ? "Must be 10 numbers" : "Type contact number");
 
   try { localStorage.setItem(ADDR_KEY, JSON.stringify(v)); } catch (e) {}
   const items = pendingOrder;
@@ -505,7 +507,7 @@ function mountCart() {
       <div class="drawer-head"><h3 data-w="cart_title">Your Cart</h3><button class="x" id="drawerClose" aria-label="Close">✕</button></div>
       <div class="drawer-items" id="drawerItems"></div>
       <div class="drawer-foot" id="drawerFoot">
-        <div class="drawer-total"><span>Total</span><b id="drawerTotal"></b></div>
+        <div class="drawer-total"><span>Price</span><b id="drawerTotal"></b></div>
         <small class="drawer-del" id="drawerDel"></small>
         <button class="btn btn-wa" id="checkoutBtn">🛍️ Checkout</button>
       </div>
