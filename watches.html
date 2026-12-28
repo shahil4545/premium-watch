@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="theme-color" content="#0f5140">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>All Watches – Premium Watch Kerala</title>
+<title>Men Watches – Premium Watch Kerala</title>
 <meta name="description" content="Premium imported watches from Rs 799. Cash on Delivery across Kerala. Order online.">
 <!-- Picture and text shown when the link is sent on WhatsApp, Facebook… (a watch's own link: see redirects in vercel.json) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Premium Watch">
-<meta property="og:title" content="All Watches – Premium Watch">
+<meta property="og:title" content="Men Watches – Premium Watch">
 <meta property="og:description" content="Cash on Delivery Available · All India Delivery">
 <meta property="og:url" content="https://www.watchkerala.in/watches.html">
 <meta property="og:image" content="https://www.watchkerala.in/img/share-cover.jpg">
@@ -41,7 +41,7 @@
     <div class="circles" id="circles" aria-label="Brands"></div>
   </div>
   <div class="brand-note" id="brandNote" hidden></div>
-  <div class="head" id="allHead"><h1 id="allTitle">All Watches</h1><p id="allCount"></p></div>
+  <div class="head" id="allHead"><h1 id="allTitle">Men Watches</h1><p id="allCount"></p></div>
   <div class="grid" id="allGrid"></div>
   <p class="none" id="allNone" hidden>No watches here right now.</p>
 </main>
@@ -78,7 +78,7 @@ loadCatalog().then(() => {
       a.href = waUrl(`Hi, do you have ${N} watches?`); a.target = "_blank"; a.rel = "noopener"; a.textContent = "💬 Ask on WhatsApp";
       note.append(t, a);
     }
-    $("allTitle").textContent = c && !none ? `${c.name} Watches` : "All Watches";
+    $("allTitle").textContent = c && !none ? `${c.name} Watches` : "Men Watches";
     $("allCount").textContent = list.length ? `${list.length} watch${list.length === 1 ? "" : "es"} · Tap the one you like` : "";
     $("allGrid").innerHTML = list.map(productCard).join("");
     $("allNone").hidden = list.length > 0;
