@@ -1247,16 +1247,10 @@ html body:not(.women-page) .btn-gold{background:var(--green);color:#fff}
 html body:not(.women-page) :is(.women-panel,.men-panel,.vid-panel){background:none;border-color:transparent;box-shadow:none}
 html body:not(.women-page) :is(.men-panel,.vid-panel)::before,html body:not(.women-page) :is(.vid-sweep,.sec-divider,.women-panel .wp-float){display:none}
 
-/* Top card: short text on the left, the shop's own watches changing on the right, three promises below */
-.hero-card{display:grid;grid-template-columns:54% 46%;border-radius:16px;overflow:hidden;background:linear-gradient(120deg,#0f5140,#1a6b55);box-shadow:0 8px 22px rgba(20,40,32,.16);margin-top:14px}
-.hero-tx{padding:22px 6px 22px 18px;display:flex;flex-direction:column;justify-content:center;color:#fff}
-.hero-tx h1{font:700 23px/1.28 Georgia,serif;color:#fff;margin:0}
-.hero-tx h1::after{content:"";display:block;width:42px;height:2px;background:#e5c07a;margin:12px 0}
-.hero-tx p{font-size:15px;line-height:1.5;color:#f0e4c8;margin:0;max-width:8.6em}
-.hero-ph{position:relative;min-height:204px;border-radius:999px 0 0 999px;overflow:hidden;border-left:3px solid #e5c07a;background:#1a6b55}
-.hero-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s}
-.hero-ph img.on{opacity:1}
-.hero-ok{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid #e3dccb;border-top:0;border-radius:0 0 16px 16px;padding:12px 0;margin:0;list-style:none}
+/* Top strip: three promises, small and calm */
+.hero-card{margin-top:12px}
+.hero-ok{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid #e3dccb;border-radius:12px;padding:11px 0;margin:0;list-style:none}
+.pick-h{font:700 23px/1.3 Georgia,serif;color:#0f5140;text-align:center;margin:18px 0 0}
 .hero-ok li{text-align:center;padding:0 3px}
 .hero-ok li+li{border-left:1px solid #e8e2d6}
 .hero-ok svg{width:27px;height:27px;display:block;margin:0 auto 4px;fill:none;stroke:#b08d4c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
@@ -1264,7 +1258,7 @@ html body:not(.women-page) :is(.men-panel,.vid-panel)::before,html body:not(.wom
 .hero-ok span{display:block;font-size:13px;line-height:1.35;color:#6b6457}
 
 /* Two picture buttons: All Watches / Women Watches */
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .pick a{position:relative;display:block;border:1px solid #e0d7c5;border-radius:10px;overflow:hidden;background:#fff;text-decoration:none}
 .pick a[hidden]{display:none}
 .pick-ph{display:grid;gap:3px;height:150px;overflow:hidden}
@@ -1422,14 +1416,11 @@ html body #orderModal .upi-pay .upi-id{color:#0f5140!important}
 @media (min-width:1000px){
   html body.home{--col:1140px;--side:max(0px,calc((100vw - 1140px) / 2))}
   html body.home .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-  .hero-ph{min-height:320px}
-  .hero-tx{padding-left:48px}
-  .hero-tx h1{font-size:42px}
-  .hero-tx p{font-size:19px}
+  .pick-h{font-size:30px}
   .hero-ok b,.hero-ok span{font-size:16px}
   .pick-ph{height:240px}
   .pick .who{top:180px}
   #reelRow{max-width:620px;margin-left:auto;margin-right:auto}
   .see-row{max-width:560px;margin-left:auto;margin-right:auto}
 }
-@media (prefers-reduced-motion:reduce){.see-tx svg{animation:none}.hero-ph img{transition:none}}
+@media (prefers-reduced-motion:reduce){.see-tx svg{animation:none}}

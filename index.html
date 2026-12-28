@@ -43,18 +43,17 @@
   <div class="search-res" id="qRes" hidden></div>
 </div>
 
-<!-- TOP CARD: the photos are the shop's own watches (filled below) -->
+<!-- TOP: three promises in one slim strip, then two picture buttons -->
 <section class="hero" style="padding:0;background:none">
   <div class="wrap">
     <div class="hero-card">
-      <div class="hero-tx"><h1 data-w="hero_title">Your new watch, delivered to your home</h1><p data-w="hero_sub">See the photo. Choose. Order.</p></div>
-      <div class="hero-ph" id="heroPh" aria-hidden="true"></div>
       <ul class="hero-ok">
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M5.5 12h.01M18.5 12h.01"/></svg><b>Cash on Delivery</b><span>Available</span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l4 3v3h-8z"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg><b>All India</b><span>Delivery</span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></svg><b>WhatsApp</b><span>Help Line</span></li>
       </ul>
     </div>
+    <h1 class="pick-h" data-w="hero_title">Choose your watch</h1>
     <nav class="pick" aria-label="Choose watches">
       <a href="watches.html"><span class="pick-ph four" id="pickAll"></span><b>All Watches</b></a>
       <a href="women.html" id="pickWomenLink" hidden><span class="pick-ph" id="pickWomen"></span><img class="who" src="img/women-icon.png" alt="" width="50" height="50"><b>Women Watches</b></a>
@@ -252,15 +251,8 @@ loadCatalog().then(() => {
   /* Watches ticked 👩 Women show only in the Women section, not in Our Collection */
   const womenIds = new Set(women.map(p => p.id));
   const mainWatches = products.filter(p => !womenIds.has(p.id));
-  /* Top card and the "All Watches" picture button */
-  {
-    const m = mixColours(mainWatches).filter(p => pic(p)), four = [m[0], m[3], m[4], m[2]].filter(Boolean), ph = document.getElementById("heroPh");
-    pics(document.getElementById("pickAll"), four, "c"); pics(ph, four, "c");
-    let k = 0; if (ph.children[0]) ph.children[0].classList.add("on");
-    if (ph.children.length > 1 && !matchMedia("(prefers-reduced-motion:reduce)").matches) setInterval(() => {
-      if (document.hidden) return; ph.children[k].classList.remove("on"); k = (k + 1) % ph.children.length; ph.children[k].classList.add("on");
-    }, 3000);
-  }
+  /* The "All Watches" picture button: four of the shop's own watches */
+  { const m = mixColours(mainWatches).filter(p => pic(p)); pics(document.getElementById("pickAll"), [m[0], m[3], m[4], m[2]].filter(Boolean), "c"); }
   /* First 12 watches; "See All Watches" opens watches.html with every watch */
   const PAGE = 12;
   const renderGrid = (list, n = PAGE) => {
