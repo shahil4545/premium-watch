@@ -626,7 +626,8 @@ function makeReelCard(u, onVideoTap, priceOnly) {
 }
 /* ====== HOME VIDEO CAROUSEL: big video in the middle, the next ones faded at the sides ======
    The middle one plays by itself (a light preview made by tools/build.mjs); after 5 seconds the next one slides in.
-   A tap plays the original HD video. Only the middle video is downloaded, and only while it is on the screen. */
+   The videos are only for watching: a tap on them does nothing and there is no order button. Only the middle video is
+   downloaded, and only while it is on the screen. */
 function videoCarousel(root, urls) {
   if (urls.length === 2) urls = [...urls, ...urls]; /* so there is a video on both sides */
   const n = urls.length; if (!n) return;
@@ -635,7 +636,6 @@ function videoCarousel(root, urls) {
   const full0 = s => videoUrl(s.u);
   const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const stage = document.createElement("div"); stage.className = "vc-stage";
-  const foot = document.createElement("div"); foot.className = "vc-foot";
   const slides = urls.map((u, i) => {
     const full = videoUrl(u), light = full.startsWith("/v/") ? "/v/p1-" + full.slice(3).replace(/\.\w+$/, "") : "";
     const el = document.createElement("div"); el.className = "vc-card";
@@ -657,13 +657,6 @@ function videoCarousel(root, urls) {
     /* never stays paused: if the browser pauses it while it is on the screen, it goes on */
     v.addEventListener("pause", () => { if (i === cur && seen && !document.hidden && !v.ended && !quiet) v.play().catch(() => {}); });
     const mark = () => el.classList.toggle("playing", !v.paused); v.addEventListener("playing", mark); v.addEventListener("pause", mark);
-    el.onclick = () => {
-      if (moved) return;
-      if (i !== cur) return go(i);
-/* tap: the original HD video from the start; when it ends the next one comes. There is no pause. */
-      if (!s.hd) { s.hd = true; clearTimeout(timer); s.src = full; v.src = full; }
-      v.play().catch(() => {});
-    };
     stage.append(el); return s;
   });
   /* Every video stays 5 seconds, then the next one slides in by itself (not while the customer watches the HD video) */
@@ -690,30 +683,15 @@ function videoCarousel(root, urls) {
       s.el.style.setProperty("--d", Math.max(-2, Math.min(2, d)));
       s.el.classList.toggle("on", d === 0); s.el.classList.toggle("side", Math.abs(d) === 1);
     });
-    const u = slides[cur].u, p = findProduct((S.main_products || {})[u]) || reelProduct(u), own = Number((S.main_prices || {})[u] || (S.reel_prices || {})[u]) || 0, price = own || (p ? p.price : 0);
-    foot.replaceChildren();
-    const mk = (t, c, x) => { const e = document.createElement(t); e.className = c; if (x != null) e.textContent = x; return e; };
-    if (p && p.photos && p.photos[0]) { const im = mk("img", "vc-th"); im.src = p.photos[0]; im.alt = ""; foot.append(im); }
-    const tx = mk("div", "vc-tx"); tx.append(mk("b", "", p ? p.name : "Like this watch?"));
-    if (price) { const pr = mk("span", "vc-pr", inr(price)); if (!own && p && p.mrp > p.price) pr.append(mk("s", "", inr(p.mrp))); tx.append(pr); }
-    const a = mk("a", "vc-view", p ? "VIEW" : "ORDER");
-    if (p) a.href = "product.html?id=" + encodeURIComponent(p.id);
-    else { a.href = waUrl(`Hi, I'm interested in the watch in this video${price ? ` (${inr(price)})` : ""}:\n${new URL(videoUrl(u), location.origin).href}`); a.target = "_blank"; a.rel = "noopener"; }
-    foot.append(tx, a);
   }
   slides.forEach(s => { s.el.dataset.first = s.src; });
-  let x0 = null, moved = false;
-  stage.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; moved = false; }, { passive: true });
-  stage.addEventListener("touchend", e => {
-    if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
-    if (Math.abs(dx) > 40 && n > 1) { moved = true; go(cur + (dx < 0 ? 1 : -1)); setTimeout(() => { moved = false; }, 350); }
-  }, { passive: true });
-  if (n > 1) for (const [c, step, label, d] of [["prev", -1, "Previous video", "M15 5l-7 7 7 7"], ["next", 1, "Next video", "M9 5l7 7-7 7"]]) {
+  /* arrows only where the videos do not move by themselves (animations or data saving turned on in the phone) */
+  if (n > 1 && quiet) for (const [c, step, label, d] of [["prev", -1, "Previous video", "M15 5l-7 7 7 7"], ["next", 1, "Next video", "M9 5l7 7-7 7"]]) {
     const b = document.createElement("button"); b.type = "button"; b.className = "vc-arrow " + c; b.setAttribute("aria-label", label); b.innerHTML = icon(d);
     b.onclick = () => go(cur + step); stage.append(b);
   }
   if (quiet) root.classList.add("quiet"); /* only for people who turned animations off on their phone */
-  root.replaceChildren(stage, foot); draw();
+  root.replaceChildren(stage); draw();
   const see = on => { seen = on; const s = slides[cur]; if (!on) { clearTimeout(timer); s.v.pause(); } else if (!quiet || s.hd) start(); };
   if ("IntersectionObserver" in window) new IntersectionObserver(es => see(es[es.length - 1].isIntersecting), { threshold: .35 }).observe(stage); else see(true);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && seen && !quiet) start(); });

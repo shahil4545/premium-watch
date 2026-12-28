@@ -1275,6 +1275,7 @@ html body:not(.women-page) #collection{padding:22px 0 18px;scroll-margin-top:60p
 html body:not(.women-page) #reels{padding:20px 0 0}
 html body:not(.women-page) #reels .head{margin-bottom:12px}
 html body:not(.women-page) #reels .head h2{font-size:23px}
+.vc-card{pointer-events:none!important;cursor:default}
 #reels .see-row{margin-top:12px}
 #reels .see{padding:8px 12px;border-radius:10px;box-shadow:none}
 #reels .see b{font-size:17px}
