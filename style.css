@@ -1294,6 +1294,14 @@ html body .brand-band .circles .circ .cname{font-size:14px;font-weight:800;lette
 html body .brand-band .circles .circ.on{background:#e5c07a;border-color:#e5c07a}
 html body .brand-band .circles .circ.on .cname{color:#17231c}
 
+/* Home page: one slim line of brands that moves by itself */
+.brand-line{background:#0f5140;box-shadow:0 0 0 100vmax #0f5140;clip-path:inset(0 -100vmax);padding:12px 0;margin-bottom:22px}
+.brand-line[hidden]{display:none}
+.bl-row{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;scroll-behavior:auto}
+.bl-row::-webkit-scrollbar{display:none}
+.bl-chip{flex:0 0 auto;display:flex;align-items:center;min-height:46px;padding:0 17px;background:#fff;border:1.5px solid #d9b871;border-radius:8px;color:#0f5140;font-size:16px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap;text-decoration:none}
+.bl-chip:first-child{position:sticky;left:0;z-index:2;background:#e5c07a;border-color:#e5c07a;color:#17231c;box-shadow:9px 0 9px -2px #0f5140,-12px 0 0 0 #0f5140}
+
 .brand-note{text-align:center;background:#fff;border:1px solid #e8e2d6;border-radius:12px;padding:16px 14px;margin:0 0 20px;scroll-margin-top:80px}
 .brand-note[hidden]{display:none}
 .brand-note p{margin:0 0 11px;font-size:17px;font-weight:700;color:#0f5140}
@@ -1316,7 +1324,7 @@ html body:not(.women-page) .col-row span{background:#fff;border-color:#ddd5c5}
 html body:not(.women-page) .col-row .more{background:#edf5f0;border-color:var(--green);color:var(--green)}
 html body:not(.women-page) .col-row .now{border-color:#1fae5a;box-shadow:0 0 0 1.5px #1fae5a}
 
-#allTitle,#collTitle{text-transform:capitalize}
+#allTitle{text-transform:capitalize}
 /* All Watches page (watches.html) */
 .all-page{padding-top:0;padding-bottom:34px}
 .all-page .head{text-align:center;margin-bottom:18px;scroll-margin-top:80px}

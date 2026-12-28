@@ -67,13 +67,10 @@
   <div class="wrap">
     <div class="men-panel">
     <div class="vid-sweep" aria-hidden="true"></div>
-    <div class="brand-band" id="brandBand">
-      <div class="brand-h"><span data-w="brand_title">Shop by Brand</span><small data-w="brand_sub">Tap a brand to see its watches</small></div>
-      <div class="circles" id="circles" aria-label="Brands"></div>
-    </div>
-    <div class="brand-note" id="brandNote" hidden></div>
+    <!-- one line of brands that moves by itself; a tap opens that brand on the All Watches page -->
+    <div class="brand-line" id="brandLine" hidden><div class="bl-row" id="blRow"></div></div>
     <div class="head">
-      <h2 id="collTitle" data-w="coll_title">All Watches</h2>
+      <h2 data-w="coll_title">All Watches</h2>
       <p data-w="coll_sub">Pick the watch you like and place your order</p>
     </div>
     <div class="grid" id="products"></div>
@@ -141,6 +138,8 @@
 
 <script src="shop.js"></script>
 <script>
+/* old brand links (index.html?company=…) open the All Watches page */
+if (/[?&]company=/.test(location.search)) location.replace("watches.html" + location.search);
 loadCatalog().then(() => {
   const reels = reelList();
   /* ⭐ Only the videos added in Admin → Reels → Main videos (up to 10) show here; the reels are on the Videos page */
@@ -278,48 +277,28 @@ loadCatalog().then(() => {
       </div>
     </a>`).join("") : `<p class="none">No watches from this brand right now.</p>`;
   };
-  const initials = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 3).toUpperCase();
-  const circle = (id, name, inner, count) => `
-    <button class="circ" data-c="${id}" aria-pressed="false">
-      <span class="ring"><span class="dot">${inner}</span></span>
-      <span class="cname">${name}</span>
-      <span class="cprice">${count} watch${count === 1 ? "" : "es"}</span>
-    </button>`;
-  /* Every company from Admin is shown, those that have watches first */
-  const brands = companies.map(c => [c, mainWatches.filter(p => p.company === c.id).length]).sort((a, b) => (b[1] > 0) - (a[1] > 0));
-  const row = document.getElementById("circles");
-  document.getElementById("brandBand").hidden = !brands.length;
-  row.innerHTML = circle("all", "All", `<span class="ini">ALL</span>`, mainWatches.length) +
-    brands.map(([c, n]) => circle(c.id, c.name, c.logo ? `<img src="${c.logo}" alt="${c.name}">` : `<span class="ini">${initials(c.name)}</span>`, n)).join("");
-  function showCompany(id) {
-    const c = companies.find(x => x.id === id);
-    const own = c ? mainWatches.filter(p => p.company === c.id) : mainWatches, none = !!c && !own.length;
-    renderGrid(mixColours(none ? mainWatches : own));
-    document.getElementById("moreBtn").href = "watches.html" + (c && !none ? "?company=" + encodeURIComponent(c.id) : "");
-    /* no watch with this company yet: a WhatsApp button for that brand, and all the watches below it */
-    const note = document.getElementById("brandNote"); note.hidden = !none; note.replaceChildren();
-    if (none) {
-      const t = document.createElement("p"); t.textContent = `Looking for ${c.name.toUpperCase()}? Ask us on WhatsApp`;
-      const a = document.createElement("a"); a.href = waUrl(`Hi, do you have ${c.name.toUpperCase()} watches?`); a.target = "_blank"; a.rel = "noopener"; a.textContent = "💬 Ask on WhatsApp";
-      note.append(t, a);
-    }
-    /* a brand's own heading; without a brand the text from Admin → Edit Website */
-    const h = document.getElementById("collTitle");
-    if (c && !none) { h.removeAttribute("data-w"); h.textContent = `${c.name} Watches`; }
-    else { h.dataset.w = "coll_title"; h.textContent = h.dataset.wDef || "All Watches"; applyWeb(); }
-    document.querySelectorAll(".circ").forEach(b => {
-      const on = b.dataset.c === (c ? c.id : "all");
-      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
-    });
-    const url = new URL(location); c ? url.searchParams.set("company", c.id) : url.searchParams.delete("company");
-    history.replaceState(null, "", url);
+  renderGrid(mixColours(mainWatches));
+
+  /* Brands: every company from Admin, those that have watches first. ALL stays in its place, the names glide by on an
+     endless loop; a touch stops them for a moment. The full list of brands is on top of the All Watches page. */
+  const row = document.getElementById("blRow"), has = c => mainWatches.some(p => p.company === c.id);
+  const chip = (name, href) => { const a = document.createElement("a"); a.className = "bl-chip"; a.href = href; a.textContent = name; return a; };
+  const brands = [...companies].sort((a, b) => has(b) - has(a)).map(c => chip(c.name, "watches.html?company=" + encodeURIComponent(c.id)));
+  document.getElementById("brandLine").hidden = !brands.length;
+  row.append(chip("All", "watches.html"), ...brands);
+  if (brands.length > 1 && row.scrollWidth > row.clientWidth && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    brands.forEach(b => { const k = b.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.tabIndex = -1; row.append(k); });
+    let pos = 0, hold = 0, last = 0;
+    ["pointerdown", "touchstart", "wheel", "focusin"].forEach(ev => row.addEventListener(ev, () => { hold = Date.now() + 2500; }, { passive: true }));
+    const step = t => {
+      const dt = last ? Math.min(64, t - last) : 0; last = t;
+      const loop = row.children[brands.length + 1].offsetLeft - row.children[1].offsetLeft;
+      if (Date.now() < hold) pos = row.scrollLeft % loop;
+      else if (!document.hidden) { pos = (pos + dt * .035) % loop; row.scrollLeft = pos; }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
-  document.getElementById("circles").onclick = e => {
-    const b = e.target.closest(".circ"); if (!b) return;
-    showCompany(b.dataset.c);
-    (document.querySelector("#brandNote:not([hidden])") || document.querySelector("#collection .head")).scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-  showCompany(new URLSearchParams(location.search).get("company"));
   initCommon();
 });
 </script>
