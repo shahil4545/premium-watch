@@ -36,7 +36,12 @@
 </header>
 
 <main class="wrap all-page">
-  <div class="head"><h1 id="allTitle">All Watches</h1><p id="allCount"></p></div>
+  <div class="brand-band" id="brandBand">
+    <div class="brand-h"><span data-w="brand_title">Shop by Brand</span><small data-w="brand_sub">Tap a brand to see its watches</small></div>
+    <div class="circles" id="circles" aria-label="Brands"></div>
+  </div>
+  <div class="brand-note" id="brandNote" hidden></div>
+  <div class="head" id="allHead"><h1 id="allTitle">All Watches</h1><p id="allCount"></p></div>
   <div class="grid" id="allGrid"></div>
   <p class="none" id="allNone" hidden>No watches here right now.</p>
 </main>
@@ -51,16 +56,38 @@
 
 <script src="shop.js"></script>
 <script>
-/* Opened from "All Watches" on the home page. watches.html?company=<id> shows one brand only.
+/* Opened from "All Watches" on the home page. A tap on a brand shows only that brand's watches (watches.html?company=<id>).
    Watches ticked 👩 Women are on women.html, not here. */
 loadCatalog().then(() => {
-  const womenIds = new Set(womenWatches().map(p => p.id));
-  const c = companies.find(x => x.id === new URLSearchParams(location.search).get("company"));
-  const list = mixColours(products.filter(p => !womenIds.has(p.id) && (!c || p.company === c.id)));
-  if (c) document.getElementById("allTitle").textContent = `${c.name} Watches`;
-  document.getElementById("allCount").textContent = list.length ? `${list.length} watch${list.length === 1 ? "" : "es"} · Tap the one you like` : "";
-  document.getElementById("allGrid").innerHTML = list.map(productCard).join("");
-  document.getElementById("allNone").hidden = list.length > 0;
+  const womenIds = new Set(womenWatches().map(p => p.id)), all = products.filter(p => !womenIds.has(p.id));
+  const $ = id => document.getElementById(id), row = $("circles"), of = id => all.filter(p => p.company === id);
+  /* every company from Admin, those that have watches first */
+  const brands = companies.map(c => [c, of(c.id).length]).sort((a, b) => (b[1] > 0) - (a[1] > 0));
+  $("brandBand").hidden = !brands.length;
+  row.replaceChildren(...[["all", "All"], ...brands.map(([c]) => [c.id, c.name])].map(([id, name]) => {
+    const b = document.createElement("button"), t = document.createElement("span");
+    b.type = "button"; b.className = "circ"; b.dataset.c = id; t.className = "cname"; t.textContent = name; b.append(t); return b;
+  }));
+  const show = id => {
+    const c = companies.find(x => x.id === id), own = c ? of(c.id) : all, none = !!c && !own.length, list = mixColours(none ? all : own);
+    /* no watch with this company yet: a WhatsApp button for that brand, and all the watches below it */
+    const note = $("brandNote"); note.hidden = !none; note.replaceChildren();
+    if (none) {
+      const N = c.name.toUpperCase(), t = document.createElement("p"), a = document.createElement("a");
+      t.textContent = `Looking for ${N}? Ask us on WhatsApp`;
+      a.href = waUrl(`Hi, do you have ${N} watches?`); a.target = "_blank"; a.rel = "noopener"; a.textContent = "💬 Ask on WhatsApp";
+      note.append(t, a);
+    }
+    $("allTitle").textContent = c && !none ? `${c.name} Watches` : "All Watches";
+    $("allCount").textContent = list.length ? `${list.length} watch${list.length === 1 ? "" : "es"} · Tap the one you like` : "";
+    $("allGrid").innerHTML = list.map(productCard).join("");
+    $("allNone").hidden = list.length > 0;
+    row.querySelectorAll(".circ").forEach(b => { const on = b.dataset.c === (c ? c.id : "all"); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    const url = new URL(location); c ? url.searchParams.set("company", c.id) : url.searchParams.delete("company"); history.replaceState(null, "", url);
+    return none ? note : $("allHead");
+  };
+  row.onclick = e => { const b = e.target.closest(".circ"); if (b) show(b.dataset.c).scrollIntoView({ behavior: "smooth", block: "start" }); };
+  show(new URLSearchParams(location.search).get("company"));
   initCommon();
 });
 </script>

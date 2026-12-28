@@ -1316,9 +1316,10 @@ html body:not(.women-page) .col-row span{background:#fff;border-color:#ddd5c5}
 html body:not(.women-page) .col-row .more{background:#edf5f0;border-color:var(--green);color:var(--green)}
 html body:not(.women-page) .col-row .now{border-color:#1fae5a;box-shadow:0 0 0 1.5px #1fae5a}
 
+#allTitle,#collTitle{text-transform:capitalize}
 /* All Watches page (watches.html) */
-.all-page{padding-top:20px;padding-bottom:34px}
-.all-page .head{text-align:center;margin-bottom:18px}
+.all-page{padding-top:0;padding-bottom:34px}
+.all-page .head{text-align:center;margin-bottom:18px;scroll-margin-top:80px}
 .all-page .head h1{font:700 28px/1.3 Georgia,serif;color:#0f5140;margin:0}
 .all-page .head h1::after{content:"";display:block;width:54px;height:2px;background:#b08d4c;margin:9px auto 0}
 .all-page .head p{margin:9px 0 0}
