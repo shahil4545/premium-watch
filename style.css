@@ -1271,7 +1271,15 @@ html body:not(.women-page) :is(#collection,#reels,#women,#happy,#contact) .head 
 html body:not(.women-page) .head p{color:var(--muted);font-size:16px}
 html body:not(.women-page) #women :is(.wp-kicker,.women-ic){display:none}
 html body:not(.women-page) #collection{padding:22px 0 18px;scroll-margin-top:60px}
-html body:not(.women-page) #reels{padding:18px 0 24px}
+/* videos stand between the picture buttons and the watches: kept short so the watches stay near */
+html body:not(.women-page) #reels{padding:20px 0 0}
+html body:not(.women-page) #reels .head{margin-bottom:12px}
+html body:not(.women-page) #reels .head h2{font-size:23px}
+#reels .see-row{margin-top:12px}
+#reels .see{padding:8px 12px;border-radius:10px;box-shadow:none}
+#reels .see b{font-size:17px}
+#reels .see i{width:30px;height:30px}
+#reels .see svg{width:18px;height:18px}
 html body:not(.women-page) #women{background:#e9f2ec;padding:24px 0;scroll-margin-top:60px}
 html body:not(.women-page) :is(.men-panel,.women-panel,.vid-panel){padding-top:0;margin-top:0}
 
