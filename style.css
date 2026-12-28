@@ -1422,12 +1422,12 @@ html body #orderModal #orderForm .modal-foot{background:#fff!important;border-to
 html body #orderModal #orderForm .btn-confirm{background:#15803d!important;min-height:56px!important;border-radius:12px!important}
 html body #orderModal #orderForm .btn-confirm>span{font-size:21px!important;font-weight:800!important}
 
-/* Small popup, not the whole screen: mobile number and pincode share one line */
-html body #orderModal #orderForm.modal{max-width:340px!important;border-radius:14px!important}
-html body #orderModal #orderForm .modal-head{padding:10px 48px 10px 15px!important}
-html body #orderModal #orderForm .of-head h3{font-size:18px!important}
+/* Medium popup, not the whole screen: the four boxes stand one below the other */
+html body #orderModal #orderForm.modal{max-width:364px!important;border-radius:14px!important}
+html body #orderModal #orderForm .modal-head{padding:12px 48px 12px 16px!important}
+html body #orderModal #orderForm .of-head h3{font-size:19px!important}
 html body #orderModal #orderForm #orderClose{right:3px!important;width:42px!important;height:42px!important}
-html body #orderModal #orderForm .modal-body{padding:10px 14px 2px!important}
+html body #orderModal #orderForm .modal-body{padding:12px 16px 3px!important}
 html body #orderModal #orderForm .order-sum.one{grid-template-columns:56px 1fr!important;column-gap:11px!important;padding:8px 10px!important;margin:0 0 9px!important;border-radius:10px!important}
 html body #orderModal #orderForm .order-sum:not(.one){padding:8px 10px!important;margin:0 0 9px!important;max-height:172px!important;overflow-y:auto!important}
 html body #orderModal #orderForm .one .sum-th{width:56px!important;height:56px!important}
@@ -1441,16 +1441,15 @@ html body #orderModal #orderForm .sum-lines p{font-size:13px!important;line-heig
 html body #orderModal #orderForm .sum-lines p.t{font-size:17px!important;line-height:1.25!important}
 html body #orderModal #orderForm .sum-lines p.t b{margin-left:5px!important}
 html body #orderModal #orderForm .sum-lines p.t em{margin-left:8px!important;font:600 12.5px/1 system-ui,sans-serif!important;color:#0f5140!important}
-html body #orderModal #orderForm label.of-l{margin:0 0 8px!important}
-html body #orderModal #orderForm label.of-l>span:first-child{gap:6px!important;margin:0 0 4px!important;font-size:15px!important}
-html body #orderModal #orderForm .of-two{display:grid!important;grid-template-columns:1fr 1.45fr!important;gap:10px!important}
-html body #orderModal #orderForm .fi :is(input,textarea){height:42px!important;font-size:16px!important;padding:7px 11px!important;border-width:1.5px!important;border-radius:8px!important}
-html body #orderModal #orderForm .fi textarea{height:56px!important;line-height:1.3!important}
-html body #orderModal #orderForm .fi :is(input,textarea)::placeholder{font-size:14.5px!important}
-html body #orderModal #orderForm .fe{font-size:13px!important}
-html body #orderModal #orderForm .modal-foot{padding:8px 14px calc(10px + env(safe-area-inset-bottom))!important}
-html body #orderModal #orderForm .btn-confirm{min-height:46px!important;padding:6px 12px!important;border-radius:10px!important}
-html body #orderModal #orderForm .btn-confirm>span{font-size:18px!important}
+html body #orderModal #orderForm label.of-l{margin:0 0 10px!important}
+html body #orderModal #orderForm label.of-l>span:first-child{gap:6px!important;margin:0 0 5px!important;font-size:16px!important}
+html body #orderModal #orderForm .fi :is(input,textarea){height:47px!important;font-size:17px!important;padding:8px 12px!important;border-width:1.5px!important;border-radius:8px!important}
+html body #orderModal #orderForm .fi textarea{height:64px!important;line-height:1.3!important}
+html body #orderModal #orderForm .fi :is(input,textarea)::placeholder{font-size:15.5px!important}
+html body #orderModal #orderForm .fe{font-size:14px!important}
+html body #orderModal #orderForm .modal-foot{padding:10px 16px calc(12px + env(safe-area-inset-bottom))!important}
+html body #orderModal #orderForm .btn-confirm{min-height:51px!important;padding:6px 12px!important;border-radius:10px!important}
+html body #orderModal #orderForm .btn-confirm>span{font-size:19px!important}
 html body #orderModal.is-done #orderForm .of-head{display:none!important}
 html body #orderModal.is-done #orderForm .modal-head{display:block!important;min-height:0!important;padding:26px!important}
 html body #orderModal .paybox .pay-lbl{color:#0f5140!important}

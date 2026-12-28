@@ -322,10 +322,8 @@ function mountOrderForm() {
           <div class="order-sum" id="orderSum"></div>
           <label class="of-l"><span>Name</span><span class="fi"><input name="name" autocomplete="name" placeholder="Type your name" required></span><em class="fe" role="alert"></em></label>
           <label class="of-l"><span>Address</span><span class="fi"><textarea name="address" rows="2" autocomplete="street-address" placeholder="House name, place, post office" required></textarea></span><em class="fe" role="alert"></em></label>
-          <div class="of-two">
           <label class="of-l"><span>Pincode</span><span class="fi"><input name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="6 numbers" required></span><em class="fe" role="alert"></em></label>
           <label class="of-l"><span>Contact Number</span><span class="fi"><input name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10 numbers" required></span><em class="fe" role="alert"></em></label>
-          </div>
           <div class="paybox" id="payBox"></div>
           <p class="form-err" id="formErr" role="alert"></p>
         </div>
