@@ -71,6 +71,7 @@
       <div class="brand-h"><span data-w="brand_title">Shop by Brand</span><small data-w="brand_sub">Tap a brand to see its watches</small></div>
       <div class="circles" id="circles" aria-label="Brands"></div>
     </div>
+    <div class="brand-note" id="brandNote" hidden></div>
     <div class="head">
       <h2 id="collTitle" data-w="coll_title">All Watches</h2>
       <p data-w="coll_sub">Pick the watch you like and place your order</p>
@@ -285,19 +286,26 @@ loadCatalog().then(() => {
       <span class="cname">${name}</span>
       <span class="cprice">${count} watch${count === 1 ? "" : "es"}</span>
     </button>`;
-  /* Only brands that have a watch are shown; a new brand appears by itself when a watch gets that company in Admin */
-  const brands = companies.map(c => [c, mainWatches.filter(p => p.company === c.id).length]).filter(x => x[1]);
+  /* Every company from Admin is shown, those that have watches first */
+  const brands = companies.map(c => [c, mainWatches.filter(p => p.company === c.id).length]).sort((a, b) => (b[1] > 0) - (a[1] > 0));
   const row = document.getElementById("circles");
   document.getElementById("brandBand").hidden = !brands.length;
   row.innerHTML = circle("all", "All", `<span class="ini">ALL</span>`, mainWatches.length) +
     brands.map(([c, n]) => circle(c.id, c.name, c.logo ? `<img src="${c.logo}" alt="${c.name}">` : `<span class="ini">${initials(c.name)}</span>`, n)).join("");
   function showCompany(id) {
     const c = companies.find(x => x.id === id);
-    const list = mixColours(c ? mainWatches.filter(p => p.company === c.id) : mainWatches);
-    renderGrid(list);
+    const own = c ? mainWatches.filter(p => p.company === c.id) : mainWatches, none = !!c && !own.length;
+    renderGrid(mixColours(none ? mainWatches : own));
+    /* no watch with this company yet: a WhatsApp button for that brand, and all the watches below it */
+    const note = document.getElementById("brandNote"); note.hidden = !none; note.replaceChildren();
+    if (none) {
+      const t = document.createElement("p"); t.textContent = `Looking for ${c.name.toUpperCase()}? Ask us on WhatsApp`;
+      const a = document.createElement("a"); a.href = waUrl(`Hi, do you have ${c.name.toUpperCase()} watches?`); a.target = "_blank"; a.rel = "noopener"; a.textContent = "💬 Ask on WhatsApp";
+      note.append(t, a);
+    }
     /* a brand's own heading; without a brand the text from Admin → Edit Website */
     const h = document.getElementById("collTitle");
-    if (c) { h.removeAttribute("data-w"); h.textContent = `${c.name} Watches`; }
+    if (c && !none) { h.removeAttribute("data-w"); h.textContent = `${c.name} Watches`; }
     else { h.dataset.w = "coll_title"; h.textContent = h.dataset.wDef || "All Watches"; applyWeb(); }
     document.querySelectorAll(".circ").forEach(b => {
       const on = b.dataset.c === (c ? c.id : "all");
@@ -309,7 +317,7 @@ loadCatalog().then(() => {
   document.getElementById("circles").onclick = e => {
     const b = e.target.closest(".circ"); if (!b) return;
     showCompany(b.dataset.c);
-    document.querySelector("#collection .head").scrollIntoView({ behavior: "smooth", block: "start" });
+    (document.querySelector("#brandNote:not([hidden])") || document.querySelector("#collection .head")).scrollIntoView({ behavior: "smooth", block: "start" });
   };
   showCompany(new URLSearchParams(location.search).get("company"));
   initCommon();
