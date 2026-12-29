@@ -71,8 +71,6 @@
   <div class="wrap">
     <div class="men-panel">
     <div class="vid-sweep" aria-hidden="true"></div>
-    <!-- one line of brands that moves by itself; a tap opens that brand on the All Watches page -->
-    <div class="brand-line" id="brandLine" hidden><div class="bl-row" id="blRow"></div></div>
     <div class="head">
       <h2 data-w="coll_title">Men Watches</h2>
       <p data-w="coll_sub">Pick the watch you like and place your order</p>
@@ -264,26 +262,6 @@ loadCatalog().then(() => {
   };
   renderGrid(mixColours(mainWatches));
 
-  /* Brands: every company from Admin, those that have watches first. ALL stays in its place, the names glide by on an
-     endless loop; a touch stops them for a moment. The full list of brands is on top of the All Watches page. */
-  const row = document.getElementById("blRow"), has = c => mainWatches.some(p => p.company === c.id);
-  const chip = (name, href) => { const a = document.createElement("a"); a.className = "bl-chip"; a.href = href; a.textContent = name; return a; };
-  const brands = [...companies].sort((a, b) => has(b) - has(a)).map(c => chip(c.name, "watches.html?company=" + encodeURIComponent(c.id)));
-  document.getElementById("brandLine").hidden = !brands.length;
-  row.append(chip("All", "watches.html"), ...brands);
-  if (brands.length > 1 && row.scrollWidth > row.clientWidth && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
-    brands.forEach(b => { const k = b.cloneNode(true); k.setAttribute("aria-hidden", "true"); k.tabIndex = -1; row.append(k); });
-    let pos = 0, hold = 0, last = 0;
-    ["pointerdown", "touchstart", "wheel", "focusin"].forEach(ev => row.addEventListener(ev, () => { hold = Date.now() + 2500; }, { passive: true }));
-    const step = t => {
-      const dt = last ? Math.min(64, t - last) : 0; last = t;
-      const loop = row.children[brands.length + 1].offsetLeft - row.children[1].offsetLeft;
-      if (Date.now() < hold) pos = row.scrollLeft % loop;
-      else if (!document.hidden) { pos = (pos + dt * .035) % loop; row.scrollLeft = pos; }
-      requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }
   initCommon();
 });
 </script>
