@@ -89,7 +89,7 @@
     <p class="wp-kicker" data-w="women_kicker">For Her ✦</p>
     <div class="head"><h2 class="women-title"><span class="women-ic" aria-hidden="true"><img src="img/women-icon.png" alt="" width="80" height="80"><i class="w-spark s1">✦</i><i class="w-spark s2">✦</i></span><span data-w="women_title">Women Watches</span></h2></div>
     <div class="grid women-grid" id="womenGrid"></div>
-    <div class="see-row"><a class="see" href="women.html"><span class="see-ph" id="womenSee"></span><span class="see-tx"><b data-w="women_more">See All Women Watches</b><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M12 5l7 7-7 7"/></svg></i></span></a></div>
+    <div class="see-row" id="womenMore"><a class="see" href="women.html"><span class="see-ph" id="womenSee"></span><span class="see-tx"><b data-w="women_more">See All Women Watches</b><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M12 5l7 7-7 7"/></svg></i></span></a></div>
     </div>
     <div class="sec-divider" aria-hidden="true"></div>
   </div>
@@ -231,9 +231,11 @@ loadCatalog().then(() => {
   const pic = (p, size) => { const u = p && p.photos && p.photos[0]; return u ? u.replace(/^\/m\//, `/${size}/`) : ""; };
   const pics = (box, list, size) => box.replaceChildren(...list.map(p => { const i = new Image(); i.alt = ""; i.decoding = "async";
     i.onerror = () => { i.onerror = null; i.src = p.photos[0]; }; i.src = pic(p, size); return i; }));
+  const PAGE = 50; /* watches shown on the home page (Men and Women each); "See All" comes under them only when there are more */
   const women = womenWatches();
   if (women.length) {
-    document.getElementById("womenGrid").innerHTML = mixColours(women).slice(0, 12).map(productCard).join("");
+    document.getElementById("womenGrid").innerHTML = mixColours(women).slice(0, PAGE).map(productCard).join("");
+    document.getElementById("womenMore").hidden = women.length <= PAGE;
     const wp = mixColours(women).filter(p => pic(p));
     pics(document.getElementById("womenSee"), wp.slice(0, 4), "t");
     pics(document.getElementById("pickWomen"), [wp[2] || wp[0]].filter(Boolean), "c");
@@ -261,8 +263,7 @@ loadCatalog().then(() => {
     show(last === "women" ? "women" : fromHash() || "men");
     gt.hidden = false;
   }
-  /* First 12 watches; "See All Watches" opens watches.html with every watch */
-  const PAGE = 12;
+  /* First 50 watches; "See All Watches" opens watches.html with every watch */
   const renderGrid = (list, n = PAGE) => {
     
     document.getElementById("moreRow").hidden = list.length <= n;
