@@ -1079,6 +1079,10 @@ function renderReels() {
   const pane = document.getElementById("pane");
   if (settingsMissing) { pane.innerHTML = `<p class="empty2">Reels need the settings table. Open ⚙️ Settings for the one-time setup.</p>`; return; }
   pane.innerHTML = `
+    <div class="set" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px"><h3>🎥 Watch Videos on the home page</h3><p class="hint" id="vidSwTxt" style="margin:0"></p><p class="msg err" id="vidSwErr" style="margin:0"></p></div>
+      <button type="button" class="btn" id="vidSw" role="switch" aria-label="Watch Videos on the home page" style="min-width:120px;justify-content:center;font-weight:800"></button>
+    </div>
     <div class="set main-vids">
       <h3>⭐ Main videos — home page (up to 10 videos)</h3>
       <p class="hint">These videos slide by themselves on the home page: one big video in the middle, the next ones at the sides. You can choose several videos at once. Upload saves straight away. Under each video pick its watch (its photo, name, price and a VIEW button show under the video) or type a price. Only these videos show on the home page; the reels below show on the <b>More videos</b> page. A new video starts to play by itself after the next site update; until then customers see its picture and tap to play.</p>
@@ -1101,6 +1105,7 @@ function renderReels() {
       <p class="msg err" id="reelErr"></p>
       <div class="reel-save"><span id="reelDirty"></span><button type="button" class="btn btn-gold" id="reelSave">✅ Save</button></div>
     </div>`;
+  bindVideoSwitch();
   bindMainVideos();
   const box = document.getElementById("reelPhs"), err = document.getElementById("reelErr"), txt = document.getElementById("reelTxt");
   const list = () => Array.isArray(settings.reels) ? settings.reels : [];
@@ -1201,6 +1206,34 @@ function renderReels() {
     box.classList.remove("busy"); draw();
   };
   document.getElementById("reelAdd").onclick = () => document.getElementById("reelIn").click();
+  draw();
+}
+
+/* ===== 🎥 ON / OFF for the "Watch Videos" section on the home page (settings.home_videos_on; only true shows it). The videos stay saved. ===== */
+function bindVideoSwitch() {
+  const b = document.getElementById("vidSw"), txt = document.getElementById("vidSwTxt"), err = document.getElementById("vidSwErr");
+  const draw = () => {
+    const on = settings.home_videos_on === true;
+    b.textContent = on ? "🟢 ON" : "🔴 OFF";
+    b.setAttribute("aria-checked", on);
+    b.classList.toggle("btn-gold", on); b.classList.toggle("btn-ghost", !on);
+    txt.textContent = on ? "Customers see the videos. Tap to turn OFF." : "Hidden from customers. The videos stay saved. Tap to turn ON.";
+  };
+  b.onclick = async () => {
+    const next = settings.home_videos_on !== true;
+    b.disabled = true; err.textContent = "";
+    try {
+      /* start from the newest saved settings, so changes made on another phone or tab are kept */
+      const cur = await sb.from("settings").select("data").eq("id", 1).maybeSingle();
+      if (cur.error) throw cur.error;
+      const data = { ...settings, ...((cur.data && cur.data.data) || {}), home_videos_on: next }; delete data._db;
+      const { error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() });
+      if (error) throw error;
+      settings.home_videos_on = next;
+      toast(next ? "Watch Videos is ON ✓" : "Watch Videos is OFF ✓");
+    } catch (x) { err.textContent = "Error: " + x.message + " — nothing was changed, tap again."; }
+    b.disabled = false; draw();
+  };
   draw();
 }
 
