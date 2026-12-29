@@ -43,14 +43,14 @@
   <div class="search-res" id="qRes" hidden></div>
 </div>
 
-<!-- TOP: two picture buttons -->
+<!-- TOP: Men | Women buttons — a tap shows those watches below, on the same page -->
 <section class="hero" style="padding:0;background:none">
   <div class="wrap">
     <h1 class="pick-h" data-w="hero_title">Choose your watch</h1>
-    <nav class="pick" aria-label="Choose watches">
-      <a href="watches.html"><span class="pick-ph four" id="pickAll"></span><img class="who" src="img/men-icon.svg" alt="" width="50" height="50"><b>Men Watches</b></a>
-      <a href="women.html" id="pickWomenLink" hidden><span class="pick-ph" id="pickWomen"></span><img class="who" src="img/women-icon.png" alt="" width="50" height="50"><b>Women Watches</b></a>
-    </nav>
+    <div class="gt" id="gt" role="group" aria-label="Choose watches" hidden>
+      <button type="button" data-g="men" aria-pressed="true"><span class="bg" id="pickAll"></span><span class="tx"><img class="ic" src="img/men-icon.svg" alt="" width="58" height="58"><span class="tt"><span class="t1">Men</span> <span class="t2">Watches</span></span></span></button>
+      <button type="button" data-g="women" aria-pressed="false"><span class="bg" id="pickWomen"></span><span class="tx"><img class="ic" src="img/women-icon.png" alt="" width="58" height="58"><span class="tt"><span class="t1">Women</span> <span class="t2">Watches</span></span></span></button>
+    </div>
   </div>
 </section>
 
@@ -233,18 +233,34 @@ loadCatalog().then(() => {
     i.onerror = () => { i.onerror = null; i.src = p.photos[0]; }; i.src = pic(p, size); return i; }));
   const women = womenWatches();
   if (women.length) {
-    document.getElementById("womenGrid").innerHTML = mixColours(women).slice(0, 4).map(productCard).join("");
-    document.getElementById("women").hidden = false;
+    document.getElementById("womenGrid").innerHTML = mixColours(women).slice(0, 12).map(productCard).join("");
     const wp = mixColours(women).filter(p => pic(p));
     pics(document.getElementById("womenSee"), wp.slice(0, 4), "t");
     pics(document.getElementById("pickWomen"), [wp[2] || wp[0]].filter(Boolean), "c");
-    document.getElementById("pickWomenLink").hidden = false;
   }
   /* Watches ticked 👩 Women show only in the Women section, not in Our Collection */
   const womenIds = new Set(women.map(p => p.id));
   const mainWatches = products.filter(p => !womenIds.has(p.id));
-  /* The "All Watches" picture button: four of the shop's own watches */
-  { const m = mixColours(mainWatches).filter(p => pic(p)); pics(document.getElementById("pickAll"), [m[0], m[3], m[4], m[2]].filter(Boolean), "c"); }
+  { const m = mixColours(mainWatches).filter(p => pic(p)); pics(document.getElementById("pickAll"), m.slice(0, 1), "c"); }
+  /* Men | Women buttons: only the chosen watches show. The choice is kept when the customer comes back from a watch page */
+  if (women.length) {
+    const gt = document.getElementById("gt"), secs = { men: document.getElementById("collection"), women: document.getElementById("women") };
+    const show = g => {
+      for (const k in secs) secs[k].hidden = k !== g;
+      gt.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g));
+      try { sessionStorage.setItem("kw_group", g); } catch (e) {}
+    };
+    gt.onclick = e => {
+      const b = e.target.closest("button"); if (!b) return;
+      show(b.dataset.g);
+      if (secs[b.dataset.g].getBoundingClientRect().top > innerHeight * 0.8) secs[b.dataset.g].scrollIntoView({ behavior: "smooth" }); /* the videos can be in between */
+    };
+    const fromHash = () => location.hash === "#women" ? "women" : location.hash === "#collection" ? "men" : "";
+    addEventListener("hashchange", () => { const g = fromHash(); if (g) { show(g); secs[g].scrollIntoView(); } });
+    let last = ""; try { last = sessionStorage.getItem("kw_group"); } catch (e) {}
+    show(last === "women" ? "women" : fromHash() || "men");
+    gt.hidden = false;
+  }
   /* First 12 watches; "See All Watches" opens watches.html with every watch */
   const PAGE = 12;
   const renderGrid = (list, n = PAGE) => {

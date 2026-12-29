@@ -1256,14 +1256,30 @@ html body:not(.women-page) :is(.men-panel,.vid-panel)::before,html body:not(.wom
 .hero-ok span{display:block;font-size:13px;line-height:1.35;color:#6b6457}
 
 /* Two picture buttons: All Watches / Women Watches */
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.pick a{position:relative;display:block;border:1px solid #e0d7c5;border-radius:10px;overflow:hidden;background:#fff;text-decoration:none}
-.pick a[hidden]{display:none}
-.pick-ph{display:grid;gap:3px;height:150px;overflow:hidden}
-.pick-ph.four{grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr))}
-.pick-ph img{width:100%;height:100%;min-height:0;object-fit:cover;display:block}
-.pick b{display:block;background:#0f5140;color:#fff;text-align:center;padding:13px 4px;font-size:17px;line-height:1.3}
-.pick .who{position:absolute;left:8px;top:92px;width:50px;height:50px;border-radius:50%;background:#fff;border:2px solid #b08d4c}
+.gt{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:860px;margin:16px auto 6px}
+.gt[hidden]{display:none}
+.gt button{position:relative;height:176px;padding:0;border:3px solid #fff;border-radius:18px;overflow:hidden;cursor:pointer;background:#0a3a2e;color:#fff;font-family:inherit;box-shadow:0 6px 0 #0a3a2e,0 12px 22px rgba(20,40,32,.3);transition:transform .15s,box-shadow .15s}
+.gt .bg{position:absolute;inset:0 0 auto;height:114px}
+.gt .bg img{width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block}
+.gt button::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,#0a3a2e 0,#0a3a2e 37%,transparent 50%)}
+.gt .tx{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:14px;height:100%;padding:0 4px 12px;box-sizing:border-box}
+.gt .ic{position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #d4a84b;box-sizing:content-box}
+.gt .tt{display:flex;flex-direction:column;align-items:center}
+.gt .t1{font:800 30px/1 Georgia,serif;color:#fff}
+.gt .t2{font-size:14px;line-height:1;font-weight:800;color:#f3cf7a;letter-spacing:3px;text-transform:uppercase;margin-top:5px}
+.gt button[aria-pressed=true]{border-color:#d4a84b;transform:translateY(5px);box-shadow:0 1px 0 #0a3a2e,0 0 0 3px rgba(212,168,75,.45)}
+.gt button[aria-pressed=true]::after{content:"\2713";position:absolute;z-index:3;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:#d4a84b;color:#17231c;font:800 16px/26px sans-serif;text-align:center}
+@media (min-width:561px){
+  .gt{gap:14px}
+  .gt button{height:150px;border-radius:22px}
+  .gt .bg{height:100%}
+  .gt button::before{background:linear-gradient(90deg,rgba(6,40,31,.92),rgba(6,40,31,.3))}
+  .gt .tx{align-items:center;padding:0 12px}
+  .gt .ic{position:static;width:58px;height:58px}
+  .gt .tt{align-items:flex-start}
+  .gt .t1{font-size:36px}
+  .gt .t2{font-size:17px;margin-top:6px}
+}
 
 /* Section headings */
 html body:not(.women-page) :is(#collection,#reels,#women,#happy,#contact) .head h2{font:700 27px/1.3 Georgia,serif;color:var(--green);background:none;-webkit-text-fill-color:currentColor;display:block;text-align:center;animation:none}
@@ -1475,8 +1491,6 @@ html body #orderModal .upi-pay .upi-id{color:#0f5140!important}
   html body.home{--col:1140px;--side:max(0px,calc((100vw - 1140px) / 2))}
   html body.home .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
   .pick-h{font-size:30px}
-  .pick-ph{height:240px}
-  .pick .who{top:180px}
   #reelRow{max-width:620px;margin-left:auto;margin-right:auto}
   .see-row{max-width:560px;margin-left:auto;margin-right:auto}
 }
