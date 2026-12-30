@@ -1269,6 +1269,10 @@ html body:not(.women-page) :is(.men-panel,.vid-panel)::before,html body:not(.wom
 .gt .t2{font-size:14px;line-height:1;font-weight:800;color:#f3cf7a;letter-spacing:3px;text-transform:uppercase;margin-top:5px}
 .gt button[aria-pressed=true]{border-color:#d4a84b;transform:translateY(5px);box-shadow:0 1px 0 #0a3a2e,0 0 0 3px rgba(212,168,75,.45)}
 .gt button[aria-pressed=true]::after{content:"\2713";position:absolute;z-index:3;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:#d4a84b;color:#17231c;font:800 16px/26px sans-serif;text-align:center}
+/* Heartbeat on the Men and Women boxes. "scale" leaves the pressed box's transform alone */
+@keyframes gt-beat{0%,56%,100%{scale:1}14%,42%{scale:1.05}28%{scale:1}}
+.gt button{animation:gt-beat 1.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.gt button{animation:none}}
 @media (min-width:561px){
   .gt{gap:14px}
   .gt button{height:150px;border-radius:22px}
@@ -1336,6 +1340,24 @@ html body:not(.women-page) .grid .card h3{font-size:16px;font-weight:600;color:v
 html body:not(.women-page) .grid .card .wcode{color:#7d5a10}
 html body:not(.women-page) .grid .card .price{font-size:22px;color:var(--green)}
 html body:not(.women-page) .grid .card .price s{color:#7d7566}
+/* Watch cards: every card is the same size - photo, big price, Order Now. The name is kept for screen
+   readers only; the code (top left) and the colours sit on the photo, so a card without them leaves no gap */
+html body:not(.women-page) .grid{gap:8px}
+/* phones: photos run edge to edge, with only a hairline between cards */
+@media (max-width:999px){
+  html body.home .grid{gap:2px;margin-left:-20px;margin-right:-20px}
+  html body.home:not(.women-page) .grid .card{border:0;border-radius:0;box-shadow:none}
+}
+html body:not(.women-page) .grid .card{position:relative}
+html body:not(.women-page) .grid .card .img{flex:0 0 auto;aspect-ratio:4/5}
+html body:not(.women-page) .grid .card .info{flex:0 0 auto;display:block;padding:6px 8px 8px}
+html body:not(.women-page) .grid .card .info::after{display:block;margin-top:6px}
+html body:not(.women-page) .grid .card h3{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+html body:not(.women-page) .grid .card .price{font-size:26px;line-height:32px;height:32px;white-space:nowrap;overflow:hidden}
+html body:not(.women-page) .grid .card .price s{font-size:15px}
+html body:not(.women-page) .grid .card .wcode{position:absolute;z-index:2;top:6px;left:6px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.9);opacity:1}
+html body:not(.women-page) .grid .card .col-row{position:absolute;grid-template-columns:repeat(4,minmax(0,36px));left:8px;right:8px;bottom:104px;margin:0}
+html body:not(.women-page) .grid .card:has(.wcode) .badge{top:32px;left:6px}
 html body:not(.women-page) .badge:not(.soldout){background:#fff;color:#8f6d2f;border:1px solid var(--acc);border-radius:4px}
 html body:not(.women-page) .col-row span{background:#fff;border-color:#ddd5c5}
 html body:not(.women-page) .col-row .more{background:#edf5f0;border-color:var(--green);color:var(--green)}
