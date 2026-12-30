@@ -39,6 +39,22 @@
   .item .info{flex:1;min-width:0}
   /* ⌚ Watches tab as a grid: more watches on one screen */
   .list.wgrid{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:12px;max-width:calc(var(--cols,3) * 255px)}
+  .tp-box{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:14px}
+  .tp-box h3{font-size:15px;margin:0 0 8px}
+  .tp-h{display:block;font-size:13px;margin:8px 0 6px}
+  .tp-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .tp{position:relative;flex:none;width:96px;text-align:center}
+  .tp .th{width:96px;height:96px;border-radius:10px;overflow:hidden}
+  .tp .th img,.tp .th svg{width:100%;height:100%;object-fit:cover;display:block}
+  .tp-n{position:absolute;z-index:1;top:4px;left:4px;min-width:22px;height:22px;border-radius:11px;background:#d4a84a;color:#111;font:800 12px/22px sans-serif}
+  .tp small{display:block;margin:3px 0}
+  .tp-b{display:flex;gap:3px}
+  .tp-b button{flex:1;height:32px;border-radius:7px;border:1px solid #888;background:none;color:inherit;font-size:13px;cursor:pointer}
+  .tp-b button:disabled{opacity:.3}
+  .secpick{display:flex;flex-wrap:wrap;flex:none;width:100%;gap:4px}
+  .secpick button{flex:1 1 76px;min-width:0;min-height:36px;padding:4px 2px;border-radius:8px;border:1px solid #6b5a3a;background:none;color:inherit;font-family:inherit;font-weight:700;font-size:12px;line-height:1.2;cursor:pointer}
+  .secpick button.on{background:#d4a84a;border-color:#d4a84a;color:#111}
+  .secfilter{flex-wrap:wrap}.secfilter button{padding:0 12px;font-size:13px}
   .gridpick{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:13px;color:#aaa}
   .gridpick button{min-width:34px;height:32px;border-radius:8px;border:1px solid #3a3a3a;background:#1c1c1e;color:inherit;font:700 14px/1 inherit;cursor:pointer}
   .gridpick button.on{background:#d4a84a;border-color:#d4a84a;color:#111}
@@ -731,14 +747,71 @@ const compName = id => (allCompanies.find(c => c.id === id) || {}).name || "—"
 function productThumb(p) {
   return p.photos && p.photos.length ? `<img src="${esc(p.photos[0])}" alt="">` : watchSvg(p);
 }
+/* ===== 1st Section: watches shown first on the home page, under "Top Picks" (settings.top = watch ids in order).
+   All others are in the 2nd Section, below. Men and Women have their own 1st Section, up to TOP_MAX each. ===== */
+const TOP_MAX = 20;
+let secShow = 0; /* Watches tab: 0 = all, 1 = 1st Section, 2 = 2nd Section */
+const isWomen = id => (settings.women || []).includes(id);
+const topList = women => (Array.isArray(settings.top) ? settings.top : []).filter(id => isWomen(id) === women && allProducts.some(p => p.id === id));
+const topNo = id => topList(isWomen(id)).indexOf(id) + 1;
+function topPanel() {
+  const row = (label, women) => {
+    const l = topList(women);
+    return `<b class="tp-h">${label} (${l.length}/${TOP_MAX})</b>` + (l.length ? `<div class="tp-row">${l.map((id, i) => { const p = allProducts.find(x => x.id === id); return `
+      <div class="tp"><span class="tp-n">${i + 1}</span><div class="th">${productThumb(p)}</div><small>${p.active ? inr(p.price) : "Hidden"}</small>
+        <div class="tp-b"><button type="button" data-top-up="${esc(id)}" aria-label="Move ${i + 1} earlier" ${i ? "" : "disabled"}>◀</button><button type="button" data-top-down="${esc(id)}" aria-label="Move ${i + 1} later" ${i < l.length - 1 ? "" : "disabled"}>▶</button><button type="button" data-top="${esc(id)}" aria-label="Remove ${i + 1}">✕</button></div></div>`; }).join("")}</div>`
+      : `<p class="hint">None yet. Tap 1st Section on a watch below.</p>`);
+  };
+  return `<div class="tp-box"><h3>⭐ 1st Section: shown first on the home page</h3>${row("Men", false)}${row("Women", true)}</div>`;
+}
+async function saveTop(change, done) {
+  if (settingsMissing) { toast("Open ⚙️ Settings for the one-time setup first"); return; }
+  document.querySelectorAll("[data-top],[data-top-up],[data-top-down]").forEach(b => b.disabled = true);
+  /* start from the newest saved settings, so changes made on another phone or tab are kept */
+  const cur = await sb.from("settings").select("data").eq("id", 1).maybeSingle();
+  let error = cur.error;
+  if (!error) {
+    const now = (cur.data && cur.data.data) || {}, next = change((Array.isArray(now.top) ? now.top : []).filter(id => allProducts.some(p => p.id === id)));
+    if (next) {
+      const data = { ...settings, ...now, top: next }; delete data._db;
+      ({ error } = await sb.from("settings").upsert({ id: 1, data, updated_at: new Date().toISOString() }));
+      if (!error) { settings.top = next; toast(done); }
+    }
+  }
+  if (error) toast("Error: " + error.message);
+  const q = (document.getElementById("wSearch") || {}).value || "", y = scrollY, x = [...document.querySelectorAll(".tp-row")].map(r => r.scrollLeft);
+  if (tab !== "products") return;
+  renderProducts(); scrollTo(0, y); document.querySelectorAll(".tp-row").forEach((r, i) => r.scrollLeft = x[i] || 0);
+  const ws = document.getElementById("wSearch"); if (ws && q) { ws.value = q; ws.oninput(); }
+}
+function bindTop() {
+  document.querySelectorAll("[data-top]").forEach(b => b.onclick = () => {
+    const id = b.dataset.top, off = b.dataset.sec !== "1";
+    if (b.dataset.sec && off === !topNo(id)) return; /* already in that section */
+    saveTop(t => {
+      if (off) return t.filter(x => x !== id);
+      if (t.includes(id)) return t;
+      if (t.filter(x => isWomen(x) === isWomen(id)).length >= TOP_MAX) { toast(`1st Section is full (${TOP_MAX}). Move one to 2nd Section first.`); return null; }
+      return [...t, id];
+    }, off ? "Moved to 2nd Section ✓" : "Moved to 1st Section ✓");
+  });
+  const move = (id, step) => saveTop(t => {
+    const same = t.filter(x => isWomen(x) === isWomen(id)), other = same[same.indexOf(id) + step]; if (!t.includes(id) || !other) return null;
+    return t.map(x => x === id ? other : x === other ? id : x);
+  }, "Order saved ✓");
+  document.querySelectorAll("[data-top-up]").forEach(b => b.onclick = () => move(b.dataset.topUp, -1));
+  document.querySelectorAll("[data-top-down]").forEach(b => b.onclick = () => move(b.dataset.topDown, 1));
+}
 function renderProducts() {
   document.getElementById("pane").innerHTML = `
     <div class="bar"><h2>Watches</h2><div class="bar-btns">${allProducts.length ? `<input type="search" class="wsearch" id="wSearch" placeholder="🔍 Watch code" autocomplete="off" autocapitalize="characters">` : ""}<button class="btn btn-ghost sm-btn" id="impP">⇅ Import / Export</button><button class="btn btn-gold sm-btn" id="addP">+ Add Watch</button></div></div>
     ${!hasCode() ? `<p class="hint" style="margin:-4px 0 12px;color:#ffc46b">Watch codes need the settings table. Open ⚙️ Settings for the one-time setup first.</p>` : allProducts.some(p => !p.code) ? `<p class="hint" style="margin:-4px 0 12px;color:#ff8a8d">${allProducts.filter(p => !p.code).length} watch(es) have no code yet. Tap ✏️ Edit to add one.</p>` : ""}
     ${allProducts.length ? `<div class="gridpick">▦ Grid:${[2, 3, 4, 5, 6].map(n => `<button type="button" data-cols="${n}" class="${gridCols() === n ? "on" : ""}" aria-label="${n} watches per row">${n}</button>`).join("")}</div>` : ""}
+    ${allProducts.length ? topPanel() : ""}
+    ${allProducts.length ? `<div class="gridpick secfilter">${[[0, "All", allProducts.length], [1, "1st Section", allProducts.filter(p => topNo(p.id)).length], [2, "2nd Section", allProducts.filter(p => !topNo(p.id)).length]].map(([n, t, c]) => `<button type="button" data-secshow="${n}" class="${secShow === n ? "on" : ""}">${t} (${c})</button>`).join("")}</div>` : ""}
     <div class="list wgrid" style="--cols:${gridCols()}">
       ${allProducts.length ? allProducts.map(p => `
-        <div class="item" data-find="${esc(((p.code || "") + " " + p.name).toLowerCase())}">
+        <div class="item" data-insec="${topNo(p.id) ? 1 : 2}" data-find="${esc(((p.code || "") + " " + p.name).toLowerCase())}">
           <div class="th">${productThumb(p)}</div>
           <div class="info">
             ${p.code ? `<span class="wcode">${esc(p.code)}</span>` : hasCode() ? `<span class="wcode none">No code</span>` : ""}
@@ -751,6 +824,10 @@ function renderProducts() {
             </div>
           </div>
           <div class="acts">
+            <div class="secpick" role="group" aria-label="Section on the home page">
+              <button type="button" class="${topNo(p.id) ? "on" : ""}" aria-pressed="${!!topNo(p.id)}" data-sec="1" data-top="${esc(p.id)}">1st Section${topNo(p.id) ? " · " + topNo(p.id) : ""}</button>
+              <button type="button" class="${topNo(p.id) ? "" : "on"}" aria-pressed="${!topNo(p.id)}" data-sec="2" data-top="${esc(p.id)}">2nd Section</button>
+            </div>
             <button type="button" class="btn sm-btn ${(settings.women || []).includes(p.id) ? "btn-gold" : "btn-ghost"}" data-women="${esc(p.id)}" title="Show in the Women Watches section">👩 Women${(settings.women || []).includes(p.id) ? " ✓" : ""}</button>
             <button class="btn btn-gold sm-btn" data-edit="${esc(p.id)}">✏️ Edit</button>
           </div>
@@ -765,8 +842,15 @@ function renderProducts() {
     document.querySelectorAll("[data-cols]").forEach(x => x.classList.toggle("on", +x.dataset.cols === n));
   });
   const ws = document.getElementById("wSearch");
-  if (ws) ws.oninput = () => { const q = ws.value.trim().toLowerCase(); document.querySelectorAll("[data-find]").forEach(el => el.style.display = !q || el.dataset.find.includes(q) ? "" : "none"); };
+  const filter = () => { const q = ws ? ws.value.trim().toLowerCase() : ""; document.querySelectorAll("[data-find]").forEach(el => el.style.display = (!q || el.dataset.find.includes(q)) && (!secShow || +el.dataset.insec === secShow) ? "" : "none"); };
+  if (ws) ws.oninput = filter;
+  document.querySelectorAll("[data-secshow]").forEach(b => b.onclick = () => {
+    secShow = +b.dataset.secshow; filter();
+    document.querySelectorAll("[data-secshow]").forEach(x => x.classList.toggle("on", x === b));
+  });
+  filter();
   document.getElementById("impP").onclick = openImportExport;
+  bindTop();
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editProduct(allProducts.find(p => p.id === b.dataset.edit)));
   /* 👩 Women: which watches show in the "Women Watches" section on the home page */
   document.querySelectorAll("[data-women]").forEach(b => b.onclick = async () => {
@@ -834,6 +918,7 @@ const WEB_TEXTS = [
     ["brand_title", "Men page: brands heading", "Shop by Brand"],
     ["brand_sub", "Men page: line under it", "Tap a brand to see its watches"],
     ["help_title", "Help strip: heading", "Need help to order?"],
+    ["top_title", "1st Section: heading", "Top Picks"],
     ["women_kicker", "Women page: small line", "For Her ✦"],
     ["women_title", "Women section: heading", "Women Watches"],
     ["women_more", "Women section: button", "See All Women Watches"],
@@ -1022,6 +1107,7 @@ async function renderSettingsMain() {
       reel_companies: settings.reel_companies || {},
       reel_brands: settings.reel_brands || [],
       women: settings.women || [],
+      top: settings.top || [],
       home_videos: settings.home_videos || [],
       home_videos_on: settings.home_videos_on === true,
       codes: settings.codes || {},

@@ -1358,6 +1358,9 @@ html body:not(.women-page) .grid .card .price s{font-size:15px}
 html body:not(.women-page) .grid .card .wcode{position:absolute;z-index:2;top:6px;left:6px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.9);opacity:1}
 html body:not(.women-page) .grid .card .col-row{position:absolute;grid-template-columns:repeat(4,minmax(0,36px));left:8px;right:8px;bottom:104px;margin:0}
 html body:not(.women-page) .grid .card:has(.wcode) .badge{top:32px;left:6px}
+/* Top Picks on the home page: its own block above the other watches */
+.top-sec{margin-bottom:26px}
+.top-sec[hidden]{display:none}
 html body:not(.women-page) .badge:not(.soldout){background:#fff;color:#8f6d2f;border:1px solid var(--acc);border-radius:4px}
 html body:not(.women-page) .col-row span{background:#fff;border-color:#ddd5c5}
 html body:not(.women-page) .col-row .more{background:#edf5f0;border-color:var(--green);color:var(--green)}

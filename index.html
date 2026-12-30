@@ -71,6 +71,11 @@
   <div class="wrap">
     <div class="men-panel">
     <div class="vid-sweep" aria-hidden="true"></div>
+    <!-- Top Picks: the watches put in 1st Section in Admin → Watches, in that order -->
+    <div class="top-sec" id="menTop" hidden>
+      <div class="head"><h2 data-w="top_title">Top Picks</h2></div>
+      <div class="grid"></div>
+    </div>
     <div class="head">
       <h2 data-w="coll_title">Men Watches</h2>
       <p data-w="coll_sub">Pick the watch you like and place your order</p>
@@ -86,6 +91,10 @@
   <div class="wrap">
     <div class="women-panel">
     <div class="wp-float in-panel" aria-hidden="true"><i>♥</i><i>✿</i><i>✦</i><i>♥</i><i>❀</i><i>✦</i></div>
+    <div class="top-sec" id="womenTop" hidden>
+      <div class="head"><h2 data-w="top_title">Top Picks</h2></div>
+      <div class="grid"></div>
+    </div>
     <p class="wp-kicker" data-w="women_kicker">For Her ✦</p>
     <div class="head"><h2 class="women-title"><span class="women-ic" aria-hidden="true"><img src="img/women-icon.png" alt="" width="80" height="80"><i class="w-spark s1">✦</i><i class="w-spark s2">✦</i></span><span data-w="women_title">Women Watches</span></h2></div>
     <div class="grid women-grid" id="womenGrid"></div>
@@ -233,9 +242,17 @@ loadCatalog().then(() => {
     i.onerror = () => { i.onerror = null; i.src = p.photos[0]; }; i.src = pic(p, size); return i; }));
   const PAGE = 50; /* watches shown on the home page (Men and Women each); "See All" comes under them only when there are more */
   const women = womenWatches();
+  /* Top Picks (1st Section in Admin → Watches): shown first, in the chosen order, and not again in the list under them */
+  const topIds = Array.isArray(S.top) ? S.top : [];
+  const topPicks = (list, id, card) => {
+    const picks = topIds.map(t => list.find(p => p.id === t)).filter(Boolean), box = document.getElementById(id);
+    box.querySelector(".grid").innerHTML = picks.map(card).join(""); box.hidden = !picks.length;
+    return list.filter(p => !picks.includes(p));
+  };
   if (women.length) {
-    document.getElementById("womenGrid").innerHTML = mixColours(women).slice(0, PAGE).map(productCard).join("");
-    document.getElementById("womenMore").hidden = women.length <= PAGE;
+    const rest = topPicks(women, "womenTop", productCard);
+    document.getElementById("womenGrid").innerHTML = mixColours(rest).slice(0, PAGE).map(productCard).join("");
+    document.getElementById("womenMore").hidden = rest.length <= PAGE;
     const wp = mixColours(women).filter(p => pic(p));
     pics(document.getElementById("womenSee"), wp.slice(0, 4), "t");
     pics(document.getElementById("pickWomen"), [wp[2] || wp[0]].filter(Boolean), "c");
@@ -264,11 +281,7 @@ loadCatalog().then(() => {
     gt.hidden = false;
   }
   /* First 50 watches; "See All Watches" opens watches.html with every watch */
-  const renderGrid = (list, n = PAGE) => {
-    
-    document.getElementById("moreRow").hidden = list.length <= n;
-    pics(document.getElementById("moreSee"), list.slice(n).filter(p => pic(p)).slice(0, 5), "t"); /* the watches that come next */
-    document.getElementById("products").innerHTML = list.length ? list.slice(0, n).map(p => `
+  const menCard = p => `
     <a class="card" href="product.html?id=${p.id}">
       <div class="img${isSoldOut(p) ? " sold" : ""}">${isSoldOut(p) ? `<span class="badge soldout">Out of stock</span>` : p.badge ? `<span class="badge">${p.badge}</span>` : ""}${productViews(p)[0].replace("<img ", '<img loading="lazy" ')}${colourStrip(p)}</div>
       <div class="info">
@@ -276,9 +289,13 @@ loadCatalog().then(() => {
         <div class="price">${inr(p.price)}${p.mrp > p.price ? `<s>${inr(p.mrp)}</s>` : ""}</div>
         ${colourRow(p)}
       </div>
-    </a>`).join("") : `<p class="none">No watches from this brand right now.</p>`;
+    </a>`;
+  const renderGrid = (list, n = PAGE) => {
+    document.getElementById("moreRow").hidden = list.length <= n;
+    pics(document.getElementById("moreSee"), list.slice(n).filter(p => pic(p)).slice(0, 5), "t"); /* the watches that come next */
+    document.getElementById("products").innerHTML = list.length ? list.slice(0, n).map(menCard).join("") : `<p class="none">No watches from this brand right now.</p>`;
   };
-  renderGrid(mixColours(mainWatches));
+  renderGrid(mixColours(topPicks(mainWatches, "menTop", menCard)));
 
   initCommon();
 });
